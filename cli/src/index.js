@@ -5,6 +5,8 @@ const path = require('path');
 
 const VERSION = '1.0.0';
 const COMPONENTS_DIR = path.join(__dirname, '..', '..', 'components');
+const { createContext } = require('./context');
+const { loadCommands, executeCommand } = require('./commands/runner');
 
 function listCategory(category) {
   const dir = path.join(COMPONENTS_DIR, category);
@@ -29,6 +31,9 @@ Commands:
   uninstall <category> <name> Remove an installed component
   start <loop-name>          Start an autonomous workflow loop
   apply <settings-name>      Apply a configuration profile
+  agents run <name>          Execute an agent with context
+  skills run <name> <tool>   Execute a skill tool
+  commands run <name> <cmd>  Execute a component command
   version                    Show version
   help                       Show this help
 
@@ -164,11 +169,34 @@ function runCLI(args) {
     if (fs.existsSync(loopPath)) {
       try {
         const loop = require(loopPath);
+        const context = createContext('mock');
         if (typeof loop.start === 'function') {
-          loop.start().catch(e => {
+          loop.start(context).catch(e => {
             console.error(`Loop "${sub}" error: ${e.message}`);
             process.exit(1);
           });
+          return;
+        }
+        if (typeof loop.action === 'function') {
+          const interval = loop.interval || 60000;
+          console.log(`Loop "${sub}" started (interval: ${interval}ms)`);
+          const run = () => {
+            if (typeof loop.condition === 'function' && !loop.condition(context)) {
+              console.log(`Loop "${sub}" condition not met, skipping cycle.`);
+            } else if (typeof loop.action === 'function') {
+              loop.action(context);
+            }
+          };
+          run();
+          if (rest.includes('--watch')) {
+            const timer = setInterval(run, interval);
+            process.on('SIGINT', () => {
+              clearInterval(timer);
+              if (typeof loop.stop === 'function') loop.stop(context);
+              console.log(`\nLoop "${sub}" stopped.`);
+              process.exit(0);
+            });
+          }
           return;
         }
       } catch (e) {
@@ -178,6 +206,82 @@ function runCLI(args) {
     }
     console.log(`Starting loop: ${sub}`);
     console.log(`Loop "${sub}" is now running. Press Ctrl+C to stop.`);
+    return;
+  }
+
+  if (cmd === 'agents' && sub === 'run' && rest.length > 0) {
+    const name = rest[0];
+    const agentPath = path.join(COMPONENTS_DIR, 'agents', name, 'agent.js');
+    if (!fs.existsSync(agentPath)) {
+      console.error(`Error: Agent "${name}" not found at components/agents/${name}/agent.js`);
+      process.exit(1);
+    }
+    try {
+      const agent = require(agentPath);
+      const context = createContext('mock');
+      const agentArgs = rest.slice(1).reduce((acc, arg) => {
+        const [k, v] = arg.split('=');
+        if (k) acc[k] = v || true;
+        return acc;
+      }, {});
+      agent.execute(context, agentArgs).then(result => {
+        console.log(JSON.stringify(result, null, 2));
+      }).catch(e => {
+        console.error(`Agent "${name}" execution error: ${e.message}`);
+        process.exit(1);
+      });
+      return;
+    } catch (e) {
+      console.error(`Error loading agent "${name}": ${e.message}`);
+      process.exit(1);
+    }
+  }
+
+  if (cmd === 'skills' && sub === 'run' && rest.length > 0) {
+    const name = rest[0];
+    const tool = rest[1] || '';
+    const skillPath = path.join(COMPONENTS_DIR, 'skills', name, 'skill.js');
+    if (!fs.existsSync(skillPath)) {
+      console.error(`Error: Skill "${name}" not found at components/skills/${name}/skill.js`);
+      process.exit(1);
+    }
+    try {
+      const skill = require(skillPath);
+      const skillArgs = rest.slice(2).reduce((acc, arg) => {
+        const [k, v] = arg.split('=');
+        if (k) acc[k] = v || true;
+        return acc;
+      }, {});
+      skill.execute(tool, skillArgs).then(result => {
+        console.log(JSON.stringify(result, null, 2));
+      }).catch(e => {
+        console.error(`Skill "${name}" tool "${tool}" error: ${e.message}`);
+        process.exit(1);
+      });
+      return;
+    } catch (e) {
+      console.error(`Error loading skill "${name}": ${e.message}`);
+      process.exit(1);
+    }
+  }
+
+  if (cmd === 'commands' && sub === 'run' && rest.length > 0) {
+    const name = rest[0];
+    const commandName = rest[1] || '';
+    const commands = loadCommands('commands', name);
+    const command = commands.find(c => c.name === commandName);
+    if (!command) {
+      console.error(`Error: Command "${commandName}" not found in commands/${name}`);
+      process.exit(1);
+    }
+    const args = rest.slice(2).reduce((acc, arg) => {
+      const [k, v] = arg.split('=');
+      if (k) acc[k] = v || true;
+      return acc;
+    }, {});
+    const context = createContext('mock');
+    const result = executeCommand(command, args, context);
+    console.log(JSON.stringify(result, null, 2));
     return;
   }
 

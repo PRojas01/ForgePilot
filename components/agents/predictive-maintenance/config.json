@@ -1,0 +1,7 @@
+{
+  "defaultMode": "mock",
+  "refreshInterval": 60000,
+  "rulThreshold": 200,
+  "criticalThreshold": 100,
+  "assetCount": 12
+}

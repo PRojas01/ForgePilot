@@ -1,0 +1,6 @@
+{
+  "defaultMode": "mock",
+  "refreshInterval": 30000,
+  "productionLines": 3,
+  "targetOEE": 0.85
+}

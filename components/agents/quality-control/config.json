@@ -1,0 +1,6 @@
+{
+  "defaultMode": "mock",
+  "refreshInterval": 15000,
+  "spcRules": ["nelson-1", "nelson-2", "nelson-3", "nelson-4"],
+  "targetCPk": 1.33
+}

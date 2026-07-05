@@ -5,5 +5,5 @@
 
 ## Totales
 - completed: 0
-- pending: 1
+- pending: 2
 - blocked: 0

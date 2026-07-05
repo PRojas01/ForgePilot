@@ -1,6 +1,6 @@
 {
   "sessionId": "ds-20260705-001",
-  "objective": "v1.0.0 complete: DevControl governance, docs, git init, GitHub config, memory",
+  "objective": "Fase 2: agents ejecutables + Fase 3: Context Runtime",
   "allowedScope": [
     "cli/",
     "components/",

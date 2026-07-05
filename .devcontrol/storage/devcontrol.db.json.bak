@@ -1,17 +1,115 @@
 {
-  "sessions": [],
+  "sessions": [
+    {
+      "id": "ds-20260705-001",
+      "project": "ForgePilot",
+      "agent": "claude-code",
+      "mode": "watch",
+      "startedAt": "2026-07-05T16:31:12.378Z",
+      "totalChanges": 0,
+      "approved": 0,
+      "rejected": 0,
+      "objective": "v1.0.0 complete: DevControl governance, docs, git init, GitHub config, memory",
+      "allowedScope": [
+        "cli/",
+        "components/",
+        "docs/",
+        "library/",
+        "lib/",
+        "scripts/",
+        "templates/",
+        "tests/",
+        "web/"
+      ],
+      "tokenBudget": 16000,
+      "tokenEstimate": 0,
+      "status": "completed",
+      "endedAt": "2026-07-05T16:31:34.014Z"
+    }
+  ],
   "changes": [],
-  "sessionRequests": [],
-  "sessionChecklists": [],
-  "memoryEntries": [],
-  "dailyLogs": [],
+  "sessionRequests": [
+    {
+      "sessionId": "ds-20260705-001",
+      "requestText": "v1.0.0 complete: DevControl governance, docs, git init, GitHub config, memory",
+      "source": "user",
+      "id": 1,
+      "createdAt": "2026-07-05T16:31:12.378Z"
+    }
+  ],
+  "sessionChecklists": [
+    {
+      "sessionId": "ds-20260705-001",
+      "itemText": "v1.0.0 complete: DevControl governance, docs, git init, GitHub config, memory",
+      "acceptanceCriteria": "Objetivo principal cubierto segun la solicitud del usuario",
+      "status": "pending",
+      "evidence": "",
+      "notes": "",
+      "id": 1,
+      "createdAt": "2026-07-05T16:31:12.379Z",
+      "updatedAt": "2026-07-05T16:31:12.379Z"
+    }
+  ],
+  "memoryEntries": [
+    {
+      "key": "project_summary.md",
+      "content": "# Project Summary — ForgePilot\n\n## Status: v1.0.0 Production\n\n- CLI: 7 commands (init, list, install, uninstall, start, apply, version)\n- 5 Python protocol adapters (Modbus, OPC UA, MQTT, S7, InfluxDB)\n- 7 MCP servers with real implementations\n- Web catalog: Express + SPA with 4 pages\n- 33 components in 7 categories\n- 3 loops (continuous-improvement, quality-monitoring, maintenance-scheduling)\n- 3 hooks (production-tracking, reporting, alarm-management)\n- 5 code templates (Python, Java, Rust, JavaScript)\n- 49 tests passing, lint clean\n- DevControl governance active (18 controls)\n- Docker deployment ready\n\n## Pending\n- Agents ejecutables (Fase 2)\n- Skills ejecutables (Fase 2)\n- Context Runtime (Fase 3)\n- Tests Python adapters (Fase 4)\n- CI/CD GitHub Actions (Fase 5)\n",
+      "source": "/home/master/ForgePilot/.devcontrol/memory/project_summary.md",
+      "isObsolete": false,
+      "id": 1,
+      "updatedAt": "2026-07-05T16:31:34.017Z"
+    },
+    {
+      "key": "architecture_summary.md",
+      "content": "# Architecture Summary — ForgePilot\n\n## Stack\n- CLI: Node.js 20+ (0 dependencies)\n- Adapters: Python 3.10+ (FastAPI, pymodbus, asyncua, paho-mqtt, python-snap7, influxdb-client)\n- Web: Express (npm)\n- MCP: Node.js spawns Python subprocess\n\n## Module Map\n- `cli/src/index.js` — CLI entry (218 loc)\n- `library/adapters/` — Protocol adapters (682 loc total)\n- `library/server.py` — MCPServer framework (66 loc)\n- `web/server.js` — Express API (56 loc)\n- `web/api/registry.js` — Component scanning (57 loc)\n- `web/public/js/app.js` — SPA frontend (435 loc)\n\n## Fixed Ports\n- Web API: 3000 (configurable via PORT env)\n- MCP servers: dynamic port via CLI arg\n\n## Key Patterns\n- Lazy imports in Python adapters (no crash on missing deps)\n- 60s cache in web registry\n- ThreadPoolExecutor in S7 adapter (max 4 workers)\n- Component filesystem registry (no DB)\n",
+      "source": "/home/master/ForgePilot/.devcontrol/memory/architecture_summary.md",
+      "isObsolete": false,
+      "id": 2,
+      "updatedAt": "2026-07-05T16:31:34.017Z"
+    },
+    {
+      "key": "open_risks.md",
+      "content": "# Open Risks — ForgePilot\n\n| ID | Risk | Severity | Status |\n|---|---|---|---|\n| R-001 | No Python tests for adapters | HIGH | Open |\n| R-002 | Hooks/loops need context runtime | HIGH | Open |\n| R-003 | 7 agents are markdown-only | MEDIUM | Open |\n| R-004 | No CI/CD pipeline | MEDIUM | Open |\n| R-005 | No npm publish yet | MEDIUM | Open |\n| R-006 | Dependencies unpinned (^) | LOW | Open |\n\n## Closed Risks (RedTeam Sprint)\nAll 20 RedTeam findings from REDTEAM.md are resolved.\n",
+      "source": "/home/master/ForgePilot/.devcontrol/memory/open_risks.md",
+      "isObsolete": false,
+      "id": 3,
+      "updatedAt": "2026-07-05T16:31:34.017Z"
+    },
+    {
+      "key": "active_constraints.md",
+      "content": "# Active Constraints — ForgePilot\n\n## Code\n- JavaScript (no TypeScript)\n- CommonJS modules (no ESM)\n- 0 npm dependencies in CLI\n- Python 3.10+ for adapters\n\n## Architecture\n- Filesystem registry (no database)\n- MCP: Node.js spawns Python subprocess\n- Web: Express SPA (vanilla JS frontend)\n\n## Naming\n- Kebab-case for components\n- PascalCase for Python classes\n- camelCase for JS functions\n\n## Process\n- DevControl governance active\n- Conventional Commits required\n- PR requires CI green + 1 review\n",
+      "source": "/home/master/ForgePilot/.devcontrol/memory/active_constraints.md",
+      "isObsolete": false,
+      "id": 4,
+      "updatedAt": "2026-07-05T16:31:34.017Z"
+    },
+    {
+      "key": "session_digest_latest.md",
+      "content": "# SP-DevControl - Ultimo Digest de Sesion\n\n## Ultima actualizacion\n- Fecha: 2026-07-05T16:31:34.016Z\n- Sesion: ds-20260705-001\n- Estado: completed\n\n## Resumen\n- Objetivo: v1.0.0 complete: DevControl governance, docs, git init, GitHub config, memory\n- Checklist completado: 0\n- Checklist pendiente: 1\n- Checklist bloqueado: 0\n- Tokens estimados: 0/16000",
+      "source": "/home/master/ForgePilot/.devcontrol/memory/session_digest_latest.md",
+      "isObsolete": false,
+      "id": 5,
+      "updatedAt": "2026-07-05T16:31:34.017Z"
+    }
+  ],
+  "dailyLogs": [
+    {
+      "logDate": "2026-07-05",
+      "summary": "# Resumen Diario de Sesiones\n\n## Fecha\n- 2026-07-05\n\n## Totales\n- completed: 0\n- pending: 1\n- blocked: 0",
+      "completedCount": 0,
+      "pendingCount": 1,
+      "blockedCount": 0,
+      "id": 1,
+      "updatedAt": "2026-07-05T16:31:34.016Z"
+    }
+  ],
   "approvals": [],
   "snapshots": [],
   "counters": {
-    "request": 0,
-    "checklist": 0,
-    "memory": 0,
-    "daily": 0,
+    "request": 1,
+    "checklist": 1,
+    "memory": 5,
+    "daily": 1,
     "approval": 0,
     "snapshot": 0
   }
