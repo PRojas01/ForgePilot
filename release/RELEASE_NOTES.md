@@ -60,12 +60,22 @@ ForgePilot v1.0.0 is the first stable release, providing:
 - Docker support
 - MIT licensed
 
+## Release Artifacts
+
+| File | Size | Description |
+|------|------|-------------|
+| `forgepilot-v1.0.0-linux-x64.tar.gz` | 111K | Linux portable (extract & run) |
+| `forgepilot-v1.0.0-linux-x64.sh` | 113K | Linux self-extracting installer |
+| `forgepilot-v1.0.0-win-x64.zip` | 183K | Windows portable (extract & run) |
+| `forgepilot.nsi` | 4.5K | Windows NSIS installer script |
+| `install-windows.bat` | 987B | Windows fallback installer |
+
 ## Integrity Verification
 
 ```
-SHA256 (forgepilot-linux-x64) = ...
-SHA256 (forgepilot-linux-arm64) = ...
-SHA256 (forgepilot-win-x64.exe) = ...
+SHA256 (forgepilot-v1.0.0-linux-x64.tar.gz) = 316bba08be07abca659fc933b7752878512f862a39774162b4b9d48660ae0c0b
+SHA256 (forgepilot-v1.0.0-linux-x64.sh)     = e5c959e02040d62e14f5d4584c6617f2c1e0684f66e61af4062491bb92895a08
+SHA256 (forgepilot-v1.0.0-win-x64.zip)      = 4d713d9b788a34385f73595856f49b37a66c03d8be886275a2d0b1840733ed94
 ```
 
 ## Changelog

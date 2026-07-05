@@ -34,6 +34,10 @@ Commands:
   agents run <name>          Execute an agent with context
   skills run <name> <tool>   Execute a skill tool
   commands run <name> <cmd>  Execute a component command
+  discover                   Scan external registries for new industrial tools
+  discover review            List pending discovery candidates
+  discover approve <id>      Scaffold an approved candidate as a component
+  discover reject <id>       Discard a candidate
   version                    Show version
   help                       Show this help
 
@@ -174,6 +178,10 @@ function runCLI(args) {
   }
 
   if (cmd === 'start' && sub) {
+    if (!sanitizePath(sub)) {
+      console.error('Error: Invalid loop name');
+      process.exit(1);
+    }
     const loopDir = path.join(COMPONENTS_DIR, 'loops', sub);
     if (!fs.existsSync(loopDir)) {
       console.error(`Error: loops/${sub} not found.`);
@@ -225,6 +233,10 @@ function runCLI(args) {
 
   if (cmd === 'agents' && sub === 'run' && rest.length > 0) {
     const name = rest[0];
+    if (!sanitizePath(name)) {
+      console.error('Error: Invalid agent name');
+      process.exit(1);
+    }
     const agentPath = path.join(COMPONENTS_DIR, 'agents', name, 'agent.js');
     if (!fs.existsSync(agentPath)) {
       console.error(`Error: Agent "${name}" not found at components/agents/${name}/agent.js`);
@@ -253,6 +265,10 @@ function runCLI(args) {
 
   if (cmd === 'skills' && sub === 'run' && rest.length > 0) {
     const name = rest[0];
+    if (!sanitizePath(name)) {
+      console.error('Error: Invalid skill name');
+      process.exit(1);
+    }
     const tool = rest[1] || '';
     const skillPath = path.join(COMPONENTS_DIR, 'skills', name, 'skill.js');
     if (!fs.existsSync(skillPath)) {
@@ -281,6 +297,10 @@ function runCLI(args) {
 
   if (cmd === 'commands' && sub === 'run' && rest.length > 0) {
     const name = rest[0];
+    if (!sanitizePath(name)) {
+      console.error('Error: Invalid command name');
+      process.exit(1);
+    }
     const commandName = rest[1] || '';
     const commands = loadCommands('commands', name);
     const command = commands.find(c => c.name === commandName);
@@ -300,6 +320,10 @@ function runCLI(args) {
   }
 
   if (cmd === 'apply' && sub) {
+    if (!sanitizePath(sub)) {
+      console.error('Error: Invalid settings name');
+      process.exit(1);
+    }
     const settingsDir = path.join(COMPONENTS_DIR, 'settings', sub);
     if (!fs.existsSync(settingsDir)) {
       console.error(`Error: settings/${sub} not found.`);
@@ -322,6 +346,61 @@ function runCLI(args) {
     }
     console.log(`Applied settings profile: ${sub} (no config.json found, using defaults)`);
     return;
+  }
+
+  if (cmd === 'discover') {
+    const discovery = require('./discovery');
+    if (!sub) {
+      console.log('Scanning external registries for industrial tools...');
+      discovery.discover().then(({ candidates, alreadySeen, errors }) => {
+        if (errors.length) errors.forEach(e => console.error(`  ! ${e}`));
+        console.log(`\nNew candidates: ${candidates.length} (already known: ${alreadySeen})`);
+        for (const c of candidates) {
+          console.log(`  [${c.score}] ${c.id} → ${c.suggestedCategory}`);
+          console.log(`      ${(c.description || '').slice(0, 100)}`);
+        }
+        if (candidates.length) {
+          console.log('\nReview details in .forgepilot/discovery/report.md');
+          console.log('Approve with: forgepilot discover approve <id>');
+        }
+      }).catch(e => {
+        console.error(`Discovery failed: ${e.message}`);
+        process.exit(1);
+      });
+      return;
+    }
+    if (sub === 'review') {
+      const items = discovery.listCandidates();
+      if (items.length === 0) {
+        console.log('No pending candidates. Run "forgepilot discover" to scan.');
+        return;
+      }
+      console.log(`\nPending candidates (${items.length}):`);
+      for (const c of items) {
+        console.log(`  [${c.score}] ${c.id} → ${c.suggestedCategory}`);
+        console.log(`      ${(c.description || '').slice(0, 100)}`);
+        console.log(`      ${c.url}`);
+      }
+      return;
+    }
+    if ((sub === 'approve' || sub === 'reject') && rest[0]) {
+      try {
+        if (sub === 'approve') {
+          const { component, dir } = discovery.approveCandidate(rest[0]);
+          console.log(`Approved → scaffolded ${component} at ${dir}`);
+          console.log('Complete the integration checklist in its CLAUDE.md.');
+        } else {
+          discovery.rejectCandidate(rest[0]);
+          console.log(`Rejected candidate: ${rest[0]}`);
+        }
+      } catch (e) {
+        console.error(`Error: ${e.message}`);
+        process.exit(1);
+      }
+      return;
+    }
+    console.error('Usage: forgepilot discover [review|approve <id>|reject <id>]');
+    process.exit(1);
   }
 
   console.error(`Unknown command: ${cmd}`);

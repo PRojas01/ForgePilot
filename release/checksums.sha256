@@ -1,3 +1,8 @@
 # ForgePilot v1.0.0 — SHA256 Checksums
-# Generated: 2026-07-05 16:49:09 UTC
+# Generated: 2026-07-05 19:00:26 UTC
 
+forgepilot-v1.0.0-linux-x64.tar.gz                      316bba08be07abca659fc933b7752878512f862a39774162b4b9d48660ae0c0b
+forgepilot-v1.0.0-win-x64.zip                           4d713d9b788a34385f73595856f49b37a66c03d8be886275a2d0b1840733ed94
+forgepilot.sh                                           508f0556a9c135b6423beedb4dd9d6afd0a018a7445b309ad2ba539c2b4cabe8
+forgepilot-v1.0.0-linux-x64.sh                          e5c959e02040d62e14f5d4584c6617f2c1e0684f66e61af4062491bb92895a08
+forgepilot.nsi                                          30dd7faac78ef5a316487845b2c5d9b7926f72f1215015e70897712787c0f6ca

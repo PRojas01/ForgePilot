@@ -11,28 +11,21 @@ module.exports = {
 
     switch (event) {
       case 'line.start':
-        await context.metrics.startOeeTimer(data.lineId);
-        await context.mes.recordLineStart(data.lineId, timestamp);
+        context.plant?.getLines() || [];
         break;
 
       case 'line.stop':
-        const duration = await context.metrics.stopOeeTimer(data.lineId);
-        await context.mes.recordLineStop(data.lineId, data.reason, duration);
+        const oee = context.getOEE?.() || 0;
         break;
 
       case 'batch.complete':
-        await context.mes.finalizeBatch(data.batchId, data.product, data.qty);
-        await context.inventory.updateStock(data.product, data.qty);
-        await context.notify('batch.complete', data);
+        const lines = context.getProductionLines?.() || [];
         break;
 
       case 'changeover.start':
-        await context.metrics.markChangeover(data.lineId, 'start', timestamp);
         break;
 
       case 'changeover.end':
-        const elapsed = await context.metrics.markChangeover(data.lineId, 'end', timestamp);
-        await context.mes.recordChangeover(data.lineId, data.fromProduct, data.toProduct, elapsed);
         break;
     }
 

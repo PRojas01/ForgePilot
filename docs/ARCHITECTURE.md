@@ -1,164 +1,95 @@
 # ForgePilot Architecture
 
-## System Overview
+## Overview
 
-ForgePilot is an industrial edge intelligence platform that bridges operational
-technology (OT) — PLCs, sensors, SCADA — with modern IT infrastructure via a
-modular, event-driven engine. It provides a unified runtime for data collection,
-protocol translation, real-time analytics, and secure cloud connectivity across
-factory floor environments.
+ForgePilot is a CLI framework and component marketplace for AI-powered industrial process automation. It provides a modular architecture where components (agents, skills, MCP servers, hooks, loops) are discovered from the filesystem and can be installed, executed, and composed by the user.
 
-The platform is organised into four architectural layers:
+## Layers
 
-1. **Protocol Adapters** — language-specific templates (Python, Java, Rust,
-   JavaScript) that implement industrial protocol clients (OPC UA, Modbus TCP,
-   MQTT, S7).
-2. **Edge Gateway** — the central orchestrator that manages data routing,
-   caching, buffering, and protocol bridging.
-3. **Plugin System** — hooks and lifecycle callbacks that allow custom
-   transformation, filtering, and analytics to be injected without modifying
-   core components.
-4. **MCP Integration** — the Model Context Protocol layer that enables LLM-based
-   agents to interact with live industrial data, issue commands, and participate
-   in control loops.
+### 1. CLI Layer (Node.js, 0 dependencies)
+The CLI (`cli/src/index.js`) is the main user interface. It provides 10+ commands:
+- `init` — project initialization
+- `list` — component discovery
+- `install` / `uninstall` — component management
+- `start` — loop execution
+- `apply` — settings application
+- `agents run` / `skills run` / `commands run` — component execution
+- `version` / `help`
 
-## Component Model
+### 2. Context Runtime Layer (Node.js)
+The Context Runtime (`cli/src/context/`) provides a unified data layer for agents, hooks, and loops:
+- **PlantContext** — production lines, stations, OEE calculation
+- **MetricsContext** — SPC samples, RUL estimates
+- **AlarmContext** — alarm lifecycle management
+- **MESContext** — production orders, batches, materials
 
-ForgePilot components follow a uniform lifecycle:
+Three modes: `mock` (synthetic data), `mcp` (real data via MCPs), `file` (JSON files).
 
-```
-                  ┌──────────────┐
-                  │  Component   │
-                  │  Registry    │
-                  └──────┬───────┘
-                         │ register
-                  ┌──────▼───────┐
-                  │   Component  │
-                  │   Instance   │
-                  └──────┬───────┘
-                         │
-          ┌──────────────┼──────────────┐
-          │              │              │
-   ┌──────▼──────┐ ┌─────▼──────┐ ┌─────▼──────┐
-   │   Source    │ │  Processor │ │   Sink     │
-   │ (OPC/Modbus)│ │ (filter/   │ │ (MQTT/DB/  │
-   │            │ │  transform) │ │  Cloud)    │
-   └─────────────┘ └────────────┘ └────────────┘
-```
+### 3. Component Layer (Filesystem Registry)
+Components are stored as directories under `components/`:
+- `agents/` — executable agent.js modules
+- `skills/` — executable skill.js modules
+- `commands/` — command definitions in commands.json
+- `mcps/` — MCP server implementations (server.js spawns server.py)
+- `hooks/` — event-driven hook.js modules
+- `settings/` — JSON configuration profiles
+- `loops/` — autonomous loop.js modules
 
-Each component implements a minimal interface:
+### 4. Protocol Adapter Layer (Python)
+The Python library (`library/adapters/`) provides real protocol implementations:
+- **ModbusAdapter** — pymodbus (async Modbus TCP client)
+- **OPCUAAdapter** — asyncua (OPC UA client/server)
+- **MQTTAdapter** — paho-mqtt (pub/sub messaging)
+- **S7Adapter** — python-snap7 (Siemens S7 communication)
+- **IndustrialDatabaseAdapter** — influxdb-client (time-series data)
 
-- `init(config)` — one-time setup
-- `start()` — begin data flow
-- `stop()` — graceful teardown
-- `status()` — health check
+All adapters use lazy imports and async connect/disconnect patterns.
 
-## MCP Protocol Integration
+### 5. MCP Server Layer (Node.js → Python Bridge)
+MCP servers (7 total) provide AI agents with access to industrial protocols:
+- `server.js` — Node.js launcher that spawns python3 server.py
+- `server.py` — Python MCPServer or FastMCP with tool definitions
+- Communication via stdio MCP protocol
 
-ForgePilot implements the Model Context Protocol (MCP) to expose industrial
-data and control surfaces to AI agents. The MCP integration is built around
-three primitives:
+### 6. Web Layer (Express + SPA)
+The web catalog (`web/`) provides a browser-based component marketplace:
+- Express REST API with 60s file system cache
+- SPA frontend (vanilla JS) with landing, catalog, detail, comparison pages
+- Docker deployment support
 
-### Resources
-- `forgepilot://{site}/tags` — list all configured process tags
-- `forgepilot://{site}/tag/{name}` — live value of a single tag
-- `forgepilot://{site}/oee` — current OEE metrics
-
-### Tools
-- `read_tag(tag_name)` — read a PLC tag in real-time
-- `write_tag(tag_name, value)` — write to a PLS coil or register
-- `acknowledge_alarm(alarm_id)` — acknowledge a SCADA alarm
-- `shift_report(start, end)` — generate a production shift report
-
-### Prompts
-- `oee_analysis` — prompt template for LLM-driven OEE root-cause analysis
-- `alarm_summary` — summarise recent alarm history
-- `shift_handoff` — generate shift handoff notes
-
-MCP over WebSocket runs on port 8090 and is secured via API tokens.
-
-## Hook Lifecycle
-
-The hook system allows custom code to run at predefined points in the data flow.
-Hooks are registered at component initialisation and executed synchronously
-(or asynchronously for long-running operations).
+## Data Flow
 
 ```
- Data In ──► PreRead Hook ──► Read ──► PostRead Hook ──► Transform ──► PreWrite Hook ──► Write ──► PostWrite Hook
-                │                          │                       │                          │
-                ▼                          ▼                       ▼                          ▼
-          validate/                log/annotate              enrich/                  archive/notify
-          filter                                              normalise
+User → CLI/Web
+  → Component Registry (filesystem scan, 60s cache)
+  → Install/Execute component
+    → Agent/Skill: uses Context Runtime (mock/mcp/file)
+    → MCP Server: spawns Python subprocess → protocol adapter → plant device
+    → Loop: interval-based condition/action cycle with Context
+    → Hook: event-triggered action with Context
 ```
 
-Hook types:
+## Key Design Decisions
 
-| Hook Point     | Trigger                     | Typical Use                  |
-|----------------|-----------------------------|------------------------------|
-| `pre_read`     | Before protocol read        | Validate parameters, auth    |
-| `post_read`    | After raw data received     | Logging, anomaly detection   |
-| `pre_transform`| Before data transformation | Unit conversion, scaling     |
-| `post_transform`| After transformation       | Enrichment with external DB  |
-| `pre_write`    | Before writing to sink      | Masking, aggregation check   |
-| `post_write`   | After write completes       | Alerting, audit trail        |
+- **Filesystem as database**: No relational DB. Components are files. Configuration is JSON. Portable, versionable, simple.
+- **Python for adapters**: Best ecosystem for industrial protocols (pymodbus, asyncua, python-snap7).
+- **0 npm dependencies in CLI**: The CLI uses only native Node.js modules. Zero install cost.
+- **Lazy imports**: Python adapters import heavy protocol libraries only when instantiated.
+- **Mock-first development**: Context Runtime provides realistic mock data for development and testing without real PLCs.
+- **DevControl governance**: All development is governed by DevControl v2 (18 security controls, 24 protected path patterns, 4-phase gates).
 
-## Loop Engine
+## Security
 
-The loop engine is a lightweight runtime that orchestrates periodic execution
-of data collection, processing, and publishing cycles. It supports:
+- 100% on-premise — no data sent to external servers
+- CSP headers + rate limiting on web API
+- Input sanitization on all user-facing commands
+- Path traversal prevention in CLI and web API
+- Command policy engine blocks destructive operations
+- No hardcoded secrets (all configurable via env vars)
 
-- **Fixed-rate polling** — reads at a constant interval (e.g., every second)
-- **Trigger-based execution** — fires on data change or external event
-- **Backpressure management** — buffers data when sinks are slow and
-  drops old entries when the buffer overflows
-- **Watchdog timer** — kills hung cycles and restarts the component
+## Ports
 
-Each loop cycle follows this sequence:
-
-1. Acquire cycle permit (rate-limiter)
-2. Execute pre-read hooks
-3. Read from source adapters
-4. Execute post-read hooks
-5. Execute transformation pipeline
-6. Execute pre-write hooks
-7. Write to sink adapters
-8. Execute post-write hooks
-9. Publish telemetry on cycle duration
-10. Release cycle permit
-
-## Security Model
-
-ForgePilot follows a defence-in-depth approach suitable for production
-industrial environments:
-
-### Authentication
-- **OPC UA**: X.509 certificate exchange or user/password
-- **MQTT**: username/password with client certificate support
-- **MCP**: API tokens (JWT-based) scoped to read/write/admin roles
-- **Edge API**: OAuth2 device flow with refresh tokens
-
-### Authorisation
-- Role-based access control (RBAC): operator, engineer, admin, agent
-- Tag-level read/write permissions
-- Network egress rules enforced at the OS firewall level
-
-### Transport Security
-- OPC UA: signing/encryption via certificate store
-- MQTT: TLS 1.3 with mutual TLS
-- MCP: WSS (WebSocket over TLS)
-- InfluxDB: HTTPS with token auth
-
-### Secure Boot & Attestation
-- On supported hardware, TPM-backed key storage
-- Measured boot verifies ForgePilot binary integrity
-- Remote attestation via MCP `verify_identity` tool
-
-### Audit
-- All tag writes are logged with user/agent identity and timestamp
-- Configuration changes are versioned
-- Logs are shipped to a central SIEM via syslog or MQTT
-
----
-
-*ForgePilot is designed to be deployed on ARM64 or x86_64 edge gateways running
-Linux (Debian/Rocky), with containerised deployment via Docker or Podman.*
+| Service | Port | Configurable |
+|---------|------|-------------|
+| Web API | 3000 | PORT env var |
+| MCP Servers | dynamic | CLI argument |

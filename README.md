@@ -32,16 +32,21 @@ ForgePilot/
 npm install -g forgepilot
 
 # Initialize in an industrial project
-forgepilot init
+forgepilot init my-plant
 
-# List available agents
-forgepilot agents list
+# List available components
+forgepilot list agents
+forgepilot list mcps
+forgepilot list loops
 
-# Install an industrial automation agent
-forgepilot install agent industrial-automation
+# Install an OPC UA MCP server
+forgepilot install mcps opcua
+
+# Run an AI agent
+forgepilot agents run industrial-automation
 
 # Start a quality monitoring loop
-forgepilot loop start quality-monitoring
+forgepilot start quality-monitoring
 ```
 
 ## Components Overview
@@ -54,7 +59,7 @@ forgepilot loop start quality-monitoring
 | MCPs | 7 | Protocol integrations: OPC UA, Modbus, MQTT, S7, Industrial DB, Forge, PLC Toolkit |
 | Hooks | 3 | Event triggers: Production tracking, Alarms, Reporting |
 | Settings | 3 | Plant configuration, Protocols, Permissions |
-| Loops | 3 | Autonomous workflows: Continuous Improvement, Quality, Maintenance |
+| Loops | 4 | Autonomous workflows: Continuous Improvement, Quality, Maintenance, Tool Discovery |
 
 ## Industrial Protocols Supported
 
@@ -100,6 +105,22 @@ Real protocol implementations extracted from open-source industrial MCP projects
 cd library && pip install -r requirements.txt
 python -m library.cli serve --demo
 ```
+
+## Continuous Tool Discovery
+
+ForgePilot enriches its own catalog continuously. The `tool-discovery` loop
+scans npm and GitHub for new industrial tools and MCP servers, scores them by
+domain relevance, popularity, recency, and license, and queues them for human
+review — nothing is ever auto-installed.
+
+```bash
+forgepilot discover                  # one-shot scan
+forgepilot discover review           # list pending candidates
+forgepilot discover approve <id>     # scaffold as draft component
+forgepilot start tool-discovery --watch   # continuous mode (24h interval)
+```
+
+Candidates, provenance, and review state live under `.forgepilot/discovery/`.
 
 ## License
 

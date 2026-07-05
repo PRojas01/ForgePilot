@@ -8,6 +8,15 @@ const PUBLIC = path.join(__dirname, 'public');
 
 // ── Simple in-memory rate limiter ────────────────────────────────────────────
 const rateLimit = {};
+const RATE_LIMIT_CLEANUP = 300000; // 5 min cleanup interval
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, times] of Object.entries(rateLimit)) {
+    rateLimit[ip] = times.filter(t => now - t < 60000);
+    if (rateLimit[ip].length === 0) delete rateLimit[ip];
+  }
+}, RATE_LIMIT_CLEANUP).unref();
+
 function simpleRateLimit(windowMs = 60000, max = 100) {
   return (req, res, next) => {
     const ip = req.ip || req.connection.remoteAddress;

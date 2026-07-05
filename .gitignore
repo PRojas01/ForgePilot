@@ -6,3 +6,11 @@ node_modules/
 Thumbs.db
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# Build artifacts — distributed via GitHub Releases, never committed
+build/
+web-dist/
+*.tar.gz
+release/*.zip
+release/*-linux-x64.sh

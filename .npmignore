@@ -8,10 +8,6 @@ Thumbs.db
 .env
 .gitignore
 docker-compose.yml
-Dockerfile
 .dockerignore
 tests/
 docs/
-scripts/
-library/
-web/

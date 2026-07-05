@@ -5,6 +5,7 @@ uvicorn>=0.27.0
 pydantic>=2.5.0
 click>=8.1.0
 httpx>=0.26.0
+fastmcp>=1.0.0
 
 # Protocol adapters
 pymodbus>=3.6.0

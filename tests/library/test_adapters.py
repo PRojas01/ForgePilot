@@ -1,6 +1,22 @@
 """Tests for all protocol adapters."""
+import importlib.util
+
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch, PropertyMock
+
+
+def _requires(module: str):
+    return pytest.mark.skipif(
+        importlib.util.find_spec(module) is None,
+        reason=f"{module} not installed",
+    )
+
+
+requires_pymodbus = _requires("pymodbus")
+requires_asyncua = _requires("asyncua")
+requires_paho = _requires("paho")
+requires_snap7 = _requires("snap7")
+requires_influxdb = _requires("influxdb_client")
 
 
 # ── Base Adapter tests ─────────────────────────────────────────────────────
@@ -14,6 +30,7 @@ async def test_base_adapter_connect_disconnect():
         def protocol_name(self) -> str:
             return "test"
         async def connect(self) -> bool:
+            self._connected = True
             return True
         async def disconnect(self) -> None:
             self._connected = False
@@ -48,6 +65,7 @@ def test_device_info():
 
 # ── Modbus adapter tests ───────────────────────────────────────────────────
 
+@requires_pymodbus
 @pytest.mark.asyncio
 async def test_modbus_adapter_init():
     from library.adapters.modbus import ModbusAdapter
@@ -58,6 +76,7 @@ async def test_modbus_adapter_init():
     assert adapter._client is None
 
 
+@requires_pymodbus
 @pytest.mark.asyncio
 async def test_modbus_adapter_connect_failure():
     from library.adapters.modbus import ModbusAdapter
@@ -67,6 +86,7 @@ async def test_modbus_adapter_connect_failure():
     assert result is False
 
 
+@requires_pymodbus
 @pytest.mark.asyncio
 async def test_modbus_read_write_not_connected():
     from library.adapters.modbus import ModbusAdapter
@@ -77,6 +97,7 @@ async def test_modbus_read_write_not_connected():
     assert result is False
 
 
+@requires_pymodbus
 @pytest.mark.asyncio
 async def test_modbus_disconnect_not_connected():
     from library.adapters.modbus import ModbusAdapter
@@ -87,6 +108,7 @@ async def test_modbus_disconnect_not_connected():
 
 # ── OPC UA adapter tests ───────────────────────────────────────────────────
 
+@requires_asyncua
 @pytest.mark.asyncio
 async def test_opcua_adapter_init():
     from library.adapters.opcua import OPCUAAdapter
@@ -95,6 +117,7 @@ async def test_opcua_adapter_init():
     assert adapter.endpoint == "opc.tcp://localhost:4840"
 
 
+@requires_asyncua
 @pytest.mark.asyncio
 async def test_opcua_adapter_connect_failure():
     from library.adapters.opcua import OPCUAAdapter
@@ -104,6 +127,7 @@ async def test_opcua_adapter_connect_failure():
     assert not adapter._connected
 
 
+@requires_asyncua
 @pytest.mark.asyncio
 async def test_opcua_read_write_not_connected():
     from library.adapters.opcua import OPCUAAdapter
@@ -114,6 +138,7 @@ async def test_opcua_read_write_not_connected():
     assert result is False
 
 
+@requires_asyncua
 @pytest.mark.asyncio
 async def test_opcua_browse_not_connected():
     from library.adapters.opcua import OPCUAAdapter
@@ -122,6 +147,7 @@ async def test_opcua_browse_not_connected():
     assert result == []
 
 
+@requires_asyncua
 @pytest.mark.asyncio
 async def test_opcua_get_node_info_not_connected():
     from library.adapters.opcua import OPCUAAdapter
@@ -132,6 +158,7 @@ async def test_opcua_get_node_info_not_connected():
 
 # ── MQTT adapter tests ─────────────────────────────────────────────────────
 
+@requires_paho
 @pytest.mark.asyncio
 async def test_mqtt_adapter_init():
     from library.adapters.mqtt import MQTTAdapter
@@ -140,6 +167,7 @@ async def test_mqtt_adapter_init():
     assert adapter.client_id.startswith("forgepilot-")
 
 
+@requires_paho
 @pytest.mark.asyncio
 async def test_mqtt_get_value_before_subscription():
     from library.adapters.mqtt import MQTTAdapter
@@ -148,6 +176,7 @@ async def test_mqtt_get_value_before_subscription():
     assert adapter.get_all_values() == {}
 
 
+@requires_paho
 @pytest.mark.asyncio
 async def test_mqtt_subscribe_fails_without_connection():
     from library.adapters.mqtt import MQTTAdapter
@@ -156,6 +185,7 @@ async def test_mqtt_subscribe_fails_without_connection():
     assert result is False
 
 
+@requires_paho
 @pytest.mark.asyncio
 async def test_mqtt_publish_fails_without_connection():
     from library.adapters.mqtt import MQTTAdapter
@@ -164,6 +194,7 @@ async def test_mqtt_publish_fails_without_connection():
     assert result is False
 
 
+@requires_paho
 @pytest.mark.asyncio
 async def test_mqtt_read_write_not_connected():
     from library.adapters.mqtt import MQTTAdapter
@@ -176,6 +207,7 @@ async def test_mqtt_read_write_not_connected():
 
 # ── S7 adapter tests ───────────────────────────────────────────────────────
 
+@requires_snap7
 @pytest.mark.asyncio
 async def test_s7_adapter_init():
     from library.adapters.s7 import S7Adapter
@@ -186,6 +218,7 @@ async def test_s7_adapter_init():
     assert adapter.db_number == 1
 
 
+@requires_snap7
 @pytest.mark.asyncio
 async def test_s7_adapter_str():
     from library.adapters.s7 import S7Adapter
@@ -194,6 +227,7 @@ async def test_s7_adapter_str():
     assert "192.168.0.1" in str(adapter)
 
 
+@requires_snap7
 @pytest.mark.asyncio
 async def test_s7_read_write_not_connected():
     from library.adapters.s7 import S7Adapter
@@ -204,6 +238,7 @@ async def test_s7_read_write_not_connected():
     assert result is False
 
 
+@requires_snap7
 @pytest.mark.asyncio
 async def test_s7_read_db_not_connected():
     from library.adapters.s7 import S7Adapter
@@ -212,6 +247,7 @@ async def test_s7_read_db_not_connected():
     assert result is None
 
 
+@requires_snap7
 @pytest.mark.asyncio
 async def test_s7_write_db_not_connected():
     from library.adapters.s7 import S7Adapter
@@ -222,6 +258,7 @@ async def test_s7_write_db_not_connected():
 
 # ── Database adapter tests ──────────────────────────────────────────────────
 
+@requires_influxdb
 @pytest.mark.asyncio
 async def test_database_adapter_init():
     from library.adapters.database import IndustrialDatabaseAdapter
@@ -233,6 +270,7 @@ async def test_database_adapter_init():
     assert adapter.bucket == "industrial_data"
 
 
+@requires_influxdb
 @pytest.mark.asyncio
 async def test_database_adapter_connect_failure():
     from library.adapters.database import IndustrialDatabaseAdapter
@@ -244,6 +282,7 @@ async def test_database_adapter_connect_failure():
     assert not adapter._connected
 
 
+@requires_influxdb
 @pytest.mark.asyncio
 async def test_database_read_write_not_connected():
     from library.adapters.database import IndustrialDatabaseAdapter
@@ -256,6 +295,7 @@ async def test_database_read_write_not_connected():
     assert result is False
 
 
+@requires_influxdb
 @pytest.mark.asyncio
 async def test_database_write_raw_not_connected():
     from library.adapters.database import IndustrialDatabaseAdapter
@@ -264,6 +304,7 @@ async def test_database_write_raw_not_connected():
     assert result is False
 
 
+@requires_influxdb
 @pytest.mark.asyncio
 async def test_database_write_sensor_not_connected():
     from library.adapters.database import IndustrialDatabaseAdapter
@@ -278,7 +319,7 @@ async def test_database_write_sensor_not_connected():
 async def test_mcp_server_init():
     from library.server import MCPServer
     server = MCPServer("test-server")
-    assert server.server_name == "test-server"
+    assert server.name == "test-server"
     assert len(server._tools) == 0
     assert len(server._tool_definitions) == 0
 
@@ -342,10 +383,8 @@ def test_mcp_server_register_resource():
     assert server._resources["opcua://plc1/temperature"]["name"] == "Temp Sensor"
 
 
-@pytest.mark.asyncio
-async def test_mcp_server_health():
+def test_mcp_server_health():
     from library.server import MCPServer
     server = MCPServer("test-server")
-    response = await server._app.requests_client.get("/health")
-    # FastAPI test client approach — alternative check
     assert server._app.title == "ForgePilot MCP - test-server"
+    assert "/health" in [r.path for r in server._app.routes]

@@ -441,6 +441,23 @@ try {
 }
 
 // ---------------------------------------------------------------------------
+// Discovery engine tests (offline — fetch is mocked)
+// ---------------------------------------------------------------------------
+console.log("\n31. Discovery engine tests");
+try {
+  const discResult = require("child_process").execFileSync(
+    "node", [path.join(ROOT, "tests/cli/discovery.test.js")],
+    { encoding: "utf-8", cwd: ROOT, timeout: 15000 }
+  );
+  const discLines = discResult.trim().split('\n');
+  console.log(discLines.slice(-3).join('\n'));
+  if (discResult.includes('Failed: 0')) check(true, "Discovery all passed");
+  else check(false, "Discovery had failures");
+} catch (e) {
+  check(false, `Discovery tests failed: ${e.message.substring(0, 80)}`);
+}
+
+// ---------------------------------------------------------------------------
 // Summary
 // ---------------------------------------------------------------------------
 console.log("\n═══════════════════════════════════════");

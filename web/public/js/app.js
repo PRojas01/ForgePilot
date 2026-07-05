@@ -43,7 +43,9 @@ window.addEventListener('popstate', render);
 function plural(n, s) { return n === 1 ? `${n} ${s}` : `${n} ${s}s`; }
 
 function installBtn(category, name) {
-  return `<button class="copy-btn" data-cmd="forgepilot ${category} install ${name}" title="Click to copy">📋 Copy Install Command</button>`;
+  const safeCat = escapeHTML(category);
+  const safeName = escapeHTML(name);
+  return `<button class="copy-btn" data-cmd="forgepilot ${safeCat} install ${safeName}" title="Click to copy">📋 Copy Install Command</button>`;
 }
 
 // ── Pages ───────────────────────────────────────────────────────────────────

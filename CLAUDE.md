@@ -41,6 +41,9 @@ forgepilot install <cat> <name>      # Install a component
 forgepilot uninstall <cat> <name>    # Remove installed component
 forgepilot start <loop-name>         # Start a loop
 forgepilot apply <settings-name>     # Apply settings profile
+forgepilot discover                  # Scan external registries for new tools
+forgepilot discover review           # List pending discovery candidates
+forgepilot discover approve <id>     # Scaffold approved candidate as component
 forgepilot --version                 # Show version
 ```
 

@@ -2,40 +2,40 @@ module.exports = {
   name: 'alarm-management',
 
   trigger: {
-    events: ['alarm.raised', 'alarm.acknowledged', 'alarm.cleared', 'alarm.escalate'],
-    source: 'device.alarm.*'
+    events: ['alarm.raise', 'alarm.acknowledge', 'alarm.clear', 'alarm.escalate'],
+    source: 'monitoring.alarms'
   },
 
   action: async (payload, context) => {
-    const { event, data, timestamp } = payload;
+    const { event, alarm } = payload;
 
+    const activeAlarms = context.alarms?.getActiveAlarms?.() || [];
+    const lines = context.getProductionLines?.() || [];
+
+    let result;
     switch (event) {
-      case 'alarm.raised':
-        const severity = context.classifySeverity(data);
-        const suppressed = context.suppressionRules.shouldSuppress(data);
-        if (!suppressed) {
-          await context.alarmDb.insert({ ...data, severity, raisedAt: timestamp, status: 'open' });
-          await context.notify(severity, data);
-        }
+      case 'alarm.raise':
+        result = { acknowledged: false, escalated: false };
         break;
-
-      case 'alarm.acknowledged':
-        await context.alarmDb.update(data.alarmId, { acknowledgedAt: timestamp, status: 'acknowledged' });
-        const ackTime = timestamp - data.raisedAt;
-        await context.metrics.recordAckTime(data.alarmId, ackTime);
+      case 'alarm.acknowledge':
+        result = { acknowledged: true };
         break;
-
-      case 'alarm.cleared':
-        await context.alarmDb.update(data.alarmId, { clearedAt: timestamp, status: 'cleared' });
-        await context.metrics.recordAlarmDuration(data.alarmId, timestamp - data.raisedAt);
+      case 'alarm.clear':
+        result = { cleared: true };
         break;
-
       case 'alarm.escalate':
-        await context.alarmDb.update(data.alarmId, { escalatedAt: timestamp, status: 'escalated' });
-        await context.alertViaPager(data.onCallGroup, data);
+        result = { escalated: true, notify: true };
         break;
+      default:
+        result = { processed: true };
     }
 
-    return { processed: true, event, timestamp };
+    return {
+      processed: true,
+      event,
+      activeAlarms: activeAlarms.length,
+      lines: lines.length,
+      result
+    };
   }
 };

@@ -82,7 +82,7 @@ class MCPServer:
                     result = tool_func(**request.arguments)
                 return ToolCallResponse(success=True, result=result)
             except Exception as e:
-                logger.error("Tool execution failed", tool=request.name, error=str(e))
+                logger.error("Tool execution failed: tool=%s error=%s", request.name, e)
                 return ToolCallResponse(success=False, error=str(e))
 
         @self._app.post("/mcp/tools/{tool_name}/call")
@@ -97,7 +97,7 @@ class MCPServer:
                     result = tool_func(**arguments)
                 return result
             except Exception as e:
-                logger.error("Tool execution failed", tool=tool_name, error=str(e))
+                logger.error("Tool execution failed: tool=%s error=%s", tool_name, e)
                 raise HTTPException(500, str(e))
 
         @self._app.get("/mcp/resources")
@@ -115,7 +115,7 @@ class MCPServer:
             self._tool_definitions[name] = ToolDefinition(
                 name=name, description=desc.strip(), parameters={}
             )
-            logger.info("Registered tool", name=name)
+            logger.info("Registered tool: %s", name)
 
             @wraps(func)
             async def wrapper(*args, **kwargs):
@@ -129,7 +129,7 @@ class MCPServer:
 
     def register_device(self, device):
         self._devices.append(device)
-        logger.info("Registered device", device=str(device))
+        logger.info("Registered device: %s", device)
 
     def register_resource(self, uri: str, name: str, description: str, mime_type: str = "application/json"):
         self._resources[uri] = {
@@ -138,13 +138,13 @@ class MCPServer:
             "description": description,
             "mime_type": mime_type,
         }
-        logger.info("Registered resource", uri=uri)
+        logger.info("Registered resource: %s", uri)
 
     def run(self, host: str = None, port: int = None):
         import uvicorn
         host = host or self.host
         port = port or self.port
-        logger.info("Starting ForgePilot MCP Server", host=host, port=port)
+        logger.info("Starting ForgePilot MCP Server on %s:%s", host, port)
         uvicorn.run(self._app, host=host, port=port)
 
     async def run_async(self, host: str = None, port: int = None):

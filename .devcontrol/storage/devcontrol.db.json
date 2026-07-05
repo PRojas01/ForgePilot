@@ -24,7 +24,7 @@
       "tokenBudget": 16000,
       "tokenEstimate": 0,
       "status": "completed",
-      "endedAt": "2026-07-05T16:39:22.848Z"
+      "endedAt": "2026-07-05T16:49:26.128Z"
     },
     {
       "id": "ds-20260705-001",
@@ -36,6 +36,31 @@
       "approved": 0,
       "rejected": 0,
       "objective": "Fase 2: agents ejecutables + Fase 3: Context Runtime",
+      "allowedScope": [
+        "cli/",
+        "components/",
+        "docs/",
+        "library/",
+        "lib/",
+        "scripts/",
+        "templates/",
+        "tests/",
+        "web/"
+      ],
+      "tokenBudget": 16000,
+      "tokenEstimate": 0,
+      "status": "active"
+    },
+    {
+      "id": "ds-20260705-001",
+      "project": "ForgePilot",
+      "agent": "claude-code",
+      "mode": "watch",
+      "startedAt": "2026-07-05T16:57:29.884Z",
+      "totalChanges": 0,
+      "approved": 0,
+      "rejected": 0,
+      "objective": "Fix 12 blocker issues from pre-release evaluation",
       "allowedScope": [
         "cli/",
         "components/",
@@ -67,6 +92,13 @@
       "source": "user",
       "id": 2,
       "createdAt": "2026-07-05T16:33:34.879Z"
+    },
+    {
+      "sessionId": "ds-20260705-001",
+      "requestText": "Fix 12 blocker issues from pre-release evaluation",
+      "source": "user",
+      "id": 3,
+      "createdAt": "2026-07-05T16:57:29.885Z"
     }
   ],
   "sessionChecklists": [
@@ -91,6 +123,17 @@
       "id": 2,
       "createdAt": "2026-07-05T16:33:34.881Z",
       "updatedAt": "2026-07-05T16:33:34.881Z"
+    },
+    {
+      "sessionId": "ds-20260705-001",
+      "itemText": "Fix 12 blocker issues from pre-release evaluation",
+      "acceptanceCriteria": "Objetivo principal cubierto segun la solicitud del usuario",
+      "status": "pending",
+      "evidence": "",
+      "notes": "",
+      "id": 3,
+      "createdAt": "2026-07-05T16:57:29.885Z",
+      "updatedAt": "2026-07-05T16:57:29.885Z"
     }
   ],
   "memoryEntries": [
@@ -100,7 +143,7 @@
       "source": "/home/master/ForgePilot/.devcontrol/memory/project_summary.md",
       "isObsolete": false,
       "id": 1,
-      "updatedAt": "2026-07-05T16:39:22.852Z"
+      "updatedAt": "2026-07-05T16:57:29.887Z"
     },
     {
       "key": "architecture_summary.md",
@@ -108,7 +151,7 @@
       "source": "/home/master/ForgePilot/.devcontrol/memory/architecture_summary.md",
       "isObsolete": false,
       "id": 2,
-      "updatedAt": "2026-07-05T16:39:22.853Z"
+      "updatedAt": "2026-07-05T16:57:29.887Z"
     },
     {
       "key": "open_risks.md",
@@ -116,7 +159,7 @@
       "source": "/home/master/ForgePilot/.devcontrol/memory/open_risks.md",
       "isObsolete": false,
       "id": 3,
-      "updatedAt": "2026-07-05T16:39:22.853Z"
+      "updatedAt": "2026-07-05T16:57:29.887Z"
     },
     {
       "key": "active_constraints.md",
@@ -124,33 +167,33 @@
       "source": "/home/master/ForgePilot/.devcontrol/memory/active_constraints.md",
       "isObsolete": false,
       "id": 4,
-      "updatedAt": "2026-07-05T16:39:22.853Z"
+      "updatedAt": "2026-07-05T16:57:29.887Z"
     },
     {
       "key": "session_digest_latest.md",
-      "content": "# SP-DevControl - Ultimo Digest de Sesion\n\n## Ultima actualizacion\n- Fecha: 2026-07-05T16:39:22.852Z\n- Sesion: ds-20260705-001\n- Estado: completed\n\n## Resumen\n- Objetivo: v1.0.0 complete: DevControl governance, docs, git init, GitHub config, memory\n- Checklist completado: 0\n- Checklist pendiente: 2\n- Checklist bloqueado: 0\n- Tokens estimados: 0/16000",
+      "content": "# SP-DevControl - Ultimo Digest de Sesion\n\n## Ultima actualizacion\n- Fecha: 2026-07-05T16:57:29.886Z\n- Sesion: ds-20260705-001\n- Estado: active\n\n## Resumen\n- Objetivo: Fix 12 blocker issues from pre-release evaluation\n- Checklist completado: 0\n- Checklist pendiente: 3\n- Checklist bloqueado: 0\n- Tokens estimados: 0/16000",
       "source": "/home/master/ForgePilot/.devcontrol/memory/session_digest_latest.md",
       "isObsolete": false,
       "id": 5,
-      "updatedAt": "2026-07-05T16:39:22.853Z"
+      "updatedAt": "2026-07-05T16:57:29.888Z"
     }
   ],
   "dailyLogs": [
     {
       "logDate": "2026-07-05",
-      "summary": "# Resumen Diario de Sesiones\n\n## Fecha\n- 2026-07-05\n\n## Totales\n- completed: 0\n- pending: 2\n- blocked: 0",
+      "summary": "# Resumen Diario de Sesiones\n\n## Fecha\n- 2026-07-05\n\n## Totales\n- completed: 0\n- pending: 3\n- blocked: 0",
       "completedCount": 0,
-      "pendingCount": 2,
+      "pendingCount": 3,
       "blockedCount": 0,
       "id": 1,
-      "updatedAt": "2026-07-05T16:39:22.852Z"
+      "updatedAt": "2026-07-05T16:57:29.886Z"
     }
   ],
   "approvals": [],
   "snapshots": [],
   "counters": {
-    "request": 2,
-    "checklist": 2,
+    "request": 3,
+    "checklist": 3,
     "memory": 5,
     "daily": 1,
     "approval": 0,

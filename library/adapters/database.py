@@ -1,4 +1,5 @@
 import logging
+import os
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
@@ -22,7 +23,7 @@ class IndustrialDatabaseAdapter(BaseAdapter):
         database_type: str = "influxdb",
     ):
         super().__init__(host, port, device_name)
-        self.token = token or "forgepilot-token"
+        self.token = token or os.environ.get("INFLUXDB_TOKEN") or ""
         self.org = org
         self.bucket = bucket
         self.database_type = database_type

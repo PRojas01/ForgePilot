@@ -1,6 +1,6 @@
 {
   "sessionId": "ds-20260705-001",
-  "objective": "v1.0.0 complete: DevControl governance, docs, git init, GitHub config, memory",
+  "objective": "Fix 12 blocker issues from pre-release evaluation",
   "allowedScope": [
     "cli/",
     "components/",
@@ -14,5 +14,5 @@
   ],
   "tokenBudget": 16000,
   "tokenEstimate": 0,
-  "status": "completed"
+  "status": "active"
 }
