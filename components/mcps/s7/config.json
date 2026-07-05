@@ -1,0 +1,9 @@
+{
+  "host": "192.168.0.1",
+  "rack": 0,
+  "slot": 2,
+  "timeout": 5000,
+  "localTSAP": null,
+  "remoteTSAP": null,
+  "isoTSAP": null
+}

@@ -1,0 +1,8 @@
+{
+  "type": "compiler_toolkit",
+  "language": "iec-61131-3",
+  "backend": "rusty-llvm",
+  "source": "github.com/Adjoint-uk/plc-toolkit",
+  "tools_count": 4,
+  "supports": ["structured-text", "llvm-ir", "x86", "arm", "riscv", "wasm", "esp32"]
+}

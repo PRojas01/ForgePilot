@@ -1,0 +1,11 @@
+{
+  "type": "timescaledb",
+  "host": "localhost",
+  "port": 5432,
+  "database": "plant_historian",
+  "username": "postgres",
+  "password": "",
+  "ssl": null,
+  "maxConnections": 10,
+  "connectionTimeoutMs": 5000
+}

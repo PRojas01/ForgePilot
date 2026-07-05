@@ -1,0 +1,72 @@
+[
+  {
+    "name": "start-line",
+    "description": "Start a production line",
+    "args": [
+      { "name": "lineId", "type": "string", "required": true, "desc": "Production line identifier" }
+    ],
+    "example": "forge production start-line LINE-01"
+  },
+  {
+    "name": "stop-line",
+    "description": "Stop a production line with optional reason",
+    "args": [
+      { "name": "lineId", "type": "string", "required": true, "desc": "Production line identifier" },
+      { "name": "reason", "type": "string", "required": false, "desc": "Stop reason" }
+    ],
+    "example": "forge production stop-line LINE-01 \"Scheduled maintenance\""
+  },
+  {
+    "name": "changeover",
+    "description": "Perform product changeover on a line",
+    "args": [
+      { "name": "lineId", "type": "string", "required": true, "desc": "Production line identifier" },
+      { "name": "fromProduct", "type": "string", "required": true, "desc": "Current product code" },
+      { "name": "toProduct", "type": "string", "required": true, "desc": "Target product code" }
+    ],
+    "example": "forge production changeover LINE-01 P001 P002"
+  },
+  {
+    "name": "batch-start",
+    "description": "Initiate a new batch run",
+    "args": [
+      { "name": "batchId", "type": "string", "required": true, "desc": "Batch identifier" },
+      { "name": "product", "type": "string", "required": true, "desc": "Product code" },
+      { "name": "qty", "type": "number", "required": true, "desc": "Batch quantity" }
+    ],
+    "example": "forge production batch-start BATCH-042 API-100 5000"
+  },
+  {
+    "name": "batch-report",
+    "description": "Get batch execution summary",
+    "args": [
+      { "name": "batchId", "type": "string", "required": true, "desc": "Batch identifier" }
+    ],
+    "example": "forge production batch-report BATCH-042"
+  },
+  {
+    "name": "oee-current",
+    "description": "Show real-time OEE metrics",
+    "args": [
+      { "name": "lineId", "type": "string", "required": true, "desc": "Production line identifier" }
+    ],
+    "example": "forge production oee-current LINE-01"
+  },
+  {
+    "name": "throughput",
+    "description": "Throughput rate per hour over a time window",
+    "args": [
+      { "name": "lineId", "type": "string", "required": true, "desc": "Production line identifier" },
+      { "name": "window", "type": "number", "required": false, "desc": "Time window in minutes", "default": 60 }
+    ],
+    "example": "forge production throughput LINE-01 120"
+  },
+  {
+    "name": "cycle-time",
+    "description": "Current average cycle time",
+    "args": [
+      { "name": "lineId", "type": "string", "required": true, "desc": "Production line identifier" }
+    ],
+    "example": "forge production cycle-time LINE-01"
+  }
+]

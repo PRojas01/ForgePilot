@@ -1,0 +1,10 @@
+{
+  "broker": "mqtt://localhost:1883",
+  "clientId": "forgepilot",
+  "topics": ["factory/#"],
+  "qos": 0,
+  "username": null,
+  "password": null,
+  "reconnectPeriod": 5000,
+  "clean": true
+}

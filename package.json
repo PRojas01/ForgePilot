@@ -1,0 +1,28 @@
+{
+  "name": "forgepilot",
+  "version": "1.0.0",
+  "description": "AI-Powered Industrial Process Automation Framework",
+  "main": "cli/src/index.js",
+  "bin": {
+    "forgepilot": "cli/bin/forgepilot"
+  },
+  "scripts": {
+    "start": "node cli/src/index.js",
+    "test": "node tests/run.js",
+    "lint": "node cli/src/utils/lint.js"
+  },
+  "keywords": [
+    "industrial-automation",
+    "mcp",
+    "opcua",
+    "modbus",
+    "mqtt",
+    "plc",
+    "scada",
+    "iiot",
+    "manufacturing",
+    "process-control",
+    "ai-agents"
+  ],
+  "license": "MIT"
+}

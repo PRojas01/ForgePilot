@@ -1,0 +1,17 @@
+node_modules/
+.git/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log
+.env
+.gitignore
+docker-compose.yml
+Dockerfile
+.dockerignore
+tests/
+docs/
+scripts/
+library/
+web/

@@ -1,0 +1,44 @@
+{
+  "roles": {
+    "operator": {
+      "dashboard": { "read": true, "write": false },
+      "alerts": { "read": true, "acknowledge": true },
+      "downtime": { "read": true, "log": true },
+      "recipes": { "read": true, "write": false },
+      "config": { "read": false, "write": false },
+      "users": { "read": false, "write": false }
+    },
+    "engineer": {
+      "dashboard": { "read": true, "write": false },
+      "alerts": { "read": true, "acknowledge": true },
+      "downtime": { "read": true, "log": true },
+      "recipes": { "read": true, "write": true },
+      "controlParams": { "read": true, "write": true },
+      "config": { "read": true, "write": false },
+      "users": { "read": false, "write": false }
+    },
+    "supervisor": {
+      "dashboard": { "read": true, "write": false },
+      "alerts": { "read": true, "acknowledge": true },
+      "downtime": { "read": true, "log": true },
+      "recipes": { "read": true, "write": true },
+      "controlParams": { "read": true, "write": true },
+      "config": { "read": true, "write": true, "requireApproval": true },
+      "overrides": { "read": false, "write": true, "requireReason": true },
+      "users": { "read": false, "write": false }
+    },
+    "admin": {
+      "dashboard": { "read": true, "write": false },
+      "alerts": { "read": true, "acknowledge": true },
+      "downtime": { "read": true, "log": true },
+      "recipes": { "read": true, "write": true },
+      "controlParams": { "read": true, "write": true },
+      "config": { "read": true, "write": true, "requireApproval": false },
+      "overrides": { "read": true, "write": true },
+      "users": { "read": true, "write": true },
+      "auditLog": { "read": true, "export": true },
+      "loops": { "read": true, "deploy": true, "stop": true }
+    }
+  },
+  "defaultRole": "operator"
+}

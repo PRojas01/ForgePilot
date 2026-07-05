@@ -1,0 +1,18 @@
+{
+  "sessions": [],
+  "changes": [],
+  "sessionRequests": [],
+  "sessionChecklists": [],
+  "memoryEntries": [],
+  "dailyLogs": [],
+  "approvals": [],
+  "snapshots": [],
+  "counters": {
+    "request": 0,
+    "checklist": 0,
+    "memory": 0,
+    "daily": 0,
+    "approval": 0,
+    "snapshot": 0
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "interval": 2000,
+  "severityThresholds": {
+    "critical": { "escalateAfter": 300, "ackDeadline": 120 },
+    "high": { "escalateAfter": 600, "ackDeadline": 300 },
+    "medium": { "escalateAfter": 1800, "ackDeadline": 900 },
+    "low": { "escalateAfter": 3600, "ackDeadline": 1800 }
+  },
+  "escalationTargets": {
+    "critical": ["pager:on-call-engineer", "sms:shift-supervisor"],
+    "high": ["sms:shift-supervisor", "email:maintenance-team"],
+    "medium": ["email:maintenance-team"],
+    "low": ["email:ops-desk"]
+  },
+  "suppressionRules": {
+    "dedupWindow": 60,
+    "maxRatePerMinute": 10,
+    "excludedTags": ["diagnostic", "heartbeat"]
+  }
+}

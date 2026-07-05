@@ -1,0 +1,56 @@
+[
+  {
+    "name": "near-miss",
+    "description": "Log a near-miss observation",
+    "args": [
+      { "name": "area", "type": "string", "required": true, "desc": "Area where near-miss occurred" },
+      { "name": "desc", "type": "string", "required": true, "desc": "Description of the near-miss" }
+    ],
+    "example": "forge safety near-miss WHSE-03 \"Forklift near miss with pedestrian\""
+  },
+  {
+    "name": "hazard-report",
+    "description": "Report a hazard",
+    "args": [
+      { "name": "area", "type": "string", "required": true, "desc": "Hazard location" },
+      { "name": "hazardType", "type": "string", "required": true, "desc": "Type (chemical-leak/electrical/trip/fire)" },
+      { "name": "severity", "type": "string", "required": true, "desc": "Severity (low/medium/high/critical)" }
+    ],
+    "example": "forge safety hazard-report REACTOR-02 chemical-leak high"
+  },
+  {
+    "name": "permit-work",
+    "description": "Issue a work permit",
+    "args": [
+      { "name": "type", "type": "string", "required": true, "desc": "Permit type (hot/confined/height/electrical)" },
+      { "name": "area", "type": "string", "required": true, "desc": "Work area" },
+      { "name": "holder", "type": "string", "required": true, "desc": "Permit holder name" }
+    ],
+    "example": "forge safety permit-work confined TANK-05 \"J. Smith\""
+  },
+  {
+    "name": "safety-walk",
+    "description": "Conduct a safety walkthrough checklist",
+    "args": [
+      { "name": "area", "type": "string", "required": true, "desc": "Area to inspect" }
+    ],
+    "example": "forge safety safety-walk PACKAGING"
+  },
+  {
+    "name": "incident-log",
+    "description": "Update incident record status",
+    "args": [
+      { "name": "incidentId", "type": "string", "required": true, "desc": "Incident identifier" },
+      { "name": "status", "type": "string", "required": true, "desc": "New status (open/investigating/closed)" }
+    ],
+    "example": "forge safety incident-log INC-042 investigating"
+  },
+  {
+    "name": "ppe-check",
+    "description": "Perform PPE compliance check in an area",
+    "args": [
+      { "name": "area", "type": "string", "required": true, "desc": "Area to check" }
+    ],
+    "example": "forge safety ppe-check LAB-01"
+  }
+]

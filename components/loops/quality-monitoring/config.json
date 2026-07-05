@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "intervalMs": 60000,
+  "spcRules": ["rule_1_point_beyond_3sigma", "rule_2_of_3_near_limit", "rule_4_of_5_beyond_1sigma", "rule_8_same_side"],
+  "controlLimits": {
+    "sigmaMultiplier": 3,
+    "subgroupSize": 5
+  },
+  "dataSources": ["station_gauges", "sensor_log"],
+  "notifications": {
+    "onViolation": true,
+    "channels": ["dashboard", "email", "slack"],
+    "escalateAfterMinutes": 15
+  }
+}

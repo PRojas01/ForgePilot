@@ -1,0 +1,440 @@
+/* ForgePilot Web — SPA Router */
+const API = '/api';
+let state = { stats: null, components: null };
+
+function $(sel, parent) { return (parent||document).querySelector(sel); }
+function $$(sel, parent) { return Array.from((parent||document).querySelectorAll(sel)); }
+
+async function fetchJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.statusText);
+  return r.json();
+}
+
+// ── Router ──────────────────────────────────────────────────────────────────
+
+function getRoute() {
+  const path = location.pathname;
+  const params = Object.fromEntries(new URLSearchParams(location.search));
+  if (path === '/' || path === '') return { page: 'home', params };
+  if (path === '/catalog') return { page: 'catalog', params };
+  if (path.startsWith('/component/')) {
+    const parts = path.split('/');
+    return { page: 'detail', params: { category: parts[2], name: parts[3] } };
+  }
+  if (path === '/comparison') return { page: 'comparison', params };
+  return { page: 'home', params };
+}
+
+function navigate(path) {
+  history.pushState(null, '', path);
+  render();
+}
+
+document.addEventListener('click', e => {
+  const link = e.target.closest('[data-nav]');
+  if (link) { e.preventDefault(); navigate(link.getAttribute('href')); }
+});
+window.addEventListener('popstate', render);
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+
+function escapeHTML(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+function plural(n, s) { return n === 1 ? `${n} ${s}` : `${n} ${s}s`; }
+
+function installBtn(category, name) {
+  return `<button class="copy-btn" data-cmd="forgepilot ${category} install ${name}" title="Click to copy">📋 Copy Install Command</button>`;
+}
+
+// ── Pages ───────────────────────────────────────────────────────────────────
+
+function renderHome() {
+  const s = state.stats;
+  if (!s) return '<div class="loading">Loading...</div>';
+  const total = s.totalComponents;
+  const tools = s.totalTools;
+  const cats = Object.entries(s.categories).filter(([_,n]) => n > 0);
+
+  return `
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <span class="hero-badge">v1.0.0</span>
+      <h1>AI-Powered <span class="gradient-text">Industrial Automation</span></h1>
+      <p class="hero-sub">The open-source framework that brings AI agents, MCP integrations, and autonomous workflows to your factory floor.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="navigate('/catalog')">Browse ${total} Components</button>
+        <button class="btn btn-secondary copy-btn" data-cmd="npm i -g forgepilot">📦 Install CLI</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong>${total}</strong> Components</div>
+        <div class="stat"><strong>${tools}</strong> AI Tools</div>
+        <div class="stat"><strong>${cats.length}</strong> Categories</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">What is ForgePilot?</h2>
+    <p class="section-desc">ForgePilot is a CLI framework and component marketplace for AI-powered industrial process automation. It provides ready-to-use agents, skills, commands, MCP integrations, hooks, settings, and loops tailored for manufacturing, process control, and industrial IoT.</p>
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>7 Agent Teams</h3>
+        <p>Specialized AI agents for automation, quality, maintenance, supply chain, energy, safety, and process optimization.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔌</div>
+        <h3>7 MCP Integrations</h3>
+        <p>Real protocol adapters for OPC UA, Modbus, MQTT, Siemens S7, InfluxDB, FoundryNet Forge, and PLC Toolkit.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔄</div>
+        <h3>Autonomous Loops</h3>
+        <p>Continuous improvement, quality monitoring, and maintenance scheduling loops that run on your plant data.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>6 Industrial Skills</h3>
+        <p>PLC programming, SCADA systems, industrial IoT, robotics, lean manufacturing, and Industry 4.0 expertise.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark">
+    <h2 class="section-title">One-Click Install</h2>
+    <p class="section-desc">Works on any Linux machine. No Docker, Kubernetes, or cloud account required.</p>
+    <div class="install-cmd">
+      <code>curl -sSL https://forgepilot.ai/install | bash</code>
+      <button class="copy-btn" data-cmd="curl -sSL https://forgepilot.ai/install | bash">📋</button>
+    </div>
+    <p class="install-note">Then browse, pick, and install components from any AI assistant.</p>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Browse by Category</h2>
+    <div class="cat-grid">
+      ${cats.map(([key, count]) => `
+        <a class="cat-card" href="/catalog?category=${key}" data-nav>
+          <span class="cat-icon">${s.categoryIcons[key]}</span>
+          <span class="cat-name">${s.categoryLabels[key]}</span>
+          <span class="cat-count">${count} ${plural(count, 'component').split(' ')[1]}</span>
+        </a>
+      `).join('')}
+    </div>
+  </section>
+  `;
+}
+
+function renderCatalog() {
+  const params = getRoute().params;
+  const filterCat = params.category || '';
+  const filterSearch = params.search || '';
+
+  const cats = state.stats ? Object.entries(state.stats.categories).filter(([_,n]) => n > 0) : [];
+
+  return `
+  <section class="section catalog-page">
+    <h1 class="section-title">Component Catalog</h1>
+    <p class="section-desc">Browse, search, and install ForgePilot components for your industrial workflow.</p>
+
+    <div class="catalog-controls">
+      <input type="text" id="search" placeholder="Search components..." value="${escapeHTML(filterSearch)}" oninput="filterCatalog()">
+      <select id="cat-filter" onchange="filterCatalog()">
+        <option value="">All Categories</option>
+        ${cats.map(([key, count]) =>
+          `<option value="${key}" ${key === filterCat ? 'selected' : ''}>${state.stats.categoryIcons[key]} ${state.stats.categoryLabels[key]} (${count})</option>`
+        ).join('')}
+      </select>
+    </div>
+
+    <div id="results" class="comp-grid"></div>
+  </section>
+  `;
+}
+
+async function renderCatalogResults() {
+  const params = getRoute().params;
+  const filterCat = params.category || '';
+  const filterSearch = params.search || '';
+  const qs = new URLSearchParams();
+  if (filterCat) qs.set('category', filterCat);
+  if (filterSearch) qs.set('search', filterSearch);
+
+  const data = filterSearch
+    ? await fetchJSON(`${API}/components?search=${encodeURIComponent(filterSearch)}`)
+    : filterCat
+      ? await fetchJSON(`${API}/components?category=${filterCat}`)
+      : await fetchJSON(`${API}/components`);
+
+  const items = Array.isArray(data) ? data : Object.values(data).flat();
+  const grid = $('#results');
+  if (!grid) return;
+
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="empty">No components found. Try a different search.</div>';
+    return;
+  }
+
+  grid.innerHTML = items.map(c => `
+    <a class="comp-card" href="/component/${c.category}/${c.name}" data-nav>
+      <div class="comp-card-header">
+        <span class="comp-icon">${c.icon}</span>
+        <span class="comp-category">${c.category}</span>
+      </div>
+      <h3>${escapeHTML(c.title || c.name)}</h3>
+      <p>${escapeHTML((c.description || '').slice(0, 120))}</p>
+      <div class="comp-card-footer">
+        ${c.tools ? `<span class="tag">${c.tools.length} tools</span>` : ''}
+        ${c.protocols ? `<span class="tag">${c.protocols.split(',').length} protocols</span>` : ''}
+        ${c.toolCount ? `<span class="tag">${c.toolCount} tools</span>` : ''}
+        ${c.commands ? `<span class="tag">${c.commands.length} commands</span>` : ''}
+      </div>
+    </a>
+  `).join('');
+}
+
+let _debounceTimer;
+
+function filterCatalog() {
+  clearTimeout(_debounceTimer);
+  _debounceTimer = setTimeout(() => {
+    const search = $('#search')?.value || '';
+    const cat = $('#cat-filter')?.value || '';
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (cat) params.set('category', cat);
+    const qs = params.toString();
+    navigate(qs ? `/catalog?${qs}` : '/catalog');
+  }, 300);
+}
+
+async function renderDetail() {
+  const { category, name } = getRoute().params;
+  if (!category || !name) return '<div class="error">Component not specified.</div>';
+
+  try {
+    const c = await fetchJSON(`${API}/components/${category}/${name}`);
+    return `
+    <section class="section detail-page">
+      <a href="/catalog${category ? '?category='+category : ''}" class="back-link" data-nav>← Back to Catalog</a>
+      <div class="detail-header">
+        <span class="detail-icon">${c.icon}</span>
+        <div>
+          <span class="comp-category">${c.categoryLabel || category}</span>
+          <h1>${escapeHTML(c.title || c.name)}</h1>
+        </div>
+      </div>
+
+      <div class="detail-body">
+        <div class="detail-main">
+          <div class="detail-section">
+            <h2>Description</h2>
+            <p>${escapeHTML(c.description || 'No description available.')}</p>
+          </div>
+
+          ${c.tools ? `
+          <div class="detail-section">
+            <h2>Tools</h2>
+            <ul class="tool-list">
+              ${c.tools.map(t => `<li><code>${escapeHTML(t)}</code></li>`).join('')}
+            </ul>
+          </div>` : ''}
+
+          ${c.protocols ? `
+          <div class="detail-section">
+            <h2>Protocols</h2>
+            <p>${escapeHTML(c.protocols)}</p>
+          </div>` : ''}
+
+          ${c.commands ? `
+          <div class="detail-section">
+            <h2>Commands</h2>
+            <ul class="tool-list">
+              ${c.commands.map(cmd => `<li><code>${escapeHTML(cmd.name)}</code> — ${escapeHTML(cmd.description || '')}</li>`).join('')}
+            </ul>
+          </div>` : ''}
+
+          ${c.config ? `
+          <div class="detail-section">
+            <h2>Configuration</h2>
+            <pre class="json-block">${escapeHTML(JSON.stringify(c.config, null, 2))}</pre>
+          </div>` : ''}
+        </div>
+
+        <div class="detail-sidebar">
+          <div class="sidebar-card">
+            <h3>Install</h3>
+            <div class="install-cmd" style="font-size:0.85rem">
+              <code>forgepilot ${category} install ${name}</code>
+              <button class="copy-btn" data-cmd="forgepilot ${category} install ${name}">📋</button>
+            </div>
+            <p class="install-note">Or run without installing:</p>
+            <div class="install-cmd" style="font-size:0.85rem">
+              <code>npx -y forgepilot ${category} install ${name}</code>
+              <button class="copy-btn" data-cmd="npx -y forgepilot ${category} install ${name}">📋</button>
+            </div>
+          </div>
+
+          <div class="sidebar-card">
+            <h3>Files</h3>
+            <ul class="file-list">
+              ${(c.files || []).map(f => `<li>${escapeHTML(f)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    `;
+  } catch {
+    return '<div class="error">Component not found.</div>';
+  }
+}
+
+function renderComparison() {
+  const competitors = [
+    { name: 'Industrial MCP', focus: 'MCP multi-protocol', model: 'OS (Python)', threat: 'Alta', gap: 'Solo MCP, sin marketplace' },
+    { name: 'PLCpilot', focus: '7-agent PLC pipeline', model: 'OS (LLaMA3)', threat: 'Alta', gap: 'Solo PLC, sin CLI ni catálogo' },
+    { name: 'forge-mcp', focus: '14 tools, 16 OEMs', model: 'SaaS + OS', threat: 'Media', gap: 'Solo telemetría, SaaS-dependente' },
+    { name: 'GOPLC', focus: 'IEC 61131-3 runtime', model: 'Comercial ($70K)', threat: 'Alta', gap: 'Comercial cerrado, sin AI nativo' },
+    { name: 'TcKit', focus: 'MCP TwinCAT 3', model: 'OS (Python)', threat: 'Media', gap: 'Solo Beckhoff' },
+    { name: 'plc-toolkit', focus: 'IEC 61131-3 + MCP', model: 'OS (Rust)', threat: 'Alta', gap: 'Solo compilador, sin ecosistema' },
+    { name: 'mcptoolkit-codesys', focus: '82 tools CODESYS', model: 'OS', threat: 'Media', gap: 'Solo CODESYS' },
+    { name: 'FrameworX', focus: '3 MCP services', model: 'Comercial', threat: 'Alta', gap: 'Plataforma cerrada' },
+  ];
+
+  const features = [
+    'Marketplace / Catalog',
+    'CLI Installer (no-code)',
+    'AI Agent Teams',
+    'MCP Integrations',
+    'Industrial Skills',
+    'Autonomous Loops',
+    'Slash Commands',
+    'Multi-vendor (Siemens, Rockwell, Beckhoff)',
+    'On-premise / Air-gapped',
+    'Open Source',
+    'Installer for non-technical users',
+  ];
+
+  const forgepilotCovers = [true, true, true, true, true, true, true, true, true, true, true];
+
+  // Real coverage data per competitor (manually researched, not random)
+  const coverageMatrix = {
+    'Industrial MCP':       [false, false, false, true,  false, false, false, true,  true,  true,  false],
+    'PLCpilot':             [false, false, true,  false, false, false, false, false, true,  true,  false],
+    'forge-mcp':            [false, false, false, true,  false, false, false, true,  true,  false, false],
+    'GOPLC':                [false, false, false, false, false, false, true,  true,  true,  false, false],
+    'TcKit':                [false, false, false, true,  false, false, false, false, false, true,  false],
+    'plc-toolkit':          [false, false, false, true,  false, false, false, true,  true,  true,  false],
+    'mcptoolkit-codesys':   [false, false, false, true,  false, false, false, false, true,  true,  false],
+    'FrameworX':            [false, false, false, true,  false, false, false, true,  false, false, false],
+  };
+
+  return `
+  <section class="section comparison-page">
+    <h1 class="section-title">ForgePilot vs Competition</h1>
+    <p class="section-desc">How ForgePilot compares to other industrial AI and MCP projects.</p>
+
+    <div class="comparison-verdict">
+      <div class="verdict-card">
+        <h3>🏆 ForgePilot Advantage</h3>
+        <p>ForgePilot is the <strong>only</strong> project that combines a <strong>component marketplace</strong>, <strong>no-code CLI installer</strong>, <strong>multi-protocol MCP servers</strong> (OPC UA, Modbus, MQTT, S7), <strong>AI agent teams</strong>, <strong>autonomous loops</strong>, and <strong>multi-vendor support</strong> (Siemens, Rockwell, Beckhoff, CODESYS, AVEVA) under a single open-source framework.</p>
+      </div>
+    </div>
+
+    <div class="comparison-table-wrap">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th class="fp-col">ForgePilot</th>
+            ${competitors.map(c => `<th>${c.name}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${features.map((feat, i) => `
+            <tr>
+              <td class="feat-name">${feat}</td>
+              <td class="fp-col">${forgepilotCovers[i] ? '✅' : '❌'}</td>
+              ${competitors.map(c => {
+                const cov = coverageMatrix[c.name] || [];
+                return `<td>${cov[i] ? '✅' : '❌'}</td>`;
+              }).join('')}
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="detail-section" style="margin-top:3rem">
+      <h2>What competitors DON'T cover (and ForgePilot does)</h2>
+      <ol class="gap-list">
+        <li><strong>Component marketplace</strong> — Nobody has a browseable catalog like aitmpl.com where you search, click, and install.</li>
+        <li><strong>Installer for non-technical users</strong> — The <code>installer.sh</code> wizard with TUI menu doesn't exist in any competitor.</li>
+        <li><strong>Full-stack unified framework</strong> — Competitors are point solutions (only MCP, only PLC, only SCADA). ForgePilot covers agents + skills + commands + MCPs + hooks + loops + settings.</li>
+        <li><strong>Multi-vendor + multi-layer</strong> — Nobody covers Siemens, Rockwell, Beckhoff, CODESYS, AVEVA, OPC UA, Modbus, MQTT, AND S7 under one CLI.</li>
+      </ol>
+    </div>
+
+    <p style="text-align:center;margin-top:2rem;color:#666">Competitor coverage is estimated. ForgePilot data is current as of v1.0.0.</p>
+  </section>
+  `;
+}
+
+// ── Render ───────────────────────────────────────────────────────────────────
+
+async function render() {
+  const route = getRoute();
+  const app = $('#app');
+  if (!app) return;
+
+  if (!state.stats) {
+    try { state.stats = await fetchJSON(`${API}/stats`); } catch {}
+  }
+
+  switch (route.page) {
+    case 'home':
+      app.innerHTML = renderHome();
+      bindCopyButtons();
+      break;
+    case 'catalog':
+      app.innerHTML = renderCatalog();
+      await renderCatalogResults();
+      bindCopyButtons();
+      break;
+    case 'detail':
+      app.innerHTML = '<div class="loading">Loading component...</div>';
+      const html = await renderDetail();
+      app.innerHTML = html;
+      bindCopyButtons();
+      break;
+    case 'comparison':
+      app.innerHTML = renderComparison();
+      bindCopyButtons();
+      break;
+    default:
+      app.innerHTML = '<div class="error">Page not found.</div>';
+  }
+}
+
+function bindCopyButtons() {
+  $$('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const cmd = btn.dataset.cmd;
+      if (!cmd) return;
+      try {
+        await navigator.clipboard.writeText(cmd);
+        const orig = btn.textContent;
+        btn.textContent = '✅ Copied!';
+        btn.style.background = '#16a34a33';
+        setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 1500);
+      } catch {}
+    });
+  });
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+
+render();

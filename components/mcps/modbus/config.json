@@ -1,0 +1,8 @@
+{
+  "host": "localhost",
+  "port": 502,
+  "unitId": 1,
+  "timeout": 5000,
+  "retries": 3,
+  "reconnectDelay": 1000
+}

@@ -1,0 +1,36 @@
+{
+  "protectedPaths": [
+    ".env", ".env.local", ".env.*",
+    "package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock",
+    "Dockerfile", "docker-compose.yml",
+    ".github/workflows/**",
+    ".devcontrol/**", ".devcontrol/",
+    "CLAUDE.md", "opencode.json",
+    "library/adapters/base.py",
+    "cli/src/index.js", "cli/bin/forgepilot",
+    "web/server.js",
+    "docs/", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md",
+    "library/requirements.txt", "web/package.json"
+  ],
+  "blockedCommands": [
+    "rm -rf", "git reset --hard", "git clean -fd", "git push --force",
+    "docker compose down -v", "npm uninstall", "pnpm remove", "yarn remove",
+    "pip uninstall", "pip3 uninstall"
+  ],
+  "approvedCommands": [
+    "npm test", "npm run lint", "npm run typecheck",
+    "node tests/run.js", "node cli/src/utils/lint.js"
+  ],
+  "levels": {
+    "low": [
+      "docs", "comentarios", "estilos menores", "markdown"
+    ],
+    "medium": [
+      "componentes nuevos", "refactor local", "tests", "templates"
+    ],
+    "high": [
+      "dependencias", "configuracion", "adaptadores", "mcp servers",
+      "cli comandos", "web api", "docker", "ci/cd"
+    ]
+  }
+}

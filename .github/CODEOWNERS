@@ -1,0 +1,18 @@
+# Default owner
+* @forgepilot/maintainers
+
+# Core CLI
+cli/src/index.js @forgepilot/maintainers
+cli/bin/forgepilot @forgepilot/maintainers
+
+# Python library
+library/adapters/ @forgepilot/maintainers
+library/server.py @forgepilot/maintainers
+
+# Web catalog
+web/server.js @forgepilot/maintainers
+web/api/ @forgepilot/maintainers
+
+# Documentation
+docs/* @forgepilot/maintainers
+README.md @forgepilot/maintainers

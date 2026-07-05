@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "intervalMs": 300000,
+  "oeeTarget": 0.85,
+  "bottleneckWindowMinutes": 60,
+  "kaizenMinConfidence": 0.7,
+  "dataSources": ["oee_calculator", "line_metrics"],
+  "notifications": {
+    "onBottleneck": true,
+    "channels": ["dashboard", "slack"]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Austin Fab-1",
+  "location": "Austin, Texas, USA",
+  "timezone": "America/Chicago",
+  "productionLines": [
+    { "id": "LINE_A", "description": "High-speed SMT assembly", "capacityPerHour": 1200 },
+    { "id": "LINE_B", "description": "Through-hole and final assembly", "capacityPerHour": 800 },
+    { "id": "LINE_C", "description": "Test and packaging", "capacityPerHour": 1500 }
+  ],
+  "shifts": [
+    { "name": "Day", "start": "06:00", "end": "14:00", "pattern": "rotating" },
+    { "name": "Afternoon", "start": "14:00", "end": "22:00", "pattern": "rotating" },
+    { "name": "Night", "start": "22:00", "end": "06:00", "pattern": "rotating" }
+  ],
+  "holidayCalendar": [
+    { "date": "2026-01-01", "name": "New Year's Day" },
+    { "date": "2026-05-25", "name": "Memorial Day" },
+    { "date": "2026-07-04", "name": "Independence Day" },
+    { "date": "2026-09-07", "name": "Labor Day" },
+    { "date": "2026-11-26", "name": "Thanksgiving" },
+    { "date": "2026-12-25", "name": "Christmas Day" }
+  ]
+}

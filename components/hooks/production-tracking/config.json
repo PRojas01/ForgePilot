@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "interval": 5000,
+  "targets": {
+    "mes": { "endpoint": "http://mes.internal:8080/api", "timeout": 3000 },
+    "inventory": { "endpoint": "http://erp.internal:9090/api/stock", "timeout": 5000 },
+    "metrics": { "endpoint": "http://metrics.internal:7070/api" }
+  },
+  "fields": {
+    "line.start": ["lineId", "productCode"],
+    "line.stop": ["lineId", "reason", "duration"],
+    "batch.complete": ["batchId", "product", "qty", "yield"],
+    "changeover.end": ["lineId", "fromProduct", "toProduct", "elapsed"]
+  }
+}

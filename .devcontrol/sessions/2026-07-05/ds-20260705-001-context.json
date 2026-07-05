@@ -1,0 +1,18 @@
+{
+  "sessionId": "ds-20260705-001",
+  "objective": "v1.0.0 complete: DevControl governance, docs, git init, GitHub config, memory",
+  "allowedScope": [
+    "cli/",
+    "components/",
+    "docs/",
+    "library/",
+    "lib/",
+    "scripts/",
+    "templates/",
+    "tests/",
+    "web/"
+  ],
+  "tokenBudget": 16000,
+  "tokenEstimate": 0,
+  "status": "active"
+}

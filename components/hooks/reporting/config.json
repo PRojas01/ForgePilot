@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "interval": 60000,
+  "schedule": {
+    "daily-oee": "0 6 * * *",
+    "weekly-production": "0 7 * * 1",
+    "monthly-quality": "0 8 1 * *"
+  },
+  "formats": ["pdf", "xlsx", "html"],
+  "retentionDays": 365,
+  "defaultRecipients": {
+    "daily-oee": ["ops-team@plant.local", "shift-supervisor@plant.local"],
+    "weekly-production": ["plant-manager@plant.local", "ops-team@plant.local"],
+    "monthly-quality": ["quality-manager@plant.local", "plant-manager@plant.local"]
+  }
+}

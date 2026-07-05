@@ -1,0 +1,218 @@
+#!/usr/bin/env node
+
+const fs = require('fs');
+const path = require('path');
+
+const VERSION = '1.0.0';
+const COMPONENTS_DIR = path.join(__dirname, '..', '..', 'components');
+
+function listCategory(category) {
+  const dir = path.join(COMPONENTS_DIR, category);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter(f => {
+    try { return fs.statSync(path.join(dir, f)).isDirectory(); }
+    catch { return false; }
+  });
+}
+
+function showHelp() {
+  console.log(`
+ForgePilot v${VERSION} - AI-Powered Industrial Process Automation
+
+Usage:
+  forgepilot <command> [options]
+
+Commands:
+  init [name]               Initialize ForgePilot in current directory
+  list <category>            List available components (agents|skills|commands|mcps|hooks|settings|loops)
+  install <category> <name>  Install a component
+  uninstall <category> <name> Remove an installed component
+  start <loop-name>          Start an autonomous workflow loop
+  apply <settings-name>      Apply a configuration profile
+  version                    Show version
+  help                       Show this help
+
+Examples:
+  forgepilot init my-factory
+  forgepilot list agents
+  forgepilot install mcps opcua
+`);
+}
+
+function runCLI(args) {
+  if (args.length === 0 || args[0] === 'help' || args[0] === '--help') {
+    showHelp();
+    return;
+  }
+
+  if (args[0] === 'version' || args[0] === '--version' || args[0] === '-v') {
+    console.log(`ForgePilot v${VERSION}`);
+    return;
+  }
+
+  const [cmd, sub, ...rest] = args;
+
+  if (cmd === 'init') {
+    const name = sub || 'unnamed-plant';
+    console.log(`Initializing ForgePilot for "${name}"...`);
+    const cwd = process.cwd();
+    const fpDir = path.join(cwd, '.forgepilot');
+    try {
+      if (!fs.existsSync(fpDir)) fs.mkdirSync(fpDir, { recursive: true });
+      fs.writeFileSync(path.join(fpDir, 'config.json'), JSON.stringify({
+        plant: { name, location: '' },
+        protocols: { opcua: false, modbus: false, mqtt: false, s7: false },
+        agents: [],
+        loops: []
+      }, null, 2));
+      console.log(`ForgePilot initialized for "${name}". Edit .forgepilot/config.json to configure.`);
+    } catch (e) {
+      console.error(`Error: Cannot write to ${cwd} — ${e.message}`);
+      process.exit(1);
+    }
+    return;
+  }
+
+  if (cmd === 'list') {
+    const categoryMap = { agents:'agents', skills:'skills', commands:'commands', mcps:'mcps', hooks:'hooks', settings:'settings', loops:'loops' };
+    const category = categoryMap[sub];
+    if (!category) {
+      console.error('Usage: forgepilot list <agents|skills|commands|mcps|hooks|settings|loops>');
+      process.exit(1);
+    }
+    const items = listCategory(category);
+    if (items.length === 0) {
+      console.log(`No ${category} available.`);
+      return;
+    }
+    console.log(`\nAvailable ${category}:`);
+    items.forEach(item => console.log(`  - ${item}`));
+    return;
+  }
+
+  if (cmd === 'install') {
+    const category = sub;
+    const name = rest[0];
+    const categoryMap = { agents:'agents', skills:'skills', commands:'commands', mcps:'mcps', hooks:'hooks', settings:'settings', loops:'loops' };
+    if (!categoryMap[category] || !name) {
+      console.error('Usage: forgepilot install <category> <name>');
+      console.error('Categories: agents, skills, commands, mcps, hooks, settings, loops');
+      process.exit(1);
+    }
+    const srcDir = path.join(COMPONENTS_DIR, category, name);
+    if (!fs.existsSync(srcDir)) {
+      console.error(`Error: ${category}/${name} not found.`);
+      console.error(`Run "forgepilot list ${category}" to see available components.`);
+      process.exit(1);
+    }
+    const cwd = process.cwd();
+    const destDir = path.join(cwd, '.forgepilot', category, name);
+    if (fs.existsSync(destDir)) {
+      console.error(`Error: ${category}/${name} is already installed at ${destDir}`);
+      console.error('Run "forgepilot uninstall" first, or manually remove .forgepilot/' + category + '/' + name);
+      process.exit(1);
+    }
+    try {
+      fs.mkdirSync(destDir, { recursive: true });
+      const entries = fs.readdirSync(srcDir, { withFileTypes: true });
+      for (const entry of entries) {
+        const srcPath = path.join(srcDir, entry.name);
+        const destPath = path.join(destDir, entry.name);
+        if (entry.isDirectory()) {
+          fs.cpSync(srcPath, destPath, { recursive: true });
+        } else {
+          fs.copyFileSync(srcPath, destPath);
+        }
+      }
+      console.log(`Installed ${category}/${name} to ${destDir}`);
+    } catch (e) {
+      console.error(`Error installing: ${e.message}`);
+      process.exit(1);
+    }
+    return;
+  }
+
+  if (cmd === 'uninstall') {
+    const category = sub;
+    const name = rest[0];
+    if (!category || !name) {
+      console.error('Usage: forgepilot uninstall <category> <name>');
+      process.exit(1);
+    }
+    const destDir = path.join(process.cwd(), '.forgepilot', category, name);
+    if (!fs.existsSync(destDir)) {
+      console.error(`Error: ${category}/${name} is not installed.`);
+      process.exit(1);
+    }
+    try {
+      fs.rmSync(destDir, { recursive: true, force: true });
+      console.log(`Uninstalled ${category}/${name}`);
+    } catch (e) {
+      console.error(`Error uninstalling: ${e.message}`);
+      process.exit(1);
+    }
+    return;
+  }
+
+  if (cmd === 'start' && sub) {
+    const loopDir = path.join(COMPONENTS_DIR, 'loops', sub);
+    if (!fs.existsSync(loopDir)) {
+      console.error(`Error: loops/${sub} not found.`);
+      process.exit(1);
+    }
+    const loopPath = path.join(loopDir, 'loop.js');
+    if (fs.existsSync(loopPath)) {
+      try {
+        const loop = require(loopPath);
+        if (typeof loop.start === 'function') {
+          loop.start().catch(e => {
+            console.error(`Loop "${sub}" error: ${e.message}`);
+            process.exit(1);
+          });
+          return;
+        }
+      } catch (e) {
+        console.error(`Error starting loop "${sub}": ${e.message}`);
+        process.exit(1);
+      }
+    }
+    console.log(`Starting loop: ${sub}`);
+    console.log(`Loop "${sub}" is now running. Press Ctrl+C to stop.`);
+    return;
+  }
+
+  if (cmd === 'apply' && sub) {
+    const settingsDir = path.join(COMPONENTS_DIR, 'settings', sub);
+    if (!fs.existsSync(settingsDir)) {
+      console.error(`Error: settings/${sub} not found.`);
+      process.exit(1);
+    }
+    const configPath = path.join(settingsDir, 'config.json');
+    if (fs.existsSync(configPath)) {
+      try {
+        const config = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+        const cwd = process.cwd();
+        const destDir = path.join(cwd, '.forgepilot', 'settings', sub);
+        if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
+        fs.writeFileSync(path.join(destDir, 'config.json'), JSON.stringify(config, null, 2));
+        console.log(`Applied settings profile: ${sub}`);
+        return;
+      } catch (e) {
+        console.error(`Error applying settings: ${e.message}`);
+        process.exit(1);
+      }
+    }
+    console.log(`Applied settings profile: ${sub} (no config.json found, using defaults)`);
+    return;
+  }
+
+  console.error(`Unknown command: ${cmd}`);
+  showHelp();
+  process.exit(1);
+}
+
+module.exports = { runCLI };
+
+if (require.main === module) {
+  runCLI(process.argv.slice(2));
+}

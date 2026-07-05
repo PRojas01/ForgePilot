@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+
+const { runCLI } = require('../src/index.js');
+
+runCLI(process.argv.slice(2));

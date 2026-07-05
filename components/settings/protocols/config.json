@@ -1,0 +1,40 @@
+{
+  "opcua": {
+    "endpoint": "opc.tcp://plc-austin-01:4840",
+    "securityPolicy": "Basic256Sha256",
+    "authMode": "anonymous",
+    "connectionTimeoutSec": 30
+  },
+  "modbus": {
+    "host": "10.0.100.50",
+    "port": 502,
+    "unitId": 1,
+    "retryCount": 3,
+    "retryDelayMs": 1000
+  },
+  "mqtt": {
+    "brokerUrl": "mqtts://mqtt.factory.internal:8883",
+    "tls": true,
+    "topics": {
+      "telemetry": "forgepilot/+/telemetry",
+      "command": "forgepilot/+/command",
+      "alert": "forgepilot/+/alert"
+    },
+    "qos": 1
+  },
+  "s7": {
+    "plcIp": "10.0.100.10",
+    "rack": 0,
+    "slot": 2,
+    "dbNumber": 1,
+    "timeoutMs": 5000
+  },
+  "industrialDb": {
+    "type": "postgresql",
+    "host": "db-historian.factory.internal",
+    "port": 5432,
+    "database": "forgepilot_historian",
+    "poolSize": 10,
+    "tls": true
+  }
+}

@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 20, 22]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install web dependencies
+        run: npm install
+        working-directory: web
+
+      - name: Run tests
+        run: npm test
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Verify CLI
+        run: node cli/src/index.js --version
+
+      - name: Verify CLI help
+        run: node cli/src/index.js help
+
+      - name: Verify list commands
+        run: |
+          node cli/src/index.js list agents
+          node cli/src/index.js list mcps
+          node cli/src/index.js list loops

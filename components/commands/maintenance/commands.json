@@ -1,0 +1,57 @@
+[
+  {
+    "name": "schedule-inspection",
+    "description": "Schedule a preventive inspection for an asset",
+    "args": [
+      { "name": "assetId", "type": "string", "required": true, "desc": "Asset identifier" },
+      { "name": "date", "type": "string", "required": true, "desc": "Inspection date (YYYY-MM-DD)" }
+    ],
+    "example": "forge maintenance schedule-inspection PUMP-045 2026-07-15"
+  },
+  {
+    "name": "log-work-order",
+    "description": "Create a new maintenance work order",
+    "args": [
+      { "name": "assetId", "type": "string", "required": true, "desc": "Asset identifier" },
+      { "name": "desc", "type": "string", "required": true, "desc": "Issue description" },
+      { "name": "priority", "type": "string", "required": false, "desc": "Priority (low/medium/high/critical)", "default": "medium" }
+    ],
+    "example": "forge maintenance log-work-order CONV-012 \"Belt misalignment\" high"
+  },
+  {
+    "name": "check-status",
+    "description": "Return current maintenance status of an asset",
+    "args": [
+      { "name": "assetId", "type": "string", "required": true, "desc": "Asset identifier" }
+    ],
+    "example": "forge maintenance check-status PUMP-045"
+  },
+  {
+    "name": "part-replace",
+    "description": "Log part replacement on an asset",
+    "args": [
+      { "name": "assetId", "type": "string", "required": true, "desc": "Asset identifier" },
+      { "name": "partNo", "type": "string", "required": true, "desc": "Replacement part number" }
+    ],
+    "example": "forge maintenance part-replace PUMP-045 SEAL-200"
+  },
+  {
+    "name": "calibration",
+    "description": "Schedule or log calibration of an instrument",
+    "args": [
+      { "name": "instrumentId", "type": "string", "required": true, "desc": "Instrument identifier" },
+      { "name": "dueDate", "type": "string", "required": true, "desc": "Calibration due date (YYYY-MM-DD)" }
+    ],
+    "example": "forge maintenance calibration FLOW-101 2026-08-01"
+  },
+  {
+    "name": "downtime-report",
+    "description": "Downtime summary for an asset over a date range",
+    "args": [
+      { "name": "assetId", "type": "string", "required": true, "desc": "Asset identifier" },
+      { "name": "from", "type": "string", "required": false, "desc": "Start date (YYYY-MM-DD)" },
+      { "name": "to", "type": "string", "required": false, "desc": "End date (YYYY-MM-DD)" }
+    ],
+    "example": "forge maintenance downtime-report LINE-02 2026-06-01 2026-06-30"
+  }
+]

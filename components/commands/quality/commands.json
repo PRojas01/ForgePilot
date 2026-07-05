@@ -1,0 +1,58 @@
+[
+  {
+    "name": "sample-measure",
+    "description": "Record a sample measurement",
+    "args": [
+      { "name": "batchId", "type": "string", "required": true, "desc": "Batch identifier" },
+      { "name": "param", "type": "string", "required": true, "desc": "Measurement parameter name" }
+    ],
+    "example": "forge quality sample-measure BATCH-042 viscosity"
+  },
+  {
+    "name": "spc-chart",
+    "description": "Generate SPC control chart data for a parameter",
+    "args": [
+      { "name": "param", "type": "string", "required": true, "desc": "Parameter name" },
+      { "name": "from", "type": "string", "required": false, "desc": "Start date (YYYY-MM-DD)" },
+      { "name": "to", "type": "string", "required": false, "desc": "End date (YYYY-MM-DD)" }
+    ],
+    "example": "forge quality spc-chart fill-weight 2026-06-01 2026-07-01"
+  },
+  {
+    "name": "defect-log",
+    "description": "Log defects against a batch",
+    "args": [
+      { "name": "batchId", "type": "string", "required": true, "desc": "Batch identifier" },
+      { "name": "defectCode", "type": "string", "required": true, "desc": "Defect classification code" },
+      { "name": "qty", "type": "number", "required": true, "desc": "Quantity of defective units" }
+    ],
+    "example": "forge quality defect-log BATCH-042 SCRATCH 15"
+  },
+  {
+    "name": "capa-create",
+    "description": "Create a CAPA (Corrective And Preventive Action) record",
+    "args": [
+      { "name": "title", "type": "string", "required": true, "desc": "CAPA title" },
+      { "name": "severity", "type": "string", "required": true, "desc": "Severity (minor/major/critical)" }
+    ],
+    "example": "forge quality capa-create \"pH drift in reactor 3\" critical"
+  },
+  {
+    "name": "audit-check",
+    "description": "Perform an audit checklist for an area",
+    "args": [
+      { "name": "area", "type": "string", "required": true, "desc": "Audit area or line" },
+      { "name": "standard", "type": "string", "required": true, "desc": "Audit standard (ISO9001/FSSC22000/etc)" }
+    ],
+    "example": "forge quality audit-check PACKAGING ISO9001"
+  },
+  {
+    "name": "non-conformance",
+    "description": "Manage non-conformance records",
+    "args": [
+      { "name": "ncId", "type": "string", "required": true, "desc": "Non-conformance identifier" },
+      { "name": "action", "type": "string", "required": true, "desc": "Action (open/close/review)" }
+    ],
+    "example": "forge quality non-conformance NC-102 review"
+  }
+]

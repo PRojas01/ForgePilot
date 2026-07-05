@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "intervalMs": 600000,
+  "rulThresholdHours": 100,
+  "criticalThresholdHours": 50,
+  "maxWorkOrdersPerCycle": 10,
+  "dataSources": ["vibration_sensors", "thermal_log", "runtime_hours", "failure_history"],
+  "cmmsConnector": {
+    "type": "api",
+    "url": "https://cmms.factory.internal/api/work-orders",
+    "apiKeyEnvVar": "CMMS_API_KEY"
+  },
+  "notifications": {
+    "onWorkOrderCreated": true,
+    "onOverdue": true,
+    "channels": ["dashboard", "email", "slack"]
+  }
+}

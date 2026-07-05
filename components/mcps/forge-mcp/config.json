@@ -1,0 +1,11 @@
+{
+  "protocol": "http",
+  "api_base": "https://forge.foundrynet.io",
+  "version": "v1",
+  "auth": "bearer_token",
+  "env_key": "FOUNDRYNET_API_KEY",
+  "tools_count": 14,
+  "oems": ["fanuc", "siemens", "haas", "dmg-mori", "mazak", "okuma", "doosan",
+           "makino", "abb", "kuka", "universal-robots", "yaskawa", "stäubli",
+           "trumpf", "bystronic", "bosch-rexroth", "rockwell"]
+}
