@@ -1,0 +1,7 @@
+{
+  "defaultMode": "mock",
+  "refreshInterval": 45000,
+  "alarmFloodThreshold": 10,
+  "oshaAuditCycle_days": 90,
+  "incidentReviewRequired": true
+}

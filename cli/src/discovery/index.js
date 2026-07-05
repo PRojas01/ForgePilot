@@ -219,12 +219,14 @@ function approveCandidate(id, cwd) {
     throw new Error(`components/${c.suggestedCategory}/${shortName} already exists.`);
   }
 
+  const licenseOk = PERMISSIVE_LICENSES.includes(c.license);
   fs.mkdirSync(destDir, { recursive: true });
   fs.writeFileSync(path.join(destDir, 'component.json'), JSON.stringify({
     name: shortName,
     category: c.suggestedCategory,
     status: 'draft',
     origin: { source: c.source, package: c.name, url: c.url, license: c.license },
+    licenseReview: licenseOk ? 'permissive' : 'REQUIRED — license unknown or non-permissive',
     discoveredAt: c.discoveredAt,
     approvedAt: new Date().toISOString()
   }, null, 2));
@@ -250,7 +252,11 @@ function approveCandidate(id, cwd) {
   saveRegistry(registry, cwd);
   fs.rmSync(file);
 
-  return { component: `${c.suggestedCategory}/${shortName}`, dir: destDir };
+  return {
+    component: `${c.suggestedCategory}/${shortName}`,
+    dir: destDir,
+    licenseWarning: licenseOk ? null : `License "${c.license || 'unknown'}" is not verified as permissive — review before shipping`
+  };
 }
 
 function rejectCandidate(id, cwd) {

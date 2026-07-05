@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const COMPONENTS_DIR = path.join(__dirname, '..', '..', 'components');
 const { createContext } = require('./context');
 const { loadCommands, executeCommand } = require('./commands/runner');
@@ -386,8 +386,9 @@ function runCLI(args) {
     if ((sub === 'approve' || sub === 'reject') && rest[0]) {
       try {
         if (sub === 'approve') {
-          const { component, dir } = discovery.approveCandidate(rest[0]);
+          const { component, dir, licenseWarning } = discovery.approveCandidate(rest[0]);
           console.log(`Approved → scaffolded ${component} at ${dir}`);
+          if (licenseWarning) console.warn(`Warning: ${licenseWarning}`);
           console.log('Complete the integration checklist in its CLAUDE.md.');
         } else {
           discovery.rejectCandidate(rest[0]);

@@ -4,12 +4,11 @@
 Modbus TCP — request-response industrial protocol. Uses `modbus-serial` to read/write coils, discrete inputs, holding registers, and input registers.
 
 ## Tools Provided
+- `modbus_connect` — establish connection to Modbus TCP device
+- `modbus_read` — read holding registers (generic read by address + length)
+- `modbus_write` — write holding registers
 - `modbus_read_coils` — read 0xxxx coils (digital outputs)
-- `modbus_read_discrete_inputs` — read 1xxxx discrete inputs
-- `modbus_read_holding_registers` — read 4xxxx holding registers (16-bit)
-- `modbus_read_input_registers` — read 3xxxx input registers
-- `modbus_write_coil` — write a single coil
-- `modbus_write_register` — write a single holding register
+- `modbus_read_input` — read 1xxxx discrete inputs
 
 ## Configuration
 - `host`: Modbus TCP device IP (default `localhost`)

@@ -458,6 +458,27 @@ try {
 }
 
 // ---------------------------------------------------------------------------
+// Context runtime + hooks/loops tests
+// ---------------------------------------------------------------------------
+for (const [n, label, file] of [
+  [32, "Context runtime tests", "tests/cli/context.test.js"],
+  [33, "Hooks and loops tests", "tests/components/hooks-loops.test.js"]
+]) {
+  console.log(`\n${n}. ${label}`);
+  try {
+    const out = require("child_process").execFileSync(
+      "node", [path.join(ROOT, file)],
+      { encoding: "utf-8", cwd: ROOT, timeout: 15000 }
+    );
+    console.log(out.trim().split('\n').slice(-3).join('\n'));
+    if (out.includes('Failed: 0')) check(true, `${label} all passed`);
+    else check(false, `${label} had failures`);
+  } catch (e) {
+    check(false, `${label} failed: ${e.message.substring(0, 80)}`);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Summary
 // ---------------------------------------------------------------------------
 console.log("\n═══════════════════════════════════════");

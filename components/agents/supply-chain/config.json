@@ -1,0 +1,7 @@
+{
+  "defaultMode": "mock",
+  "refreshInterval": 300000,
+  "targetInventoryTurns": 8.0,
+  "reorderBuffer_days": 7,
+  "demandForecastHorizon_days": 30
+}

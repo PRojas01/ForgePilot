@@ -12,6 +12,17 @@ async function fetchJSON(url) {
   return r.json();
 }
 
+async function postJSON(url, body) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {})
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+
 // ── Router ──────────────────────────────────────────────────────────────────
 
 function getRoute() {
@@ -24,6 +35,7 @@ function getRoute() {
     return { page: 'detail', params: { category: parts[2], name: parts[3] } };
   }
   if (path === '/comparison') return { page: 'comparison', params };
+  if (path === '/discovery') return { page: 'discovery', params };
   return { page: 'home', params };
 }
 
@@ -61,7 +73,7 @@ function renderHome() {
   <section class="hero">
     <div class="hero-bg"></div>
     <div class="hero-content">
-      <span class="hero-badge">v1.0.0</span>
+      <span class="hero-badge">v1.1.0</span>
       <h1>AI-Powered <span class="gradient-text">Industrial Automation</span></h1>
       <p class="hero-sub">The open-source framework that brings AI agents, MCP integrations, and autonomous workflows to your factory floor.</p>
       <div class="hero-actions">
@@ -278,6 +290,8 @@ async function renderDetail() {
             </div>
           </div>
 
+          ${renderRunPanel(category, name, c)}
+
           <div class="sidebar-card">
             <h3>Files</h3>
             <ul class="file-list">
@@ -290,6 +304,110 @@ async function renderDetail() {
     `;
   } catch {
     return '<div class="error">Component not found.</div>';
+  }
+}
+
+// ── Run panel — execute components in the browser (parity with local CLI) ───
+
+function renderRunPanel(category, name, c) {
+  const safeCat = escapeHTML(category);
+  const safeName = escapeHTML(name);
+  let buttons = '';
+
+  if (category === 'agents') {
+    buttons = `<button class="btn btn-primary run-btn" data-run="/api/run/agents/${safeName}">▶ Run Agent</button>`;
+  } else if (category === 'skills' && Array.isArray(c.tools) && c.tools.length) {
+    buttons = c.tools.map(t =>
+      `<button class="btn btn-secondary run-btn" data-run="/api/run/skills/${safeName}/${escapeHTML(t)}">▶ ${escapeHTML(t)}</button>`
+    ).join(' ');
+  } else if (category === 'commands' && Array.isArray(c.commands) && c.commands.length) {
+    buttons = c.commands.map(cmd =>
+      `<button class="btn btn-secondary run-btn" data-run="/api/run/commands/${safeName}/${escapeHTML(cmd.name)}">▶ ${escapeHTML(cmd.name)}</button>`
+    ).join(' ');
+  } else if (category === 'loops') {
+    buttons = `<button class="btn btn-primary run-btn" data-run="/api/run/loops/${safeName}">▶ Run One Cycle</button>`;
+  } else if (category === 'settings') {
+    buttons = `<button class="btn btn-primary run-btn" data-run="/api/apply/${safeName}">✓ Apply Settings</button>`;
+  }
+
+  if (!buttons) return '';
+  return `
+    <div class="sidebar-card">
+      <h3>Run in Browser</h3>
+      <p class="install-note">Executes with mock plant context — same engine as the local CLI.</p>
+      <div class="run-actions" style="display:flex;flex-wrap:wrap;gap:0.5rem">${buttons}</div>
+      <pre id="run-output" class="json-block" style="display:none;max-height:320px;overflow:auto;margin-top:0.75rem"></pre>
+    </div>`;
+}
+
+function bindRunButtons() {
+  $$('.run-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const url = btn.dataset.run;
+      const out = $('#run-output') || $('#discovery-output');
+      if (!url || !out) return;
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ Running...';
+      out.style.display = 'block';
+      out.textContent = 'Executing...';
+      try {
+        const data = await postJSON(url);
+        out.textContent = JSON.stringify(data.result !== undefined ? data.result : data, null, 2);
+      } catch (e) {
+        out.textContent = `Error: ${e.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+        if (btn.dataset.reload === 'discovery') renderDiscoveryList();
+      }
+    });
+  });
+}
+
+// ── Discovery page — continuous tool discovery (parity with `forgepilot discover`)
+
+function renderDiscovery() {
+  return `
+  <section class="section catalog-page">
+    <h1 class="section-title">Tool Discovery</h1>
+    <p class="section-desc">Continuously scans npm and GitHub for new industrial tools and MCP servers. Candidates are queued here for human review — nothing is auto-installed.</p>
+    <div style="display:flex;gap:0.5rem;margin-bottom:1rem">
+      <button class="btn btn-primary run-btn" data-run="/api/discover" data-reload="discovery">🔎 Scan Now</button>
+    </div>
+    <pre id="discovery-output" class="json-block" style="display:none;max-height:200px;overflow:auto"></pre>
+    <div id="discovery-list" class="comp-grid"><div class="loading">Loading candidates...</div></div>
+  </section>`;
+}
+
+async function renderDiscoveryList() {
+  const list = $('#discovery-list');
+  if (!list) return;
+  try {
+    const data = await fetchJSON(`${API}/discover/candidates`);
+    const items = data.result !== undefined ? data.result : data;
+    if (!items.length) {
+      list.innerHTML = '<div class="empty">No pending candidates. Click "Scan Now" to search external registries.</div>';
+      return;
+    }
+    list.innerHTML = items.map(c => `
+      <div class="comp-card">
+        <div class="comp-card-header">
+          <span class="comp-category">${escapeHTML(c.source)} · score ${escapeHTML(String(c.score))}</span>
+          <span class="comp-category">→ ${escapeHTML(c.suggestedCategory)}</span>
+        </div>
+        <h3>${escapeHTML(c.name)}</h3>
+        <p>${escapeHTML((c.description || '').slice(0, 140))}</p>
+        <p><a href="${escapeHTML(c.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(c.url)}</a></p>
+        <div class="comp-card-footer" style="display:flex;gap:0.5rem">
+          <button class="btn btn-primary run-btn" data-run="/api/discover/approve/${escapeHTML(c.id)}" data-reload="discovery">✓ Approve</button>
+          <button class="btn btn-secondary run-btn" data-run="/api/discover/reject/${escapeHTML(c.id)}" data-reload="discovery">✗ Reject</button>
+        </div>
+      </div>
+    `).join('');
+    bindRunButtons();
+  } catch (e) {
+    list.innerHTML = `<div class="error">Failed to load candidates: ${escapeHTML(e.message)}</div>`;
   }
 }
 
@@ -410,6 +528,12 @@ async function render() {
       const html = await renderDetail();
       app.innerHTML = html;
       bindCopyButtons();
+      bindRunButtons();
+      break;
+    case 'discovery':
+      app.innerHTML = renderDiscovery();
+      bindRunButtons();
+      await renderDiscoveryList();
       break;
     case 'comparison':
       app.innerHTML = renderComparison();

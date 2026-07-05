@@ -1,0 +1,7 @@
+{
+  "defaultMode": "mock",
+  "refreshInterval": 30000,
+  "targetOEE": 0.85,
+  "bottleneckThreshold": 0.90,
+  "simulationRuns": 1000
+}

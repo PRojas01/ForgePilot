@@ -1,0 +1,7 @@
+{
+  "defaultMode": "mock",
+  "refreshInterval": 60000,
+  "targetEnergyIntensity_kWh_per_unit": 12.5,
+  "carbonTarget_kgCO2e_per_year": 450000,
+  "demandResponseEnabled": true
+}

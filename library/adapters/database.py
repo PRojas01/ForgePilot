@@ -39,6 +39,12 @@ class IndustrialDatabaseAdapter(BaseAdapter):
         try:
             url = f"http://{self.host}:{self.port}"
             self._client = InfluxDBClient(url=url, token=self.token, org=self.org)
+            if not self._client.ping():
+                logger.error("Industrial DB unreachable at %s", url)
+                self._client.close()
+                self._client = None
+                self._connected = False
+                return False
             self._write_api = self._client.write_api(write_options=SYNCHRONOUS)
             self._query_api = self._client.query_api()
             self._connected = True

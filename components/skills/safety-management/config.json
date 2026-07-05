@@ -1,0 +1,7 @@
+{
+  "standard": "ISO 45001:2018",
+  "oshaStandard": "29 CFR 1910",
+  "lotoStandard": "ISO 2014",
+  "incidentThreshold": 4,
+  "auditFrequency_days": 90
+}

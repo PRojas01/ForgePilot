@@ -1,0 +1,6 @@
+{
+  "qualityStandard": "ISO 9001:2015",
+  "spcRules": ["R1", "R2", "R3", "R4", "R5", "R6"],
+  "defaultAQL": 1.0,
+  "cpkTarget": 1.33
+}

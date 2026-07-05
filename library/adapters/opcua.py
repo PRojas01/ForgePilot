@@ -20,7 +20,12 @@ class OPCUAAdapter(BaseAdapter):
         password: str = None,
     ):
         super().__init__(host, port, device_name)
-        self.endpoint = endpoint or f"opc.tcp://{host}:{port}"
+        if endpoint:
+            self.endpoint = endpoint
+        elif host.startswith("opc.tcp://"):
+            self.endpoint = host
+        else:
+            self.endpoint = f"opc.tcp://{host}:{port}"
         self.security_policy = security_policy
         self.username = username
         self.password = password

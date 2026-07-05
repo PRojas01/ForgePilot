@@ -70,9 +70,12 @@ async function fetchSource(source, fetcher) {
   const errors = [];
   for (const query of source.queries) {
     try {
-      const res = await fetcher(source.buildUrl(query), {
-        headers: { 'Accept': 'application/json', 'User-Agent': 'forgepilot-discovery' }
-      });
+      const headers = { 'Accept': 'application/json', 'User-Agent': 'forgepilot-discovery' };
+      // Optional token raises GitHub search rate limit from 10 to 30 req/min
+      if (source.id === 'github' && process.env.GITHUB_TOKEN) {
+        headers['Authorization'] = `Bearer ${process.env.GITHUB_TOKEN}`;
+      }
+      const res = await fetcher(source.buildUrl(query), { headers });
       if (!res.ok) {
         errors.push(`${source.id} "${query}": HTTP ${res.status}`);
         continue;

@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.1.0] — 2026-07-05
+
+### Added
+- **Continuous Tool Discovery**: `forgepilot discover` scans npm and GitHub for
+  new industrial tools/MCP servers, scores them (relevance, popularity, recency,
+  license), and queues them for human review; `discover review|approve|reject`
+  manage the pipeline. New `tool-discovery` autonomous loop (24h interval).
+  Optional `GITHUB_TOKEN` raises GitHub search rate limits. Approvals record
+  provenance and license-review status in `component.json`.
+- **Web ↔ CLI parity**: the web catalog can now run agents, skill tools,
+  commands, single loop cycles, and apply settings via `/api/run/*` and
+  `/api/apply/*`; new `/discovery` page drives the discovery pipeline from the
+  browser. Execution endpoints share the CLI engine in-process with stricter
+  rate limiting; component names are validated against path traversal.
+- **Python packaging**: `library/pyproject.toml` with per-protocol optional
+  extras (`[all]`, `[modbus]`, `[opcua]`, `[mqtt]`, `[s7]`, `[influxdb]`, `[dev]`).
+- **Tests**: 67 core + 33 web + 28 discovery + 43 context + 33 hooks/loops in
+  Node, 32 Python adapter tests — all green. New CI job runs Python 3.10/3.12.
+
+### Fixed
+- `library/server.py` crashed with `TypeError` on every tool/device/resource
+  registration (structlog-style kwargs passed to stdlib logging).
+- `S7Adapter` failed to import with python-snap7 ≥ 2.0 (`snap7.types` renamed
+  to `snap7.type`); `read`/`write` now guard when disconnected and no longer
+  raise `ValueError` on symbolic addresses.
+- `OPCUAAdapter` malformed the endpoint when given a full `opc.tcp://` URL as host.
+- `IndustrialDatabaseAdapter.connect()` reported success without pinging the server.
+- `plc-programming` skill had three syntax errors (invalid regexes, missing
+  object key) that prevented it from loading at all.
+- Python test suite was unrunnable (missing pytest-asyncio, broken fixtures).
+
 ## [1.0.0] — 2026-07-05
 
 ### Added

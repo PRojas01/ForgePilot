@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const { scanComponents, getComponent, searchComponents, getStats, CATEGORIES } = require('./api/registry');
+const runtime = require('./api/runtime');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -81,6 +82,57 @@ app.get('/api/install/:category/:name', (req, res) => {
   });
 });
 
+// ── Runtime API — parity with the local CLI ─────────────────────────────────
+// Execution endpoints are rate-limited harder than the read-only catalog.
+const execLimit = simpleRateLimit(60000, 20);
+
+function handle(fn) {
+  return async (req, res) => {
+    try {
+      res.json({ ok: true, result: await fn(req) });
+    } catch (e) {
+      res.status(e.status || 500).json({ ok: false, error: e.message });
+    }
+  };
+}
+
+app.post('/api/run/agents/:name', execLimit, handle(
+  (req) => runtime.runAgent(req.params.name, req.body && req.body.args)
+));
+
+app.post('/api/run/skills/:name/:tool', execLimit, handle(
+  (req) => runtime.runSkill(req.params.name, req.params.tool, req.body && req.body.args)
+));
+
+app.post('/api/run/commands/:group/:name', execLimit, handle(
+  (req) => runtime.runCommand(req.params.group, req.params.name, req.body && req.body.args)
+));
+
+app.post('/api/run/loops/:name', execLimit, handle(
+  (req) => runtime.runLoopCycle(req.params.name)
+));
+
+app.post('/api/apply/:name', execLimit, handle(
+  (req) => runtime.applySettings(req.params.name)
+));
+
+// ── Discovery API ────────────────────────────────────────────────────────────
+app.post('/api/discover', execLimit, handle(
+  () => runtime.discovery.discover()
+));
+
+app.get('/api/discover/candidates', handle(
+  () => runtime.discovery.listCandidates()
+));
+
+app.post('/api/discover/approve/:id', execLimit, handle(
+  (req) => runtime.discovery.approveCandidate(req.params.id)
+));
+
+app.post('/api/discover/reject/:id', execLimit, handle(
+  (req) => { runtime.discovery.rejectCandidate(req.params.id); return { rejected: req.params.id }; }
+));
+
 // ── API 404 ─────────────────────────────────────────────────────────────────
 app.all('/api/*', (req, res) => {
   res.status(404).json({ error: 'Not found' });
@@ -94,7 +146,7 @@ app.get('*', (req, res) => {
 // ── Start ───────────────────────────────────────────────────────────────────
 const stats = getStats();
 app.listen(PORT, () => {
-  console.log(`\n  ForgePilot Web v1.0.0`);
+  console.log(`\n  ForgePilot Web v1.1.0`);
   console.log(`  http://localhost:${PORT}`);
   console.log(`  ${stats.totalComponents} components | ${stats.totalTools} tools\n`);
 });

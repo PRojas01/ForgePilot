@@ -4,11 +4,10 @@
 OPC UA (Unified Architecture) — client-server industrial automation protocol. Uses `node-opcua` to browse variables, read/write tags, and subscribe to data changes.
 
 ## Tools Provided
+- `opcua_connect` — establish OPC UA session to server endpoint
 - `opcua_browse` — browse node hierarchy from a starting nodeId
 - `opcua_read` — read values from one or more nodeIds
 - `opcua_write` — write a value to a single nodeId
-- `opcua_subscribe` — subscribe to data changes on a list of nodeIds
-- `opcua_historical` — read historical data if historian is configured
 
 ## Configuration
 - `endpoint`: OPC UA server URL (default `opc.tcp://localhost:4840`)

@@ -44,12 +44,14 @@ function createAlarmContext(mode, config) {
     },
 
     raiseAlerts: (alertData) => {
-      alertBuffer.push({
+      const alert = {
         ...alertData,
         id: `ALT-${Date.now()}-${alertBuffer.length}`,
         timestamp: new Date().toISOString()
-      });
+      };
+      alertBuffer.push(alert);
       logger.warn(`[Alarms] Alert raised: ${alertData.type}`, alertData);
+      return alert;
     },
 
     clearAlertBuffer: () => {

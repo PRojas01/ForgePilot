@@ -1,0 +1,7 @@
+{
+  "standard": "ISO 14001:2015",
+  "ghgProtocol": "Corporate Standard",
+  "scope2Method": "location-based",
+  "wasteTarget_pct_diversion": 80,
+  "carbonReductionTarget_pct": 30
+}

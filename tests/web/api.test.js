@@ -3,6 +3,7 @@
  */
 const path = require('path');
 const registry = require(path.join(__dirname, '..', '..', 'web', 'api', 'registry'));
+const runtime = require(path.join(__dirname, '..', '..', 'web', 'api', 'runtime'));
 
 const passed = [];
 const failed = [];
@@ -10,6 +11,36 @@ const failed = [];
 function check(condition, label) {
   if (condition) { passed.push(label); if (process.argv.includes('--verbose')) console.log(`  ✓ ${label}`); }
   else { failed.push(label); console.error(`  ✗ ${label}`); }
+}
+
+async function runRuntimeTests() {
+  // Runtime API — CLI parity in the browser
+  const agentOut = await runtime.runAgent('industrial-automation', {});
+  check(agentOut && agentOut.status === 'running', 'runtime.runAgent executes agent with mock context');
+
+  const skillOut = await runtime.runSkill('plc-programming', 'validate-ladder', { code: '--[I:1]----(Q:1)--' });
+  check(typeof skillOut.valid === 'boolean', 'runtime.runSkill executes skill tool');
+
+  const loopOut = await runtime.runLoopCycle('quality-monitoring');
+  check(loopOut.loop === 'quality-monitoring' && typeof loopOut.conditionMet === 'boolean',
+    'runtime.runLoopCycle runs a single loop cycle');
+
+  try {
+    await runtime.runAgent('../../../etc/passwd', {});
+    check(false, 'runtime.runAgent rejects path traversal');
+  } catch (e) {
+    check(e.status === 404, 'runtime.runAgent rejects path traversal with 404');
+  }
+
+  try {
+    await runtime.runAgent('nonexistent-agent', {});
+    check(false, 'runtime.runAgent rejects unknown agent');
+  } catch (e) {
+    check(e.status === 404, 'runtime.runAgent 404 for unknown agent');
+  }
+
+  check(typeof runtime.discovery.discover === 'function', 'runtime exposes discovery engine');
+  check(Array.isArray(runtime.discovery.listCandidates()), 'runtime lists discovery candidates');
 }
 
 function runTests() {
@@ -74,10 +105,15 @@ function runTests() {
   check(Array.isArray(registry.CATEGORIES), 'CATEGORIES is array');
   check(registry.CATEGORIES.length >= 7, 'CATEGORIES has >= 7 entries');
 
-  console.log(`\n═══════════════════════════════════════`);
-  console.log(`  Web API Passed: ${passed.length}   Failed: ${failed.length}`);
-  console.log(`═══════════════════════════════════════\n`);
-  process.exit(failed.length > 0 ? 1 : 0);
+  runRuntimeTests().then(() => {
+    console.log(`\n═══════════════════════════════════════`);
+    console.log(`  Web API Passed: ${passed.length}   Failed: ${failed.length}`);
+    console.log(`═══════════════════════════════════════\n`);
+    process.exit(failed.length > 0 ? 1 : 0);
+  }).catch(e => {
+    console.error(`Fatal: ${e.stack}`);
+    process.exit(1);
+  });
 }
 
 runTests();

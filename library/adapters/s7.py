@@ -13,7 +13,10 @@ def _import_snap7():
     global snap7, get_bool, get_dword, get_int, get_real, get_word, set_bool, set_dword, set_int, set_real, set_word
     import snap7
     from snap7.util import get_bool, get_dword, get_int, get_real, get_word, set_bool, set_dword, set_int, set_real, set_word
-    from snap7.types import Areas
+    try:
+        from snap7.types import Areas  # python-snap7 < 2.0
+    except ModuleNotFoundError:
+        from snap7.type import Areas  # python-snap7 >= 2.0 renamed types -> type
     return snap7, Areas
 
 
@@ -78,6 +81,8 @@ class S7Adapter(BaseAdapter):
             self._connected = False
 
     async def read(self, address: str) -> Any:
+        if not self._connected or not self._client:
+            return None
         parts = address.replace(" ", "").split(".")
         if len(parts) >= 3:
             area_str = parts[0]
@@ -89,9 +94,15 @@ class S7Adapter(BaseAdapter):
                 if bit_str is not None:
                     return await self.read_bit(area, byte_addr, int(bit_str))
                 return await self.read_byte(area, byte_addr)
-        return await self.read_db(int(address.split(".")[0]) if "." in address else 0)
+        try:
+            db = int(parts[0])
+        except ValueError:
+            db = self.db_number
+        return await self.read_db(db)
 
     async def write(self, address: str, value: Any) -> bool:
+        if not self._connected or not self._client:
+            return False
         parts = address.replace(" ", "").split(".")
         if len(parts) >= 3:
             area_str = parts[0]
