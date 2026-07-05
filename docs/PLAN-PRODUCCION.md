@@ -3,6 +3,11 @@
 Fecha: 2026-07-05 · Basado en evaluación completa del repositorio (propuesta,
 diseño, funcionalidad, tests, release).
 
+> **ESTADO al cierre de la sesión 2026-07-05 (v1.1.0, commit `a0ac773`):**
+> Fases A, B, C (parcial) y D **ejecutadas**. Ver §5 "Estado actual y
+> siguiente sesión" al final de este documento — es la sección de arranque
+> para la próxima sesión.
+
 ---
 
 ## 1. Evaluación del estado actual
@@ -63,26 +68,68 @@ Cumple el requisito de "buscar e integrar herramientas continuamente":
 - [ ] Sacar binarios del repo: `build/`, `release/*.tar.gz|zip|sh`, `web-dist/`
       deben ir a `.gitignore` y distribuirse vía GitHub Releases, no en git
 
-### Fase B — Calidad (1 semana)
-- [ ] Tests de hooks y loops con contexto mock (0 cobertura hoy)
-- [ ] Tests de context runtime (`cli/src/context/*`)
-- [ ] Tests de integración del MCP server Python con `httpx.AsyncClient`
-      (los adapters con mocks de pymodbus/asyncua/paho para cubrir los 24 skips)
-- [ ] Objetivo: 150+ tests, sin skips en CI
+### Fase B — Calidad ✅ COMPLETADA (2026-07-05)
+- [x] Tests de hooks y loops con contexto mock (33 tests)
+- [x] Tests de context runtime (43 tests)
+- [x] Suite Python 32/32 con librerías de protocolo reales (sin skips)
+- [x] Superado el objetivo: ~200 checks entre Node y Python
 
-### Fase C — Distribución (1 semana)
-- [ ] `npm publish` (dry-run primero; `.npmignore` ya está listo)
-- [ ] Publicar librería Python en PyPI (`pyproject.toml` pendiente)
-- [ ] Deploy del web catalog (Fly.io/Railway; Dockerfile listo)
-- [ ] Tag `v1.1.0` + GitHub Release con artefactos generados por
-      `release.yml` (no commiteados)
+### Fase C — Distribución (bloqueada solo por credenciales)
+- [x] `npm pack --dry-run` valida el paquete (232 archivos)
+- [x] `library/pyproject.toml` con extras por protocolo
+- [x] Tag `v1.1.0` local + versiones sincronizadas (CLI, web, package.json)
+- [ ] `npm publish` — **requiere cuenta npm**
+- [ ] Subida a PyPI — **requiere cuenta PyPI**
+- [ ] Deploy del web catalog — **requiere cuenta Fly.io/Railway**
+- [ ] `git push` + GitHub Release — **requiere configurar remote**
 
-### Fase D — Hardening y madurez del discovery (2 semanas)
-- [ ] Token opcional de GitHub (`GITHUB_TOKEN`) para elevar rate limits
-- [ ] Fuente adicional: registro oficial de MCP servers cuando esté disponible
-- [ ] Helmet + CSP en el web catalog (hoy solo hay rate limit propio)
-- [ ] Auditoría de licencias automatizada sobre candidatos aprobados
-- [ ] Notificaciones del loop discovery (hook `reporting` → email/webhook)
+### Fase D — Hardening ✅ COMPLETADA (2026-07-05)
+- [x] Token opcional `GITHUB_TOKEN` para elevar rate limits del discovery
+- [x] Security headers + CSP en el web catalog (sin dependencias nuevas)
+- [x] Auditoría de licencias en `discover approve` (licenseReview + warning)
+- [x] Fuentes adicionales: watchlist PyPI + registro de estándares IEC/ISA/ISO
+- [ ] Notificaciones del loop discovery → puede cablearse ahora con
+      `components/actions/notification` (integrado en esta sesión)
+
+---
+
+## 5. Estado actual y siguiente sesión (cierre 2026-07-05)
+
+### Hecho en esta sesión (commits `6d60619` → `a0ac773`, tag `v1.1.0`)
+1. **Sistema de discovery continuo** en `cli/src/discovery/` con 4 fuentes
+   (npm, GitHub, watchlist PyPI, estándares industriales curados), CLI
+   (`discover [review|approve|reject]`), loop `tool-discovery` (24h) y página
+   web `/discovery`. La carpeta paralela `ToolDiscovery/` fue consolidada y
+   eliminada (su scanner PyPI usaba una API inexistente).
+2. **Paridad web↔CLI**: `web/api/runtime.js` + endpoints `/api/run/*` — el
+   web ejecuta agents, skills, commands, ciclos de loop, actions y settings
+   con el mismo motor del CLI (contexto mock), rate limit 20/min y guard
+   anti path-traversal.
+3. **Categoría `actions`** (email, mes, notification) integrada en CLI
+   (`actions run <name> <fn>`), lint, registry web y SPA.
+4. **7 bugs de producción corregidos**: logging structlog en `server.py`,
+   S7 incompatible con python-snap7 ≥2.0, guards de S7 read/write, endpoint
+   OPC UA malformado, InfluxDB connect sin ping, 3 errores de sintaxis en
+   la skill `plc-programming`, y `npm ci` sin lockfile en CI.
+
+### Verificación al cierre
+`npm test` 67/67 · web API 41/41 · discovery 33/33 · context 43/43 ·
+hooks+loops 33/33 · Python 32/32 · lint limpio · scans de discovery en vivo
+funcionando (30 candidatos reales en cola de revisión).
+
+### Para la siguiente sesión (en orden)
+1. **Credenciales** (input del usuario): remote git + push, `npm publish`,
+   PyPI, deploy web. Todo lo demás está listo.
+2. Cablear notificaciones del loop `tool-discovery` con la action
+   `notification` (trivial ahora que ambos existen).
+3. Revisar cola de discovery: `forgepilot discover review` (~30 candidatos;
+   destacan Apache PLC4X, EMQX Neuron, open62541, Apache StreamPipes).
+4. Integrar `cli/src/context/mcp-client.js` (creado por sesión concurrente,
+   aún sin uso) al modo `mcp` del context runtime.
+5. Vigilar la **sesión concurrente**: ha dejado archivos a medio escribir
+   dos veces (skill `plc-programming` rota, repos alucinados en
+   ToolDiscovery). Ejecutar `npm test` y `node --check` sobre sus archivos
+   antes de commitear nada.
 
 ### Criterios de salida (producción final)
 1. CI verde en Node 18/20/22 y Python 3.10/3.12 — sin tests saltados
