@@ -1,0 +1,1 @@
+{ "transport": "none", "enabled": false, "from": "forgepilot@factory.local", "to": ["operator@factory.local"] }

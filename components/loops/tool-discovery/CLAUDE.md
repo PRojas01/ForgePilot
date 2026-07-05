@@ -6,9 +6,13 @@ servers.
 
 ## How it works
 
-1. **Scan** — every 24h it queries npm Registry and GitHub search with
-   industrial-domain queries (OPC UA, Modbus, MQTT, S7, SCADA, IIoT, MCP
-   servers, BACnet, EtherNet/IP).
+1. **Scan** — every 24h it queries four sources:
+   - **npm Registry** and **GitHub search** with industrial-domain queries
+     (OPC UA, Modbus, MQTT, S7, SCADA, IIoT, MCP servers, BACnet, EtherNet/IP)
+   - **PyPI watchlist** — live metadata for curated industrial Python packages
+     (pycomm3, pyads, bacpypes3, python-can, cpppo, Sparkplug B, …)
+   - **Industrial Standards Registry** — curated offline list of IEC/ISA/ISO/OPC
+     standards (IEC 61131-3, ISA-95, IEC 62443, Sparkplug B, FOCAS, …)
 2. **Score** — each result is scored 0–1 by domain relevance (50%),
    popularity (25%), recency (15%), and permissive license (10%).
 3. **Dedupe** — results already in `components/`, previously seen, or

@@ -109,9 +109,10 @@ python -m library.cli serve --demo
 ## Continuous Tool Discovery
 
 ForgePilot enriches its own catalog continuously. The `tool-discovery` loop
-scans npm and GitHub for new industrial tools and MCP servers, scores them by
-domain relevance, popularity, recency, and license, and queues them for human
-review — nothing is ever auto-installed.
+scans four sources — npm, GitHub, a curated PyPI watchlist, and an industrial
+standards registry (IEC/ISA/ISO/OPC) — for new tools and MCP servers, scores
+them by domain relevance, popularity, recency, and license, and queues them
+for human review — nothing is ever auto-installed.
 
 ```bash
 forgepilot discover                  # one-shot scan

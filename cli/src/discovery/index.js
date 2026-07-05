@@ -155,7 +155,7 @@ async function discover(opts = {}) {
       id,
       ...raw,
       score,
-      suggestedCategory: categorize(raw),
+      suggestedCategory: raw.suggestedCategory || categorize(raw),
       discoveredAt: new Date(now).toISOString()
     });
   }
