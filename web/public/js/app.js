@@ -326,6 +326,10 @@ function renderRunPanel(category, name, c) {
     ).join(' ');
   } else if (category === 'loops') {
     buttons = `<button class="btn btn-primary run-btn" data-run="/api/run/loops/${safeName}">▶ Run One Cycle</button>`;
+  } else if (category === 'actions' && Array.isArray(c.tools) && c.tools.length) {
+    buttons = c.tools.map(t =>
+      `<button class="btn btn-secondary run-btn" data-run="/api/run/actions/${safeName}/${escapeHTML(t)}">▶ ${escapeHTML(t)}</button>`
+    ).join(' ');
   } else if (category === 'settings') {
     buttons = `<button class="btn btn-primary run-btn" data-run="/api/apply/${safeName}">✓ Apply Settings</button>`;
   }

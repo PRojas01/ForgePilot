@@ -112,6 +112,10 @@ app.post('/api/run/loops/:name', execLimit, handle(
   (req) => runtime.runLoopCycle(req.params.name)
 ));
 
+app.post('/api/run/actions/:name/:fn', execLimit, handle(
+  (req) => runtime.runAction(req.params.name, req.params.fn, req.body && req.body.args)
+));
+
 app.post('/api/apply/:name', execLimit, handle(
   (req) => runtime.applySettings(req.params.name)
 ));

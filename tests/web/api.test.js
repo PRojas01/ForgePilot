@@ -41,6 +41,26 @@ async function runRuntimeTests() {
 
   check(typeof runtime.discovery.discover === 'function', 'runtime exposes discovery engine');
   check(Array.isArray(runtime.discovery.listCandidates()), 'runtime lists discovery candidates');
+
+  // Actions category
+  const notif = await runtime.runAction('notification', 'notify', {
+    id: 'test-1', title: 'Test alert', message: 'hello', severity: 'low', source: 'api-test'
+  });
+  check(notif.notified === true, 'runtime.runAction executes notification action');
+  check(notif.results && notif.results.console === true, 'notification routed to console channel');
+
+  try {
+    await runtime.runAction('notification', 'nonexistentFn', {});
+    check(false, 'runAction rejects unknown function');
+  } catch (e) {
+    check(e.status === 404 && e.message.includes('available:'), 'runAction 404 lists available functions');
+  }
+
+  const actionsCat = registry.scanComponents().actions;
+  check(Array.isArray(actionsCat) && actionsCat.length >= 3, 'registry exposes actions category');
+  const notifMeta = registry.getComponent('actions', 'notification');
+  check(notifMeta && Array.isArray(notifMeta.tools) && notifMeta.tools.includes('notify'),
+    'actions metadata lists callable functions from CLAUDE.md');
 }
 
 function runTests() {

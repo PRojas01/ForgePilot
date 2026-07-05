@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const COMPONENTS = ['agents', 'skills', 'commands', 'mcps', 'hooks', 'settings', 'loops'];
+const COMPONENTS = ['agents', 'skills', 'commands', 'mcps', 'hooks', 'settings', 'loops', 'actions'];
 
 let exitCode = 0;
 

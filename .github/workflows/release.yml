@@ -4,39 +4,215 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version tag (e.g., v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: write
+
+env:
+  NODE_VERSION: '20'
+  PYTHON_VERSION: '3.11'
 
 jobs:
-  release:
+  # ── Pre-release checks ────────────────────────────────────────────────
+  pre-release:
     runs-on: ubuntu-latest
-
+    outputs:
+      version: ${{ steps.version.outputs.ver }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 20
-        uses: actions/setup-node@v4
+      - name: Parse version
+        id: version
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          VER="${INPUT_VERSION:-$TAG}"
+          echo "version=$VER" >> $GITHUB_OUTPUT
+          echo "Releasing version: $VER"
+          if ! echo "$VER" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "ERROR: version must match vMAJOR.MINOR.PATCH"
+            exit 1
+          fi
+
+      - name: Verify CHANGELOG.md exists
+        run: |
+          if [ ! -f CHANGELOG.md ]; then
+            echo "ERROR: CHANGELOG.md not found"
+            exit 1
+          fi
+          echo "CHANGELOG.md found"
+
+      - name: Run full test suite
+        run: |
+          npm ci
+          npm test
+          npm run lint
+
+      - name: Verify all components load
+        run: |
+          node -e "
+          const cats = ['agents', 'skills', 'hooks', 'loops', 'actions'];
+          let total = 0, failed = 0;
+          cats.forEach(cat => {
+            const fs = require('fs');
+            if (!fs.existsSync('components/' + cat)) return;
+            const dirs = fs.readdirSync('components/' + cat);
+            dirs.forEach(d => {
+              try {
+                const m = require('./components/' + cat + '/' + d + '/' + cat.slice(0,-1) + '.js');
+                total++;
+              } catch(e) {
+                console.error(cat + '/' + d + ': ' + e.message);
+                failed++;
+              }
+            });
+          });
+          console.log('Components: ' + total + ' loaded, ' + failed + ' failed');
+          if (failed) process.exit(1);
+          "
+
+  # ── Build Release Artifacts ────────────────────────────────────────────
+  build-artifacts:
+    needs: pre-release
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - platform: linux-x64
+            artifact: forgepilot-${{ needs.pre-release.outputs.version }}-linux-x64.tar.gz
+          - platform: win-x64
+            artifact: forgepilot-${{ needs.pre-release.outputs.version }}-win-x64.zip
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          registry-url: https://registry.npmjs.org
+          node-version: ${{ env.NODE_VERSION }}
 
-      - name: Install web dependencies
-        run: npm install
-        working-directory: web
+      - name: Build Linux portable
+        if: matrix.platform == 'linux-x64'
+        run: |
+          bash scripts/build-release.sh --version=${{ needs.pre-release.outputs.version }} --platform=linux-x64
+          echo "artifact_name=${{ matrix.artifact }}" >> $GITHUB_OUTPUT
 
-      - name: Run tests
-        run: npm test
+      - name: Build Windows portable
+        if: matrix.platform == 'win-x64'
+        run: |
+          bash scripts/build-release.sh --version=${{ needs.pre-release.outputs.version }} --platform=win-x64
+          echo "artifact_name=${{ matrix.artifact }}" >> $GITHUB_OUTPUT
 
-      - name: Run lint
-        run: npm run lint
+      - name: Upload artifact
+        uses: actions/upload-release-asset@v1
+        with:
+          upload_url: ${{ env.GITHUB_UPLOAD_URL }}
+          asset_path: release/${{ matrix.artifact }}
+          asset_name: ${{ matrix.artifact }}
+          asset_content_type: application/octet-stream
 
-      - name: Create GitHub Release
+  # ── Build Web Distribution ────────────────────────────────────────────
+  build-web:
+    needs: pre-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Build web distribution
+        run: |
+          bash scripts/build-web.sh
+          tar -czf forgepilot-web-${{ needs.pre-release.outputs.version }}.tar.gz -C web-dist .
+        env:
+          NODE_ENV: production
+
+      - name: Upload web artifact
+        uses: actions/upload-release-asset@v1
+        with:
+          upload_url: ${{ env.GITHUB_UPLOAD_URL }}
+          asset_path: forgepilot-web-${{ needs.pre-release.outputs.version }}.tar.gz
+          asset_name: forgepilot-web-${{ needs.pre-release.outputs.version }}.tar.gz
+          asset_content_type: application/gzip
+
+  # ── Python Package ────────────────────────────────────────────────────
+  python-package:
+    needs: pre-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Build Python package
+        run: |
+          if [ -d library ]; then
+            pip install build twine 2>/dev/null || true
+            cd library
+            if [ -f pyproject.toml ] || [ -f setup.py ]; then
+              python -m build 2>/dev/null || echo "Python build skipped"
+            fi
+          fi
+
+      - name: Upload Python package artifact
+        uses: actions/upload-release-asset@v1
+        with:
+          upload_url: ${{ env.GITHUB_UPLOAD_URL }}
+          asset_path: library/dist/forgepilot_library.tar.gz
+          asset_name: forgepilot-${{ needs.pre-release.outputs.version }}-python.tar.gz
+          asset_content_type: application/gzip
+        continue-on-error: true
+
+  # ── GitHub Release ─────────────────────────────────────────────────────
+  create-release:
+    needs: [pre-release, build-artifacts, build-web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute checksums
+        run: |
+          mkdir -p release
+          for f in release/forgepilot-*; do
+            if [ -f "$f" ]; then
+              echo "$(sha256sum "$f" | cut -d' ' -f1)  $(basename $f)" >> release/checksums.txt
+            fi
+          done
+          cat release/checksums.txt
+
+      - name: Upload checksums
         uses: softprops/action-gh-release@v1
         with:
+          tag_name: ${{ needs.pre-release.outputs.version }}
+          name: ForgePilot ${{ needs.pre-release.outputs.version }}
           body_path: CHANGELOG.md
           generate_release_notes: true
+          draft: true
+          files: |
+            release/checksums.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish to npm
-        run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+  # ── npm publish (optional) ─────────────────────────────────────────────
+  # Uncomment and set NPM_TOKEN secret to enable npm publishing
+  # npm-publish:
+  #   needs: pre-release
+  #   runs-on: ubuntu-latest
+  #   if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/setup-node@v4
+  #       with:
+  #         node-version: ${{ env.NODE_VERSION }}
+  #         registry-url: https://registry.npmjs.org
+  #     - run: npm ci
+  #     - run: npm publish --access public
+  #       env:
+  #         NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

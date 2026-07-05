@@ -60,6 +60,7 @@ forgepilot start quality-monitoring
 | Hooks | 3 | Event triggers: Production tracking, Alarms, Reporting |
 | Settings | 3 | Plant configuration, Protocols, Permissions |
 | Loops | 4 | Autonomous workflows: Continuous Improvement, Quality, Maintenance, Tool Discovery |
+| Actions | 3 | Outbound integrations: Email, MES push, Multi-channel notifications |
 
 ## Industrial Protocols Supported
 

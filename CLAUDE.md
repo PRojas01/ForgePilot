@@ -14,6 +14,7 @@ ForgePilot is a CLI framework and component marketplace for AI-powered industria
 - `components/hooks/` - Automation event triggers
 - `components/settings/` - Plant and protocol settings
 - `components/loops/` - Autonomous workflow loops
+- `components/actions/` - Outbound integrations (email, MES, notifications)
 - `library/` - Python protocol adapters (Modbus, OPC UA, MQTT, S7, InfluxDB)
 - `web/` - Web catalog (Express + SPA)
 - `templates/` - Code templates (Python, Java, Rust, JavaScript)

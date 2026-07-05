@@ -69,6 +69,19 @@ async function runLoopCycle(name) {
   return { loop: name, conditionMet, executed, interval: loop.interval || null, goal: loop.goal || '' };
 }
 
+async function runAction(name, fnName, args = {}) {
+  const actionPath = componentPath('actions', name, 'action.js');
+  if (!actionPath) throw notFound(`actions/${name}`);
+  const action = require(actionPath);
+  if (typeof action[fnName] !== 'function') {
+    const available = Object.keys(action).filter(k => typeof action[k] === 'function');
+    const err = notFound(`actions/${name}/${fnName}`);
+    err.message += ` — available: ${available.join(', ')}`;
+    throw err;
+  }
+  return action[fnName](args || {});
+}
+
 function applySettings(name) {
   const configPath = componentPath('settings', name, 'config.json');
   if (!configPath) throw notFound(`settings/${name}`);
@@ -90,6 +103,7 @@ module.exports = {
   runSkill,
   runCommand,
   runLoopCycle,
+  runAction,
   applySettings,
   discovery,
   safeName

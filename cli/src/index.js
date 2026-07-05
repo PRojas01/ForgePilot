@@ -26,7 +26,7 @@ Usage:
 
 Commands:
   init [name]               Initialize ForgePilot in current directory
-  list <category>            List available components (agents|skills|commands|mcps|hooks|settings|loops)
+  list <category>            List available components (agents|skills|commands|mcps|hooks|settings|loops|actions)
   install <category> <name>  Install a component
   uninstall <category> <name> Remove an installed component
   start <loop-name>          Start an autonomous workflow loop
@@ -34,6 +34,7 @@ Commands:
   agents run <name>          Execute an agent with context
   skills run <name> <tool>   Execute a skill tool
   commands run <name> <cmd>  Execute a component command
+  actions run <name> <fn>    Execute an action function (email, mes, notification)
   discover                   Scan external registries for new industrial tools
   discover review            List pending discovery candidates
   discover approve <id>      Scaffold an approved candidate as a component
@@ -89,10 +90,10 @@ function runCLI(args) {
   }
 
   if (cmd === 'list') {
-    const categoryMap = { agents:'agents', skills:'skills', commands:'commands', mcps:'mcps', hooks:'hooks', settings:'settings', loops:'loops' };
+    const categoryMap = { agents:'agents', skills:'skills', commands:'commands', mcps:'mcps', hooks:'hooks', settings:'settings', loops:'loops', actions:'actions' };
     const category = categoryMap[sub];
     if (!category) {
-      console.error('Usage: forgepilot list <agents|skills|commands|mcps|hooks|settings|loops>');
+      console.error('Usage: forgepilot list <agents|skills|commands|mcps|hooks|settings|loops|actions>');
       process.exit(1);
     }
     const items = listCategory(category);
@@ -108,10 +109,10 @@ function runCLI(args) {
   if (cmd === 'install') {
     const category = sub;
     const name = rest[0];
-    const categoryMap = { agents:'agents', skills:'skills', commands:'commands', mcps:'mcps', hooks:'hooks', settings:'settings', loops:'loops' };
+    const categoryMap = { agents:'agents', skills:'skills', commands:'commands', mcps:'mcps', hooks:'hooks', settings:'settings', loops:'loops', actions:'actions' };
     if (!categoryMap[category] || !name) {
       console.error('Usage: forgepilot install <category> <name>');
-      console.error('Categories: agents, skills, commands, mcps, hooks, settings, loops');
+      console.error('Categories: agents, skills, commands, mcps, hooks, settings, loops, actions');
       process.exit(1);
     }
     if (!sanitizePath(category) || !sanitizePath(name)) {
@@ -317,6 +318,44 @@ function runCLI(args) {
     const result = executeCommand(command, args, context);
     console.log(JSON.stringify(result, null, 2));
     return;
+  }
+
+  if (cmd === 'actions' && sub === 'run' && rest.length > 0) {
+    const name = rest[0];
+    if (!sanitizePath(name)) {
+      console.error('Error: Invalid action name');
+      process.exit(1);
+    }
+    const fnName = rest[1] || '';
+    const actionPath = path.join(COMPONENTS_DIR, 'actions', name, 'action.js');
+    if (!fs.existsSync(actionPath)) {
+      console.error(`Error: Action "${name}" not found at components/actions/${name}/action.js`);
+      process.exit(1);
+    }
+    try {
+      const action = require(actionPath);
+      const available = Object.keys(action).filter(k => typeof action[k] === 'function');
+      if (typeof action[fnName] !== 'function') {
+        console.error(`Error: Function "${fnName}" not found in actions/${name}`);
+        console.error(`Available: ${available.join(', ')}`);
+        process.exit(1);
+      }
+      const actionArgs = rest.slice(2).reduce((acc, arg) => {
+        const [k, ...v] = arg.split('=');
+        if (k) acc[k] = v.length ? v.join('=') : true;
+        return acc;
+      }, {});
+      Promise.resolve(action[fnName](actionArgs)).then(result => {
+        console.log(JSON.stringify(result, null, 2));
+      }).catch(e => {
+        console.error(`Action "${name}" function "${fnName}" error: ${e.message}`);
+        process.exit(1);
+      });
+      return;
+    } catch (e) {
+      console.error(`Error loading action "${name}": ${e.message}`);
+      process.exit(1);
+    }
   }
 
   if (cmd === 'apply' && sub) {

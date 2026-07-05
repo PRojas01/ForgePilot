@@ -4,16 +4,17 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const COMPONENTS_DIR = path.join(ROOT, 'components');
 
-const CATEGORIES = ['agents', 'skills', 'commands', 'mcps', 'hooks', 'settings', 'loops'];
+const CATEGORIES = ['agents', 'skills', 'commands', 'mcps', 'hooks', 'settings', 'loops', 'actions'];
 const VALID_CATEGORIES = CATEGORIES;
 const CATEGORY_LABELS = {
   agents: 'AI Agent Teams', skills: 'Industrial Skills', commands: 'Slash Commands',
   mcps: 'MCP Integrations', hooks: 'Automation Hooks', settings: 'Configuration Profiles',
-  loops: 'Autonomous Loops',
+  loops: 'Autonomous Loops', actions: 'Integration Actions',
 };
 const CATEGORY_ICONS = {
   agents: '\u{1F916}', skills: '\u26A1', commands: '\uD83D\uDD27',
   mcps: '\uD83D\uDD0C', hooks: '\u2699\uFE0F', settings: '\uD83D\uDCCB', loops: '\uD83D\uDD04',
+  actions: '\uD83D\uDCE4',
 };
 
 // Cache rebuild on first call, then every 60s
