@@ -1,4 +1,5 @@
 /* ForgePilot Web — SPA Router */
+function escapeHTML(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
 const API = '/api';
 let state = { stats: null, components: null };
 
@@ -38,8 +39,6 @@ document.addEventListener('click', e => {
 window.addEventListener('popstate', render);
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
-
-function escapeHTML(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
 
 function plural(n, s) { return n === 1 ? `${n} ${s}` : `${n} ${s}s`; }
 

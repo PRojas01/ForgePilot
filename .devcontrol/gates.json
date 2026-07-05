@@ -1,16 +1,18 @@
 {
   "projectName": "ForgePilot",
-  "updatedAt": "2026-07-05T16:27:12.742Z",
+  "updatedAt": "2026-07-05T16:39:00.000Z",
   "gates": {
     "design": {
       "phase": "design",
-      "status": "pending",
-      "updatedAt": "2026-07-05T16:27:12.742Z"
+      "status": "approved",
+      "updatedAt": "2026-07-05T16:27:12.742Z",
+      "completedAt": "2026-07-05T16:27:12.742Z"
     },
     "development": {
       "phase": "development",
-      "status": "pending",
-      "updatedAt": "2026-07-05T16:27:12.742Z"
+      "status": "in_progress",
+      "updatedAt": "2026-07-05T16:39:00.000Z",
+      "completedAt": null
     },
     "review": {
       "phase": "review",

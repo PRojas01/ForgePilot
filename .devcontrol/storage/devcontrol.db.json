@@ -24,7 +24,7 @@
       "tokenBudget": 16000,
       "tokenEstimate": 0,
       "status": "completed",
-      "endedAt": "2026-07-05T16:31:34.014Z"
+      "endedAt": "2026-07-05T16:39:22.848Z"
     },
     {
       "id": "ds-20260705-001",
@@ -100,7 +100,7 @@
       "source": "/home/master/ForgePilot/.devcontrol/memory/project_summary.md",
       "isObsolete": false,
       "id": 1,
-      "updatedAt": "2026-07-05T16:33:34.883Z"
+      "updatedAt": "2026-07-05T16:39:22.852Z"
     },
     {
       "key": "architecture_summary.md",
@@ -108,7 +108,7 @@
       "source": "/home/master/ForgePilot/.devcontrol/memory/architecture_summary.md",
       "isObsolete": false,
       "id": 2,
-      "updatedAt": "2026-07-05T16:33:34.884Z"
+      "updatedAt": "2026-07-05T16:39:22.853Z"
     },
     {
       "key": "open_risks.md",
@@ -116,7 +116,7 @@
       "source": "/home/master/ForgePilot/.devcontrol/memory/open_risks.md",
       "isObsolete": false,
       "id": 3,
-      "updatedAt": "2026-07-05T16:33:34.884Z"
+      "updatedAt": "2026-07-05T16:39:22.853Z"
     },
     {
       "key": "active_constraints.md",
@@ -124,15 +124,15 @@
       "source": "/home/master/ForgePilot/.devcontrol/memory/active_constraints.md",
       "isObsolete": false,
       "id": 4,
-      "updatedAt": "2026-07-05T16:33:34.884Z"
+      "updatedAt": "2026-07-05T16:39:22.853Z"
     },
     {
       "key": "session_digest_latest.md",
-      "content": "# SP-DevControl - Ultimo Digest de Sesion\n\n## Ultima actualizacion\n- Fecha: 2026-07-05T16:33:34.882Z\n- Sesion: ds-20260705-001\n- Estado: active\n\n## Resumen\n- Objetivo: Fase 2: agents ejecutables + Fase 3: Context Runtime\n- Checklist completado: 0\n- Checklist pendiente: 2\n- Checklist bloqueado: 0\n- Tokens estimados: 0/16000",
+      "content": "# SP-DevControl - Ultimo Digest de Sesion\n\n## Ultima actualizacion\n- Fecha: 2026-07-05T16:39:22.852Z\n- Sesion: ds-20260705-001\n- Estado: completed\n\n## Resumen\n- Objetivo: v1.0.0 complete: DevControl governance, docs, git init, GitHub config, memory\n- Checklist completado: 0\n- Checklist pendiente: 2\n- Checklist bloqueado: 0\n- Tokens estimados: 0/16000",
       "source": "/home/master/ForgePilot/.devcontrol/memory/session_digest_latest.md",
       "isObsolete": false,
       "id": 5,
-      "updatedAt": "2026-07-05T16:33:34.884Z"
+      "updatedAt": "2026-07-05T16:39:22.853Z"
     }
   ],
   "dailyLogs": [
@@ -143,7 +143,7 @@
       "pendingCount": 2,
       "blockedCount": 0,
       "id": 1,
-      "updatedAt": "2026-07-05T16:33:34.883Z"
+      "updatedAt": "2026-07-05T16:39:22.852Z"
     }
   ],
   "approvals": [],

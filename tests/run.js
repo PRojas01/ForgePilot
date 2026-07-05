@@ -326,6 +326,120 @@ try {
   check(false, `settings apply failed: ${e.message}`);
 }
 
+console.log("\n24. CLI — uninstall (smoke)");
+const tmpUninstallDir = "/tmp/forgepilot-test-uninstall";
+try {
+  require("child_process").execFileSync("rm", ["-rf", tmpUninstallDir]);
+  require("child_process").execFileSync("mkdir", ["-p", tmpUninstallDir]);
+  require("child_process").execFileSync(
+    "node", [path.join(ROOT, "cli/src/index.js"), "init"],
+    { encoding: "utf-8", cwd: tmpUninstallDir }
+  );
+  require("child_process").execFileSync(
+    "node", [path.join(ROOT, "cli/src/index.js"), "install", "skills", "plc-programming"],
+    { encoding: "utf-8", cwd: tmpUninstallDir }
+  );
+  const uninstallOut = require("child_process").execFileSync(
+    "node", [path.join(ROOT, "cli/src/index.js"), "uninstall", "skills", "plc-programming"],
+    { encoding: "utf-8", cwd: tmpUninstallDir }
+  );
+  check(uninstallOut.includes("Uninstalled"), "uninstall produces output");
+} catch (e) {
+  check(false, `uninstall failed: ${e.message}`);
+}
+
+console.log("\n25. CLI — install with invalid category -> error");
+try {
+  require("child_process").execFileSync(
+    "node", [path.join(ROOT, "cli/src/index.js"), "install", "invalidcat", "something"],
+    { encoding: "utf-8", cwd: ROOT }
+  );
+  check(false, "install with invalid category should fail");
+} catch (e) {
+  check(e.status === 1, "install invalid category exits with code 1");
+  check(e.stderr && e.stderr.includes("Usage"), "install invalid category shows usage");
+}
+
+console.log("\n26. CLI — install with invalid name -> error");
+try {
+  require("child_process").execFileSync(
+    "node", [path.join(ROOT, "cli/src/index.js"), "install", "skills", "nonexistent-skill"],
+    { encoding: "utf-8", cwd: ROOT }
+  );
+  check(false, "install with invalid name should fail");
+} catch (e) {
+  check(e.status === 1, "install invalid name exits with code 1");
+  check(e.stderr && e.stderr.includes("not found"), "install invalid name shows not found");
+}
+
+console.log("\n27. CLI — list with invalid category -> error");
+try {
+  require("child_process").execFileSync(
+    "node", [path.join(ROOT, "cli/src/index.js"), "list", "invalidcat"],
+    { encoding: "utf-8", cwd: ROOT }
+  );
+  check(false, "list with invalid category should fail");
+} catch (e) {
+  check(e.status === 1, "list invalid category exits with code 1");
+  check(e.stderr && e.stderr.includes("Usage"), "list invalid category shows usage");
+}
+
+function extractJSON(text) {
+  const lines = text.split('\n');
+  const start = lines.findIndex(l => l.trim().startsWith('{'));
+  if (start === -1) return null;
+  return JSON.parse(lines.slice(start).join('\n'));
+}
+
+console.log("\n28. CLI — agents run industrial-automation -> has 'running' status");
+try {
+  const runOut = require("child_process").execFileSync(
+    "node", [path.join(ROOT, "cli/src/index.js"), "agents", "run", "industrial-automation"],
+    { encoding: "utf-8", cwd: ROOT }
+  );
+  check(runOut.includes("running"), "agents run output includes 'running'");
+  const parsed = extractJSON(runOut);
+  check(parsed !== null, "agents run returns valid JSON");
+  if (parsed) check(parsed.status === "running", "agents run returns status=running");
+} catch (e) {
+  check(false, `agents run failed: ${e.message}`);
+}
+
+console.log("\n29. CLI — skills run plc-programming validate-ladder -> produces output");
+try {
+  const skillsOut = require("child_process").execFileSync(
+    "node", [path.join(ROOT, "cli/src/index.js"), "skills", "run", "plc-programming", "validate-ladder"],
+    { encoding: "utf-8", cwd: ROOT }
+  );
+  check(skillsOut.includes("validate-ladder"), "skills run output includes 'validate-ladder'");
+  const result = extractJSON(skillsOut);
+  check(result !== null, "skills run returns valid JSON");
+  if (result) {
+    check(typeof result.valid === 'boolean', "skills run validate-ladder returns valid boolean");
+    check(Array.isArray(result.issues), "skills run validate-ladder returns issues array");
+  }
+} catch (e) {
+  check(false, `skills run failed: ${e.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// Web API tests (optional — standalone)
+// ---------------------------------------------------------------------------
+console.log("\n30. Web API registry tests (optional)");
+try {
+  const webResult = require("child_process").execFileSync(
+    "node", [path.join(ROOT, "tests/web/api.test.js")],
+    { encoding: "utf-8", cwd: ROOT, timeout: 10000 }
+  );
+  const webLines = webResult.trim().split('\n');
+  const tail = webLines.slice(-4).join('\n');
+  console.log(tail);
+  if (webResult.includes('Failed: 0')) check(true, "Web API all passed");
+  else check(false, "Web API had failures");
+} catch (e) {
+  check(false, `Web API tests failed: ${e.message.substring(0, 80)}`);
+}
+
 // ---------------------------------------------------------------------------
 // Summary
 // ---------------------------------------------------------------------------

@@ -44,6 +44,12 @@ Examples:
 `);
 }
 
+function sanitizePath(input) {
+  if (!input || typeof input !== 'string') return false;
+  if (input.includes('..') || input.includes('/') || input.includes('\\')) return false;
+  return true;
+}
+
 function runCLI(args) {
   if (args.length === 0 || args[0] === 'help' || args[0] === '--help') {
     showHelp();
@@ -104,6 +110,10 @@ function runCLI(args) {
       console.error('Categories: agents, skills, commands, mcps, hooks, settings, loops');
       process.exit(1);
     }
+    if (!sanitizePath(category) || !sanitizePath(name)) {
+      console.error('Error: Invalid category or name — path traversal detected.');
+      process.exit(1);
+    }
     const srcDir = path.join(COMPONENTS_DIR, category, name);
     if (!fs.existsSync(srcDir)) {
       console.error(`Error: ${category}/${name} not found.`);
@@ -142,6 +152,10 @@ function runCLI(args) {
     const name = rest[0];
     if (!category || !name) {
       console.error('Usage: forgepilot uninstall <category> <name>');
+      process.exit(1);
+    }
+    if (!sanitizePath(category) || !sanitizePath(name)) {
+      console.error('Error: Invalid category or name — path traversal detected.');
       process.exit(1);
     }
     const destDir = path.join(process.cwd(), '.forgepilot', category, name);

@@ -1,28 +1,42 @@
 {
   "name": "forgepilot",
   "version": "1.0.0",
-  "description": "AI-Powered Industrial Process Automation Framework",
+  "description": "AI-Powered Industrial Process Automation Framework — Open-source CLI and component marketplace for PLCs, SCADA, and IIoT",
   "main": "cli/src/index.js",
   "bin": {
     "forgepilot": "cli/bin/forgepilot"
   },
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
   "scripts": {
     "start": "node cli/src/index.js",
     "test": "node tests/run.js",
-    "lint": "node cli/src/utils/lint.js"
+    "test:web": "node tests/web/api.test.js",
+    "test:all": "node tests/run.js && node tests/web/api.test.js",
+    "lint": "node cli/src/utils/lint.js",
+    "prepublishOnly": "npm run lint && npm run test:all",
+    "postinstall": "node -e \"try{require('fs').existsSync('.forgepilot')||console.log('Run \\\"forgepilot init\\\" to get started.')}catch(e){}\""
   },
   "keywords": [
-    "industrial-automation",
-    "mcp",
-    "opcua",
-    "modbus",
-    "mqtt",
-    "plc",
-    "scada",
-    "iiot",
-    "manufacturing",
-    "process-control",
-    "ai-agents"
+    "industrial-automation", "mcp", "opcua", "modbus", "mqtt",
+    "plc", "scada", "iiot", "manufacturing", "process-control",
+    "ai-agents", "forge", "automation", "industry-4"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/forgepilot/forgepilot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/forgepilot/forgepilot/issues"
+  },
+  "homepage": "https://forgepilot.dev",
+  "funding": "https://github.com/sponsors/forgepilot",
+  "os": ["linux", "darwin", "win32"],
+  "preferGlobal": true
 }

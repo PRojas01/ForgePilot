@@ -5,6 +5,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const COMPONENTS_DIR = path.join(ROOT, 'components');
 
 const CATEGORIES = ['agents', 'skills', 'commands', 'mcps', 'hooks', 'settings', 'loops'];
+const VALID_CATEGORIES = CATEGORIES;
 const CATEGORY_LABELS = {
   agents: 'AI Agent Teams', skills: 'Industrial Skills', commands: 'Slash Commands',
   mcps: 'MCP Integrations', hooks: 'Automation Hooks', settings: 'Configuration Profiles',
@@ -68,6 +69,12 @@ function readJSON(filePath) {
   } catch { return null; }
 }
 
+function sanitizePath(input) {
+  if (!input || typeof input !== 'string') return false;
+  if (input.includes('..') || input.includes('/') || input.includes('\\')) return false;
+  return true;
+}
+
 function scanComponents() {
   const now = Date.now();
   if (_cache && (now - _cacheTime) < CACHE_TTL) return _cache;
@@ -102,6 +109,7 @@ function scanComponents() {
 }
 
 function getComponent(category, name) {
+  if (!VALID_CATEGORIES.includes(category) || !sanitizePath(category) || !sanitizePath(name)) return null;
   const registry = scanComponents();
   return (registry[category] || []).find(i => i.name === name) || null;
 }

@@ -6,6 +6,34 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
 
+// ── Simple in-memory rate limiter ────────────────────────────────────────────
+const rateLimit = {};
+function simpleRateLimit(windowMs = 60000, max = 100) {
+  return (req, res, next) => {
+    const ip = req.ip || req.connection.remoteAddress;
+    const now = Date.now();
+    if (!rateLimit[ip]) rateLimit[ip] = [];
+    rateLimit[ip] = rateLimit[ip].filter(t => now - t < windowMs);
+    if (rateLimit[ip].length >= max) {
+      return res.status(429).json({ error: 'Too many requests' });
+    }
+    rateLimit[ip].push(now);
+    next();
+  };
+}
+
+// ── Security headers middleware ──────────────────────────────────────────────
+function securityHeaders(req, res, next) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'");
+  res.setHeader('Referrer-Policy', 'same-origin');
+  next();
+}
+
+app.use(simpleRateLimit());
+app.use(securityHeaders);
 app.use(express.static(PUBLIC));
 app.use(express.json());
 
