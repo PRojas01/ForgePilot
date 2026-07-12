@@ -79,7 +79,7 @@ function renderHome() {
   <section class="hero">
     <div class="hero-bg"></div>
     <div class="hero-content">
-      <span class="hero-badge">v1.1.0</span>
+      <span class="hero-badge">v1.1.1</span>
       <h1>AI-Powered <span class="gradient-text">Industrial Automation</span></h1>
       <p class="hero-sub">The open-source framework that brings AI agents, MCP integrations, and autonomous workflows to your factory floor.</p>
       <div class="hero-actions">

@@ -65,7 +65,7 @@ app.use(express.json({ limit: '100kb' }));
 // ── API Routes ──────────────────────────────────────────────────────────────
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', version: '1.1.0', uptime_s: Math.round(process.uptime()), runApi: RUN_ENABLED });
+  res.json({ status: 'ok', version: '1.1.1', uptime_s: Math.round(process.uptime()), runApi: RUN_ENABLED });
 });
 
 app.get('/api/stats', (req, res) => {
@@ -169,7 +169,7 @@ app.get('*', (req, res) => {
 // ── Start ───────────────────────────────────────────────────────────────────
 const stats = getStats();
 app.listen(PORT, () => {
-  console.log(`\n  ForgePilot Web v1.1.0`);
+  console.log(`\n  ForgePilot Web v1.1.1`);
   console.log(`  http://localhost:${PORT}`);
   console.log(`  ${stats.totalComponents} components | ${stats.totalTools} tools\n`);
 });

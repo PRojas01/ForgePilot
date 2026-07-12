@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.1.1] — 2026-07-12
+
+### Fixed
+- CLI: `--key=value` arguments reached agents/skills/commands/actions with the
+  `--` prefix intact, so every parameterized `commands run` failed with
+  "Missing required argument". Shared `parseKV` parser now strips it.
+- CI: the web job hung indefinitely (`require(server.js)` starts a listener);
+  it now syntax-checks the bundle and runs the real 38-check web API suite.
+- Repository metadata and docs pointed to a placeholder GitHub org and
+  unregistered domains (forgepilot.dev / forgepilot.ai); all references now
+  point to the real repository.
+
+### Security
+- `express.json` body size capped at 100kb.
+- CSP no longer allows `unsafe-inline` scripts; the SPA's inline handlers were
+  migrated to delegated listeners.
+- `/api/run/*`, `/api/apply/*` and mutating `/api/discover/*` endpoints are
+  disabled when `NODE_ENV=production` unless `FORGEPILOT_ENABLE_RUN=1`, with
+  optional `FORGEPILOT_RUN_TOKEN` bearer auth — actions can perform outbound
+  HTTP with caller-supplied URLs (SSRF surface on public deployments).
+
+### Added
+- `GET /api/health` endpoint (status, version, uptime, run-API state).
+
+---
+
 ## [1.1.0] — 2026-07-05
 
 ### Added

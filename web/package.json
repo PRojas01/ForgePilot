@@ -1,7 +1,7 @@
 {
   "name": "forgepilot-web",
-  "version": "1.1.0",
-  "description": "ForgePilot Web — Component Marketplace & Landing",
+  "version": "1.1.1",
+  "description": "ForgePilot Web \u2014 Component Marketplace & Landing",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

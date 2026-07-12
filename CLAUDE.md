@@ -3,7 +3,7 @@
 ## Project Context
 ForgePilot is a CLI framework and component marketplace for AI-powered industrial process automation. It provides agents, skills, commands, MCP integrations, hooks, settings, and loops tailored for manufacturing, process control, and industrial IoT.
 
-**License:** MIT | **Stack:** Node.js 20+ / Python 3.10+ | **Status:** v1.0.0
+**License:** MIT | **Stack:** Node.js 20+ / Python 3.10+ | **Status:** v1.1.1
 
 ## Key Directories
 - `cli/` - CLI tool source (Node.js)
