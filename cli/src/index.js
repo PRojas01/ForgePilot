@@ -55,6 +55,15 @@ function sanitizePath(input) {
   return true;
 }
 
+function parseKV(list) {
+  return list.reduce((acc, arg) => {
+    const [k, ...v] = arg.split('=');
+    const key = k.replace(/^--?/, '');
+    if (key) acc[key] = v.length ? v.join('=') : true;
+    return acc;
+  }, {});
+}
+
 function runCLI(args) {
   if (args.length === 0 || args[0] === 'help' || args[0] === '--help') {
     showHelp();
@@ -246,11 +255,7 @@ function runCLI(args) {
     try {
       const agent = require(agentPath);
       const context = createContext('mock');
-      const agentArgs = rest.slice(1).reduce((acc, arg) => {
-        const [k, v] = arg.split('=');
-        if (k) acc[k] = v || true;
-        return acc;
-      }, {});
+      const agentArgs = parseKV(rest.slice(1));
       agent.execute(context, agentArgs).then(result => {
         console.log(JSON.stringify(result, null, 2));
       }).catch(e => {
@@ -278,11 +283,7 @@ function runCLI(args) {
     }
     try {
       const skill = require(skillPath);
-      const skillArgs = rest.slice(2).reduce((acc, arg) => {
-        const [k, v] = arg.split('=');
-        if (k) acc[k] = v || true;
-        return acc;
-      }, {});
+      const skillArgs = parseKV(rest.slice(2));
       skill.execute(tool, skillArgs).then(result => {
         console.log(JSON.stringify(result, null, 2));
       }).catch(e => {
@@ -309,11 +310,7 @@ function runCLI(args) {
       console.error(`Error: Command "${commandName}" not found in commands/${name}`);
       process.exit(1);
     }
-    const args = rest.slice(2).reduce((acc, arg) => {
-      const [k, v] = arg.split('=');
-      if (k) acc[k] = v || true;
-      return acc;
-    }, {});
+    const args = parseKV(rest.slice(2));
     const context = createContext('mock');
     const result = executeCommand(command, args, context);
     console.log(JSON.stringify(result, null, 2));
@@ -340,11 +337,7 @@ function runCLI(args) {
         console.error(`Available: ${available.join(', ')}`);
         process.exit(1);
       }
-      const actionArgs = rest.slice(2).reduce((acc, arg) => {
-        const [k, ...v] = arg.split('=');
-        if (k) acc[k] = v.length ? v.join('=') : true;
-        return acc;
-      }, {});
+      const actionArgs = parseKV(rest.slice(2));
       Promise.resolve(action[fnName](actionArgs)).then(result => {
         console.log(JSON.stringify(result, null, 2));
       }).catch(e => {

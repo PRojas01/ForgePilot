@@ -48,6 +48,12 @@ document.addEventListener('click', e => {
   const link = e.target.closest('[data-nav]');
   if (link) { e.preventDefault(); navigate(link.getAttribute('href')); }
 });
+document.addEventListener('input', e => {
+  if (e.target.id === 'search') filterCatalog();
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'cat-filter') filterCatalog();
+});
 window.addEventListener('popstate', render);
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -77,7 +83,7 @@ function renderHome() {
       <h1>AI-Powered <span class="gradient-text">Industrial Automation</span></h1>
       <p class="hero-sub">The open-source framework that brings AI agents, MCP integrations, and autonomous workflows to your factory floor.</p>
       <div class="hero-actions">
-        <button class="btn btn-primary" onclick="navigate('/catalog')">Browse ${total} Components</button>
+        <a class="btn btn-primary" href="/catalog" data-nav>Browse ${total} Components</a>
         <button class="btn btn-secondary copy-btn" data-cmd="npm i -g forgepilot">📦 Install CLI</button>
       </div>
       <div class="hero-stats">
@@ -119,8 +125,8 @@ function renderHome() {
     <h2 class="section-title">One-Click Install</h2>
     <p class="section-desc">Works on any Linux machine. No Docker, Kubernetes, or cloud account required.</p>
     <div class="install-cmd">
-      <code>curl -sSL https://forgepilot.ai/install | bash</code>
-      <button class="copy-btn" data-cmd="curl -sSL https://forgepilot.ai/install | bash">📋</button>
+      <code>npm install -g forgepilot</code>
+      <button class="copy-btn" data-cmd="npm install -g forgepilot">📋</button>
     </div>
     <p class="install-note">Then browse, pick, and install components from any AI assistant.</p>
   </section>
@@ -153,8 +159,8 @@ function renderCatalog() {
     <p class="section-desc">Browse, search, and install ForgePilot components for your industrial workflow.</p>
 
     <div class="catalog-controls">
-      <input type="text" id="search" placeholder="Search components..." value="${escapeHTML(filterSearch)}" oninput="filterCatalog()">
-      <select id="cat-filter" onchange="filterCatalog()">
+      <input type="text" id="search" placeholder="Search components..." value="${escapeHTML(filterSearch)}">
+      <select id="cat-filter">
         <option value="">All Categories</option>
         ${cats.map(([key, count]) =>
           `<option value="${key}" ${key === filterCat ? 'selected' : ''}>${state.stats.categoryIcons[key]} ${state.stats.categoryLabels[key]} (${count})</option>`

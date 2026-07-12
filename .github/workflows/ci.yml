@@ -289,18 +289,11 @@ jobs:
       - name: Run web API smoke test
         run: |
           if [ -d web-dist ]; then
-            node -e "
-            const http = require('http');
-            const server = require('./web-dist/server.js');
-            // Basic import check
-            console.log('server.js loads OK');
-            " || echo "server.js load skipped"
+            node --check web-dist/server.js && echo "server.js syntax OK"
           fi
 
-      - name: Run web tests
-        run: npm test
-        working-directory: web
-        continue-on-error: true
+      - name: Run web API tests
+        run: node tests/web/api.test.js
 
   # ── Command Runner Tests ────────────────────────────────────────────────
   commands:
