@@ -46,7 +46,7 @@ El cliente llega a **aitmpl.com** (o al deploy del web catalog).
 npx -y forgepilot
 
 # Opción 2 — Installer con menú TUI (para no-técnicos)
-curl -fsSL https://forgepilot.dev/install.sh | bash
+git clone https://github.com/PRojas01/ForgePilot.git && cd ForgePilot && ./scripts/install.sh
 
 # Opción 3 — Desde el sitio web
 # Click en "Install" → copia el comando al clipboard

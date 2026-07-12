@@ -26,12 +26,12 @@ npx -y forgepilot
 
 ### Método 2: Installer TUI
 ```bash
-curl -fsSL https://forgepilot.dev/install.sh | bash
+git clone https://github.com/PRojas01/ForgePilot.git && cd ForgePilot && ./scripts/install.sh
 ```
 
 ### Método 3: Desde código fuente
 ```bash
-git clone https://github.com/forgepilot/forgepilot.git
+git clone https://github.com/PRojas01/ForgePilot.git
 cd forgepilot
 npm install
 node cli/bin/forgepilot

@@ -8,7 +8,7 @@
 
 ## Reporting a Vulnerability
 
-ForgePilot is a local development tool. If you discover a security vulnerability, please report it by opening a [GitHub Advisory](https://github.com/forgepilot/forgepilot/security/advisories) or emailing security@forgepilot.dev.
+ForgePilot is a local development tool. If you discover a security vulnerability, please report it by opening a [GitHub Advisory](https://github.com/PRojas01/ForgePilot/security/advisories).
 
 You should receive a response within 48 hours. If the issue is confirmed, a fix will be released within 30 days.
 

@@ -4,7 +4,7 @@
 !define PRODUCT_NAME "ForgePilot"
 !define PRODUCT_VERSION "1.0.0"
 !define PRODUCT_PUBLISHER "ForgePilot"
-!define PRODUCT_WEB_SITE "https://forgepilot.dev"
+!define PRODUCT_WEB_SITE "https://github.com/PRojas01/ForgePilot"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\forgepilot.bat"
 !define PRODUCT_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
 !define PRODUCT_UNINST_ROOT_KEY "HKLM"

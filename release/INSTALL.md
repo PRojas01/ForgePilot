@@ -20,13 +20,13 @@ npx -y forgepilot init my-plant
 
 ### 3. Docker
 ```bash
-docker run -p 3000:3000 forgepilot/forgepilot
+docker build -t forgepilot . && docker run -p 3000:3000 forgepilot
 # Open http://localhost:3000
 ```
 
 ### 4. From Source
 ```bash
-git clone https://github.com/forgepilot/forgepilot.git
+git clone https://github.com/PRojas01/ForgePilot.git
 cd forgepilot
 npm install
 node cli/bin/forgepilot --version

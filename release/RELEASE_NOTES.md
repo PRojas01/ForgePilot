@@ -12,7 +12,7 @@ npx -y forgepilot
 npm install -g forgepilot
 
 # Option 3: Docker
-docker run -p 3000:3000 forgepilot/forgepilot
+docker build -t forgepilot . && docker run -p 3000:3000 forgepilot
 ```
 
 ## What's New

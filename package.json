@@ -30,13 +30,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/forgepilot/forgepilot.git"
+    "url": "git+https://github.com/PRojas01/ForgePilot.git"
   },
   "bugs": {
-    "url": "https://github.com/forgepilot/forgepilot/issues"
+    "url": "https://github.com/PRojas01/ForgePilot/issues"
   },
-  "homepage": "https://forgepilot.dev",
-  "funding": "https://github.com/sponsors/forgepilot",
+  "homepage": "https://github.com/PRojas01/ForgePilot#readme",
   "os": ["linux", "darwin", "win32"],
   "preferGlobal": true
 }
