@@ -117,19 +117,23 @@ Cumple el requisito de "buscar e integrar herramientas continuamente":
 hooks+loops 33/33 · Python 32/32 · lint limpio · scans de discovery en vivo
 funcionando (30 candidatos reales en cola de revisión).
 
-### Para la siguiente sesión (en orden)
-1. **Credenciales** (input del usuario): remote git + push, `npm publish`,
-   PyPI, deploy web. Todo lo demás está listo.
-2. Cablear notificaciones del loop `tool-discovery` con la action
-   `notification` (trivial ahora que ambos existen).
-3. Revisar cola de discovery: `forgepilot discover review` (~30 candidatos;
-   destacan Apache PLC4X, EMQX Neuron, open62541, Apache StreamPipes).
-4. Integrar `cli/src/context/mcp-client.js` (creado por sesión concurrente,
-   aún sin uso) al modo `mcp` del context runtime.
-5. Vigilar la **sesión concurrente**: ha dejado archivos a medio escribir
-   dos veces (skill `plc-programming` rota, repos alucinados en
-   ToolDiscovery). Ejecutar `npm test` y `node --check` sobre sus archivos
-   antes de commitear nada.
+### PRIORIDADES de la siguiente sesión (confirmadas por el usuario, en orden)
+> Registradas también como tareas #1–#4 en el task tracker de la sesión.
+
+1. **[P1] Release** — remote git + push, `npm publish`, PyPI, deploy web.
+   Único bloqueo: credenciales del usuario; pedirlas al inicio.
+2. **[P2] Notificaciones de discovery** — cablear el loop `tool-discovery`
+   con la action `notification` (ambos ya existen; añadir test con stub).
+3. **[P3] Cola de discovery** — `forgepilot discover review` (~30 candidatos;
+   destacan Apache PLC4X, EMQX Neuron, open62541, StreamPipes, pycomm3).
+   Aprobar prioritarios e integrar al menos 1 end-to-end como referencia.
+4. **[P4] Modo mcp real** — integrar `cli/src/context/mcp-client.js` (creado
+   por la sesión concurrente, sin uso aún; validar antes) a
+   `createContext('mcp')` para datos de planta reales vía MCP.
+
+Regla transversal: vigilar la **sesión concurrente** — ha dejado archivos a
+medio escribir dos veces. `node --check` + `npm test` sobre sus archivos
+antes de commitear.
 
 ### Criterios de salida (producción final)
 1. CI verde en Node 18/20/22 y Python 3.10/3.12 — sin tests saltados
