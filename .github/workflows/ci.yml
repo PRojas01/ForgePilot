@@ -181,7 +181,7 @@ jobs:
             import pymodbus; print('pymodbus:', pymodbus.__version__)
           except: print('pymodbus: not installed (CI env)')
           try:
-            from opcua import Client; print('asyncua: OK')
+            from asyncua import Client; print('asyncua: OK')
           except: print('asyncua: not installed')
           try:
             import paho.mqtt; print('paho-mqtt:', paho.mqtt.__version__)
@@ -220,7 +220,7 @@ jobs:
           spec = importlib.util.find_spec('asyncua')
           if spec: print('asyncua: installed OK')
           else: print('asyncua: not installed — skipped'); sys.exit(0)
-          from opcua import Client
+          from asyncua import Client
           print('OPC UA client import: OK')
           "
 
@@ -271,7 +271,7 @@ jobs:
 
       - name: Build web production bundle
         run: |
-          if [ -f scripts/build-web.sh ]; then bash scripts/build-web.sh; fi
+          if [ -f scripts/build-web.sh ]; then node scripts/build-web.sh; fi
         env:
           NODE_ENV: production
 
@@ -386,22 +386,12 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: ToolDiscovery --help check
+      - name: Verify discovery module sources
         run: |
-          if [ -f ToolDiscovery/tool_discovery.js ]; then
-            node ToolDiscovery/tool_discovery.js --help 2>&1 | head -20 || echo "No --help flag"
-          fi
-
-      - name: Verify ToolDiscovery sources
-        run: |
-          for src in ToolDiscovery/sources/*.js; do
-            echo -n "Source: $(basename $src) ... "
+          for src in cli/src/discovery/*.js; do
+            echo -n "Discovery: $(basename $src) ... "
             node --check "$src" && echo "OK" || { echo "SYNTAX ERROR"; exit 1; }
           done
 
-      - name: Verify ToolDiscovery generators
-        run: |
-          for gen in ToolDiscovery/generators/*.js; do
-            echo -n "Generator: $(basename $gen) ... "
-            node --check "$gen" && echo "OK" || { echo "SYNTAX ERROR"; exit 1; }
-          done
+      - name: Discovery review smoke test
+        run: node cli/src/index.js discover review 2>&1 | head -10
