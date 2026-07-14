@@ -39,11 +39,11 @@
     "lint": "node cli/src/utils/lint.js",
     "prepublishOnly": "npm run lint && npm run test:all",
     "postinstall": "node -e \"try{require('fs').existsSync('.forgepilot')||console.log('Run \\\"forgepilot init\\\" to get started.')}catch(e){}\"",
-    "build": "node scripts/build-binaries.js",
-    "build:linux": "node scripts/build-binaries.js --platform linux",
-    "build:mac": "node scripts/build-binaries.js --platform mac",
-    "build:win": "node scripts/build-binaries.js --platform win",
-    "build:all": "node scripts/build-binaries.js --all"
+    "build": "node scripts/build-bun.js",
+    "build:linux": "node scripts/build-bun.js --platform linux",
+    "build:mac": "node scripts/build-bun.js --platform mac",
+    "build:win": "node scripts/build-bun.js --platform win",
+    "build:all": "node scripts/build-bun.js --all"
   },
   "keywords": [
     "industrial-automation",
@@ -78,5 +78,8 @@
     "darwin",
     "win32"
   ],
-  "preferGlobal": true
+  "preferGlobal": true,
+  "devDependencies": {
+    "nexe": "^5.0.0-beta.4"
+  }
 }
