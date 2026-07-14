@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=380">
+  <title>ForgePilot</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">
+        <span class="logo-icon">🚀</span>
+        <span class="logo-text">ForgePilot</span>
+      </div>
+      <div class="status" id="status">
+        <span class="status-dot"></span>
+        <span class="status-text">Checking...</span>
+      </div>
+    </div>
+
+    <!-- Server Config -->
+    <div class="config-section" id="config-section">
+      <label class="config-label">Server URL</label>
+      <div class="config-row">
+        <input type="text" id="server-url" class="config-input" placeholder="http://localhost:3000" value="http://localhost:3000">
+        <button id="btn-test" class="btn btn-sm btn-outline">Test</button>
+      </div>
+    </div>
+
+    <!-- Provider Selector -->
+    <div class="provider-section">
+      <label class="config-label">Target</label>
+      <div class="provider-toggle">
+        <button class="provider-btn active" data-provider="chatgpt">
+          <span class="provider-icon">💬</span> ChatGPT
+        </button>
+        <button class="provider-btn" data-provider="claude">
+          <span class="provider-icon">🧠</span> Claude
+        </button>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-section">
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search" class="search-input" placeholder="Search prompts...">
+      </div>
+    </div>
+
+    <!-- Prompts List -->
+    <div class="prompts-section">
+      <div class="prompts-header">
+        <span class="prompts-title">Prompts</span>
+        <button id="btn-refresh" class="btn btn-xs btn-ghost">↻ Refresh</button>
+      </div>
+      <div class="prompts-list" id="prompts-list">
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <span>Loading prompts...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent -->
+    <div class="recent-section" id="recent-section" style="display:none">
+      <div class="prompts-header">
+        <span class="prompts-title">Recent</span>
+        <button id="btn-clear-recent" class="btn btn-xs btn-ghost">Clear</button>
+      </div>
+      <div class="recent-list" id="recent-list"></div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

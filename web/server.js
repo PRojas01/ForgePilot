@@ -301,6 +301,53 @@ app.get('/api/install/check', (req, res) => {
   });
 });
 
+// ── Chrome Extension Support ─────────────────────────────────────────────────
+// CORS for Chrome extension origins
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && (origin.startsWith('chrome-extension://') || (origin.startsWith('http://localhost') && !origin.includes(':3000')))) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
+  next();
+});
+
+app.get('/api/extension/prompts', (req, res) => {
+  try {
+    const allPrompts = prompts.loadPrompts ? prompts.loadPrompts() : [];
+    const formatted = allPrompts.map(p => ({
+      id: p.id || p.name,
+      title: p.title || p.name || 'Untitled',
+      description: p.description || '',
+      icon: p.icon || '📋',
+      phase: p.sdlc_phase || p.phase || 'General',
+      role: p.role || '',
+      template: p.template || p.content || p.prompt || '',
+      providers: p.providers || ['any'],
+      tags: p.tags || [],
+    }));
+    res.json({ prompts: formatted, total: formatted.length });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.get('/api/extension/config', (req, res) => {
+  res.json({
+    defaultProvider: 'chatgpt',
+    providers: ['chatgpt', 'claude'],
+    version: '1.0.0',
+  });
+});
+
+app.post('/api/extension/inject', simpleRateLimit(60000, 30), (req, res) => {
+  const { promptId, provider, success } = req.body || {};
+  console.log(`[Extension] Inject: prompt=${promptId} provider=${provider} success=${success}`);
+  res.json({ ok: true });
+});
+
 // ── API 404 ─────────────────────────────────────────────────────────────────
 app.all('/api/*', (req, res) => {
   res.status(404).json({ error: 'Not found' });
