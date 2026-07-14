@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.2.0] — 2026-07-14
+
+### Added
+- **Onboarding System**: 3-step welcome overlay for first-time users with provider selection and dock tour.
+- **Web Install Wizard**: Browser-based setup wizard that detects Node.js, npm, and ForgePilot prerequisites — no terminal required.
+- **API Key Management**: Secure localStorage-based API key storage with provider testing (OpenAI, Anthropic, DeepSeek, Groq, Ollama).
+- **Direct AI Provider Integration**: One-click send prompts to AI providers from the dock. Supports OpenAI, Anthropic, DeepSeek, Groq, Ollama, and custom OpenAI-compatible endpoints.
+- **Chrome Extension**: Manifest V3 extension for injecting prompts directly into ChatGPT and Claude web interfaces.
+  - `extension/manifest.json` with ChatGPT/Claude permissions
+  - `popup.html/css/js` with glassmorphism dark theme UI
+  - `content-chatgpt.js`: React-compatible textarea injection
+  - `content-claude.js`: ProseMirror clipboard-based injection
+  - `background.js`: Service worker for cross-script messaging
+- **Server CORS for Extensions**: `chrome-extension://` origins now supported with proper CORS headers.
+- **Server API Endpoints**: `/api/extension/prompts`, `/api/extension/config`, `/api/extension/inject` for Chrome extension.
+- **Install Check API**: `GET /api/install/check` detects Node.js, npm, and ForgePilot installation status.
+
+### Changed
+- Dock deploy button now opens AI Deploy modal ("Send to AI") instead of console copy.
+- Navigation: removed duplicate `/prompts` route, unified to dock.
+
+### Security
+- XSS fixes in inline onclick handlers (migrated to event delegation).
+- API keys stored with basic obfuscation in localStorage (not plaintext).
+- Rate limiting on extension injection endpoint.
+
+---
+
 ## [1.1.1] — 2026-07-12
 
 ### Fixed

@@ -84,11 +84,28 @@ The web catalog provides:
 - **Component catalog** with search, filter by category, and detailed views
 - **Install commands** ready to copy for every component
 - **Comparison page** vs competing industrial AI projects
+- **Onboarding overlay** for first-time users with provider selection
+- **Web install wizard** — no terminal required
+- **Direct AI deploy** — send prompts to OpenAI, Anthropic, DeepSeek, Groq, or Ollama from the dock
+- **Chrome extension** — inject prompts directly into ChatGPT and Claude web interfaces
 
 Deploy with Docker:
 ```bash
 docker compose up -d
 ```
+
+## Chrome Extension
+
+Inject ForgePilot prompts directly into ChatGPT and Claude:
+
+1. Open `chrome://extensions/` in Chrome
+2. Enable Developer Mode
+3. Click "Load unpacked" → select `web/extension/`
+4. Configure your ForgePilot server URL
+5. Navigate to ChatGPT or Claude
+6. Click the ForgePilot icon → search → inject
+
+See `web/extension-guide.md` for detailed instructions.
 
 ## Library (Python Protocol Adapters)
 
