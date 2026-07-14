@@ -1,0 +1,43 @@
+{
+  "commands": [
+    {
+      "name": "create-po",
+      "description": "Create purchase order",
+      "args": [
+        {"name": "vendor", "description": "Vendor ID or name", "required": true},
+        {"name": "items", "description": "Items to purchase (JSON)", "required": true}
+      ]
+    },
+    {
+      "name": "vendor-evaluation",
+      "description": "Evaluate vendor performance",
+      "args": [
+        {"name": "vendor", "description": "Vendor ID", "required": true},
+        {"name": "period", "description": "Evaluation period", "required": false}
+      ]
+    },
+    {
+      "name": "contract-review",
+      "description": "Review vendor contracts",
+      "args": [
+        {"name": "vendor", "description": "Vendor ID", "required": false},
+        {"name": "expiring", "description": "Show only expiring contracts", "required": false}
+      ]
+    },
+    {
+      "name": "purchase-history",
+      "description": "View purchase history",
+      "args": [
+        {"name": "vendor", "description": "Vendor filter", "required": false},
+        {"name": "date_range", "description": "Date range", "required": false}
+      ]
+    },
+    {
+      "name": "cost-comparison",
+      "description": "Compare costs across vendors",
+      "args": [
+        {"name": "item", "description": "Item to compare", "required": true}
+      ]
+    }
+  ]
+}

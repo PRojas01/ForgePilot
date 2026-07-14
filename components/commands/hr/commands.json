@@ -1,0 +1,42 @@
+{
+  "commands": [
+    {
+      "name": "schedule-shift",
+      "description": "Schedule worker shifts",
+      "args": [
+        {"name": "date", "description": "Date for scheduling", "required": true},
+        {"name": "shift_type", "description": "Shift type (morning/afternoon/night)", "required": true}
+      ]
+    },
+    {
+      "name": "attendance-report",
+      "description": "Generate attendance report",
+      "args": [
+        {"name": "period", "description": "Reporting period", "required": false},
+        {"name": "department", "description": "Department filter", "required": false}
+      ]
+    },
+    {
+      "name": "training-status",
+      "description": "Check training completion status",
+      "args": [
+        {"name": "employee", "description": "Employee ID", "required": false},
+        {"name": "module", "description": "Training module", "required": false}
+      ]
+    },
+    {
+      "name": "compliance-check",
+      "description": "Check HR compliance status",
+      "args": [
+        {"name": "regulation", "description": "Regulation to check", "required": false}
+      ]
+    },
+    {
+      "name": "headcount",
+      "description": "Report headcount by department",
+      "args": [
+        {"name": "date", "description": "Report date", "required": false}
+      ]
+    }
+  ]
+}

@@ -32,22 +32,31 @@ const CATEGORY_ALIASES = { mcp: 'mcps', skill: 'skills', agent: 'agents', hook: 
 const INDUSTRIAL_STANDARDS = [
   { id: 'iec-61131', name: 'IEC 61131-3', desc: 'PLC programming languages: Ladder Diagram (LD), Function Block (FBD), Structured Text (ST), Instruction List (IL), Sequential Function Chart (SFC)', category: 'skill', keywords: ['plc', 'ladder', 'function block', 'structured text'], org: 'IEC', url: 'https://webstore.iec.ch/publications/standards' },
   { id: 'iec-62264', name: 'IEC 62264 (ISA-95)', desc: 'Enterprise-control integration standard. Defines interfaces between ERP, MES, and control systems', category: 'mcp', keywords: ['mes', 'erp', 'interface', 'integration'], org: 'IEC/ISA', url: 'https://webstore.iec.ch' },
-  { id: 'iec-62443', name: 'IEC 62443', desc: 'Industrial automation and control systems security. Network segmentation, asset discovery, vulnerability management', category: 'skill', keywords: ['security', 'cybersecurity', 'network', 'firewall'], org: 'IEC', url: 'https://webstore.iec.ch' },
-  { id: 'iec-61850', name: 'IEC 61850', desc: 'Communication protocols for electrical substations. GOOSE, SV, MMS protocols for protection relays', category: 'mcp', keywords: ['substation', 'power', 'protection', 'goose', 'mms'], org: 'IEC', url: 'https://webstore.iec.ch' },
-  { id: 'iec-61968', name: 'IEC 61968 (CIM)', desc: 'Common Information Model for electrical distribution. Asset management, outage management integration', category: 'mcp', keywords: ['cim', 'distribution', 'ems', 'gis'], org: 'IEC', url: 'https://webstore.iec.ch' },
-  { id: 'opc-ua', name: 'OPC UA (IEC 62541)', desc: 'Platform-independent industrial communication. Pub/Sub, historian access, Alarms & Conditions, Certificates', category: 'mcp', keywords: ['opc ua', 'pub/sub', 'alarms', 'security'], org: 'OPC Foundation', url: 'https://opcfoundation.org' },
-  { id: 'opc-da', name: 'OPC DA', desc: 'Legacy COM-based OPC Data Access — being superseded by OPC UA', category: 'mcp', keywords: ['opc da', 'legacy', 'com'], org: 'OPC Foundation', url: 'https://opcfoundation.org' },
   { id: 'iso-9001', name: 'ISO 9001', desc: 'Quality management systems', category: 'agent', keywords: ['quality', 'qms', 'audit'], org: 'ISO', url: 'https://www.iso.org' },
   { id: 'iso-14001', name: 'ISO 14001', desc: 'Environmental management systems', category: 'agent', keywords: ['environment', 'esg', 'carbon'], org: 'ISO', url: 'https://www.iso.org' },
   { id: 'iso-45001', name: 'ISO 45001', desc: 'Occupational health and safety management', category: 'agent', keywords: ['safety', 'ohsas', 'osha'], org: 'ISO', url: 'https://www.iso.org' },
-  { id: 'iso-55000', name: 'ISO 55000', desc: 'Asset management — optimize physical asset lifecycle, reliability, maintenance', category: 'skill', keywords: ['asset', 'maintenance', 'reliability', 'ram'], org: 'ISO', url: 'https://www.iso.org' },
-  { id: 'isa-18-2', name: 'ISA-18.2', desc: 'Management of alarm systems for process industries. Alarm rationalization, flood analysis, EEMUA 191', category: 'hook', keywords: ['alarm', 'eemua', 'flood', 'rationalization'], org: 'ISA', url: 'https://www.isa.org' },
-  { id: 'isa-84', name: 'ISA-84 (IEC 61511)', desc: 'Functional safety — SIL determination, safety instrumented systems (SIS)', category: 'skill', keywords: ['safety', 'sil', 'sis', 'hazard'], org: 'ISA', url: 'https://www.isa.org' },
-  { id: 'mqtt-sparkplug', name: 'MQTT Sparkplug B', desc: 'Industrial IoT messaging standard. Topic payload format for industrial sensors and actuators', category: 'mcp', keywords: ['mqtt', 'sparkplug', 'iot', 'telemetry'], org: 'Eclipse', url: 'https://sparkplug.eclipse.org' },
-  { id: 'fdi', name: 'FDI (IEC 62769)', desc: 'Field Device Integration — unified EDD, FDT, DTM approach for device configuration', category: 'skill', keywords: ['field device', 'edd', 'fdt', 'dtm'], org: 'IEC/FDIO', url: 'https://www.fdi-cooperation.com' },
-  { id: 'omron-fins', name: 'Omron PLC Integration', desc: 'Omron NJ/NX series PLCs via EtherNet/IP or FINS — common in assembly and packaging', category: 'mcp', keywords: ['omron', 'ethernet/ip', 'fins', 'plc'], org: 'Omron', url: 'https://industrial.omron.com' },
-  { id: 'fanuc-focas', name: 'FANUC Robot Interface', desc: 'FANUC robots via Karel API or FOCAS — common in automotive and aerospace welding/assembly', category: 'mcp', keywords: ['fanuc', 'robot', 'karel', 'focas'], org: 'FANUC', url: 'https://www.fanuc.com' },
-  { id: 'modbus-tcp', name: 'Modbus TCP/IP', desc: 'Modbus over TCP — most widely deployed industrial protocol', category: 'mcp', keywords: ['modbus', 'tcp', 'ip', 'plc'], org: 'Modbus Org', url: 'https://modbus.org' }
+  { id: 'pmbok', name: 'PMBOK Guide', desc: 'Project Management Body of Knowledge — project planning, execution, monitoring', category: 'skill', keywords: ['project', 'pmp', 'planning', 'gantt'], org: 'PMI', url: 'https://www.pmi.org' },
+  { id: 'six-sigma', name: 'Six Sigma', desc: 'DMAIC methodology for process improvement, statistical quality control', category: 'skill', keywords: ['six-sigma', 'dmaic', 'quality', 'lean'], org: 'ASQ', url: 'https://asq.org' },
+  { id: 'bpmn', name: 'BPMN 2.0', desc: 'Business Process Model and Notation — process modeling and automation', category: 'skill', keywords: ['bpmn', 'process', 'workflow', 'automation'], org: 'OMG', url: 'https://www.omg.org' },
+  { id: 'cmmi', name: 'CMMI', desc: 'Capability Maturity Model Integration — organizational maturity assessment', category: 'agent', keywords: ['cmmi', 'maturity', 'process', 'capability'], org: 'CMMI Institute', url: 'https://cmmiinstitute.org' },
+  { id: 'cobit', name: 'COBIT', desc: 'IT governance framework aligning business with IT', category: 'agent', keywords: ['itil', 'it governance', 'cobit', 'sox'], org: 'ISACA', url: 'https://isaca.org' },
+  { id: 'itil', name: 'ITIL 4', desc: 'IT Service Management — service value system, practices', category: 'skill', keywords: ['itil', 'itsm', 'service desk', 'incident'], org: 'AXELOS', url: 'https://www.axelos.com' },
+  { id: 'scrum', name: 'Scrum Framework', desc: 'Agile framework for product development with sprints, roles, ceremonies', category: 'skill', keywords: ['scrum', 'agile', 'sprint', 'backlog'], org: 'Scrum.org', url: 'https://www.scrum.org' }
+];
+
+const BUSINESS_STANDARDS = [
+  { id: 'bpmn-2', name: 'BPMN 2.0', desc: 'Business Process Model and Notation — process modeling, swimlanes, gateways', category: 'skill', keywords: ['bpmn', 'process', 'workflow', 'diagram'], org: 'OMG', url: 'https://www.omg.org/bpmn/' },
+  { id: 'crm-frameworks', name: 'CRM Best Practices', desc: 'Customer lifecycle management, lead scoring, segmentation', category: 'agent', keywords: ['crm', 'lead', 'pipeline', 'sales'], org: 'Salesforce', url: 'https://www.salesforce.com' },
+  { id: 'erp-sap', name: 'SAP S/4HANA', desc: 'Enterprise resource planning — FI, CO, MM, SD, PP modules', category: 'agent', keywords: ['sap', 'erp', 'finance', 'logistics'], org: 'SAP', url: 'https://www.sap.com' },
+  { id: 'marketing-hub', name: 'Marketing Technology Stack', desc: 'Marketing automation, lead nurturing, campaign management', category: 'skill', keywords: ['marketing', 'automation', 'hubspot', 'mailchimp'], org: 'HubSpot', url: 'https://hubspot.com' },
+  { id: 'analytics-bi', name: 'BI & Analytics', desc: 'Data warehousing, OLAP, dashboards, KPI tracking', category: 'skill', keywords: ['bi', 'tableau', 'powerbi', 'looker', 'kpi'], org: 'Gartner', url: 'https://www.gartner.com' },
+  { id: 'hr-sap-successfactors', name: 'HR Management', desc: 'Talent acquisition, onboarding, performance management, succession', category: 'agent', keywords: ['hr', 'talent', 'performance', 'succession'], org: 'SAP SuccessFactors', url: 'https://www.successfactors.com' },
+  { id: 'legal-gdpr', name: 'GDPR Compliance', desc: 'General Data Protection Regulation — consent, data subject rights, DPO', category: 'agent', keywords: ['gdpr', 'privacy', 'data protection', 'consent'], org: 'EU', url: 'https://gdpr.eu' },
+  { id: 'legal-ccpa', name: 'CCPA Compliance', desc: 'California Consumer Privacy Act — opt-out, data deletion rights', category: 'agent', keywords: ['ccpa', 'privacy', 'california', 'opt-out'], org: 'State of CA', url: 'https://oag.ca.gov' },
+  { id: 'fin-ifrs', name: 'IFRS Accounting', desc: 'International Financial Reporting Standards — IFRS 15 revenue, IFRS 16 leases', category: 'skill', keywords: ['ifrs', 'accounting', 'revenue', 'leases'], org: 'IASB', url: 'https://www.ifrs.org' },
+  { id: 'product-frameworks', name: 'Product Management', desc: 'Product discovery, roadmapping, PRDs, OKRs, Aha moments', category: 'skill', keywords: ['product', 'roadmap', 'prd', 'okr', 'discovery'], org: 'Product Coalition', url: 'https://productcoalition.com' },
+  { id: 'agile-lean', name: 'Agile & Lean', desc: 'Lean startup, Design Thinking, Kanban, SAFe scaling', category: 'skill', keywords: ['agile', 'lean', 'kanban', 'safe', 'design thinking'], org: 'Scaled Agile', url: 'https://scaledagileframework.com' },
+  { id: 'supply-chain-scorp', name: 'Supply Chain Management', desc: 'SCOR model, demand forecasting, inventory optimization', category: 'agent', keywords: ['scor', 'supply chain', 'logistics', 'inventory'], org: 'APICS', url: 'https://ascm.org' }
 ];
 
 const SOURCES = [
@@ -62,7 +71,17 @@ const SOURCES = [
       'scada',
       'iiot gateway',
       'siemens s7',
-      'ethernet-ip plc'
+      'ethernet-ip plc',
+      'erp crm npm',
+      'business intelligence',
+      'marketing automation npm',
+      'project management npm',
+      'analytics dashboard npm',
+      'accounting invoicing',
+      'hr人力资源 npm',
+      'customer service ticketing',
+      'salesforce npm',
+      'hubspot npm'
     ],
     buildUrl: (query) => `${NPM_SEARCH}?text=${encodeURIComponent(query)}&size=20`,
     parse: (body) => (body.objects || []).map(o => ({
@@ -86,7 +105,16 @@ const SOURCES = [
       'topic:modbus',
       'industrial automation mcp',
       'topic:scada',
-      'topic:industrial-iot'
+      'topic:industrial-iot',
+      'erp-system nodejs',
+      'crm-platform github',
+      'business-dashboard',
+      'marketing-automation',
+      'project-management-tool',
+      'analytics-reporting',
+      'human-resources-hr',
+      'customer-support-system',
+      'salesforce-integration'
     ],
     buildUrl: (query) => `${GITHUB_SEARCH}?q=${encodeURIComponent(query)}&sort=stars&order=desc&per_page=20`,
     parse: (body) => (body.items || []).map(r => ({
@@ -148,6 +176,26 @@ const SOURCES = [
       updatedAt: null,
       popularity: 0.7, // curated registry — consistently relevant
       suggestedCategory: CATEGORY_ALIASES[s.category] || 'skills'
+    }))
+  },
+  {
+    id: 'business-standards',
+    label: 'Business & Management Standards (curated)',
+    local: true,
+    items: BUSINESS_STANDARDS,
+    parse: (items) => items.map(s => ({
+      source: 'business-standards',
+      name: s.id,
+      title: s.name,
+      description: `${s.name} — ${s.desc} (${s.org})`,
+      version: null,
+      url: s.url,
+      keywords: s.keywords,
+      license: '',
+      updatedAt: null,
+      popularity: 0.75,
+      suggestedCategory: CATEGORY_ALIASES[s.category] || 'skills',
+      isBusiness: true
     }))
   }
 ];

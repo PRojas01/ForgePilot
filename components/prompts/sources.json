@@ -1,26 +1,74 @@
 [
-  {
-    "name": "claude-prompt-library",
-    "url": "https://github.com/anthropics/anthropic-cookbook/tree/main/prompts",
-    "type": "github-repo-dir",
-    "enabled": true,
-    "max_items": 0,
-    "lastFetched": null
-  },
-  {
-    "name": "prompts.chat",
-    "url": "https://prompts.chat/api/prompts",
-    "type": "json-endpoint",
-    "enabled": true,
-    "max_items": 0,
-    "lastFetched": null
-  },
-  {
-    "name": "aitmpl.com",
-    "url": "https://aitmpl.com/api/templates",
-    "type": "json-endpoint",
-    "enabled": true,
-    "max_items": 0,
-    "lastFetched": null
-  }
+    {
+        "name": "claude-prompt-library",
+        "url": "https://github.com/anthropics/anthropic-cookbook/tree/main/prompts",
+        "type": "github-repo-dir",
+        "enabled": true,
+        "max_items": 0,
+        "lastFetched": null
+    },
+    {
+        "name": "prompts.chat",
+        "url": "https://prompts.chat/api/prompts",
+        "type": "json-endpoint",
+        "enabled": true,
+        "max_items": 0,
+        "lastFetched": null
+    },
+    {
+        "name": "aitmpl.com",
+        "url": "https://aitmpl.com/api/templates",
+        "type": "json-endpoint",
+        "enabled": true,
+        "max_items": 0,
+        "lastFetched": null
+    },
+    {
+        "name": "forgepilot-business",
+        "url": "business-prompts",
+        "type": "internal",
+        "enabled": true,
+        "max_items": 0,
+        "lastFetched": null
+    },
+    {
+        "name": "hubspot-marketing",
+        "url": "https://developers.hubspot.com/docs/api/marketing",
+        "type": "api-docs",
+        "enabled": true,
+        "max_items": 0,
+        "lastFetched": null
+    },
+    {
+        "name": "salesforce-crm",
+        "url": "https://developer.salesforce.com/docs/component-library/bundle/lightning-platform/documentation",
+        "type": "api-docs",
+        "enabled": true,
+        "max_items": 0,
+        "lastFetched": null
+    },
+    {
+        "name": "microsoft-business-central",
+        "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/api-reference/v1.0",
+        "type": "api-docs",
+        "enabled": true,
+        "max_items": 0,
+        "lastFetched": null
+    },
+    {
+        "name": "stripe-payments",
+        "url": "https://docs.stripe.com/api",
+        "type": "api-docs",
+        "enabled": true,
+        "max_items": 0,
+        "lastFetched": null
+    },
+    {
+        "name": "zendesk-support",
+        "url": "https://developer.zendesk.com/api/reference/ticketing/",
+        "type": "api-docs",
+        "enabled": true,
+        "max_items": 0,
+        "lastFetched": null
+    }
 ]

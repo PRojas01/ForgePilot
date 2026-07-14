@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ForgePilot — Quick Access</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --border: rgba(255,255,255,.08);
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --primary: #f59e0b;
+    --success: #22c55e;
+  }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: transparent;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  
+  /* Dock Container */
+  .dock {
+    width: 420px;
+    max-height: 80vh;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 25px 80px rgba(0,0,0,.6);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  /* Header */
+  .dock-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  }
+  
+  .dock-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-weight: 700;
+    font-size: .95rem;
+  }
+  
+  .dock-title span:first-child { font-size: 1.2rem; }
+  
+  .version {
+    font-size: .65rem;
+    color: var(--text-dim);
+    background: rgba(255,255,255,.05);
+    padding: .2rem .5rem;
+    border-radius: 4px;
+  }
+  
+  /* Provider Badge */
+  .provider-badge {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: .5rem 1rem;
+    border-radius: 20px;
+    font-size: .75rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  
+  .provider-badge:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 20px rgba(245,158,11,.2);
+  }
+  
+  .provider-badge .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+  
+  /* Search */
+  .search-section {
+    padding: .75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .search-wrapper {
+    position: relative;
+  }
+  
+  .search-wrapper .icon {
+    position: absolute;
+    left: .75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: .85rem;
+    opacity: .5;
+  }
+  
+  .search-input {
+    width: 100%;
+    padding: .6rem .75rem .6rem 2.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: .85rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  
+  .search-input:focus {
+    border-color: var(--primary);
+  }
+  
+  .search-input::placeholder { color: var(--text-dim); }
+  
+  /* Prompt List */
+  .prompt-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: .75rem;
+  }
+  
+  .prompt-list::-webkit-scrollbar { width: 4px; }
+  .prompt-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 2px; }
+  
+  /* Phase Groups */
+  .phase-group {
+    margin-bottom: 1rem;
+  }
+  
+  .phase-label {
+    font-size: .65rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-dim);
+    padding: .35rem .5rem;
+    font-weight: 600;
+  }
+  
+  /* Prompt Card */
+  .prompt-card {
+    background: rgba(255,255,255,.02);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .75rem;
+    margin-bottom: .4rem;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+  }
+  
+  .prompt-card:hover {
+    background: rgba(245,158,11,.08);
+    border-color: rgba(245,158,11,.3);
+    transform: translateX(2px);
+  }
+  
+  .prompt-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+    margin-top: 2px;
+  }
+  
+  .prompt-info {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .prompt-title {
+    font-weight: 600;
+    font-size: .85rem;
+    margin-bottom: .25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .prompt-desc {
+    font-size: .72rem;
+    color: var(--text-dim);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .prompt-actions {
+    display: flex;
+    gap: .25rem;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  
+  .prompt-card:hover .prompt-actions {
+    opacity: 1;
+  }
+  
+  .action-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: .75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .2s;
+  }
+  
+  .action-btn.inject {
+    background: var(--primary);
+    color: #000;
+  }
+  
+  .action-btn.copy {
+    background: rgba(255,255,255,.08);
+    color: var(--text-dim);
+  }
+  
+  .action-btn:hover {
+    transform: scale(1.1);
+  }
+  
+  /* Footer */
+  .dock-footer {
+    padding: .75rem 1.25rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .7rem;
+    color: var(--text-dim);
+  }
+  
+  .shortcuts {
+    display: flex;
+    gap: 1rem;
+  }
+  
+  .shortcut {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+  }
+  
+  kbd {
+    background: rgba(255,255,255,.08);
+    padding: .15rem .4rem;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: .65rem;
+  }
+  
+  /* Deploy Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.8);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all .3s;
+  }
+  
+  .modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+  }
+  
+  .modal {
+    width: 90%;
+    max-width: 500px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    transform: scale(.95);
+    transition: transform .3s;
+  }
+  
+  .modal-overlay.show .modal {
+    transform: scale(1);
+  }
+  
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+  
+  .modal-title {
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 1.2rem;
+  }
+  
+  .form-group {
+    margin-bottom: 1rem;
+  }
+  
+  .form-label {
+    display: block;
+    font-size: .75rem;
+    color: var(--text-dim);
+    margin-bottom: .35rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  
+  .form-select, .form-textarea {
+    width: 100%;
+    padding: .6rem .75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: .85rem;
+    font-family: monospace;
+  }
+  
+  .form-textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+  
+  .modal-actions {
+    display: flex;
+    gap: .5rem;
+    margin-top: 1.25rem;
+  }
+  
+  .btn {
+    flex: 1;
+    padding: .7rem;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    font-size: .85rem;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  
+  .btn-primary {
+    background: var(--primary);
+    color: #000;
+  }
+  
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.3);
+  }
+  
+  /* Provider Modal */
+  .provider-list {
+    display: grid;
+    gap: .5rem;
+  }
+  
+  .provider-option {
+    padding: .75rem;
+    background: rgba(255,255,255,.02);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    transition: all .2s;
+  }
+  
+  .provider-option:hover {
+    border-color: var(--primary);
+    background: rgba(245,158,11,.05);
+  }
+  
+  .provider-option.selected {
+    border-color: var(--primary);
+    background: rgba(245,158,11,.1);
+  }
+  
+  .provider-icon { font-size: 1.5rem; }
+  
+  .provider-name {
+    font-weight: 600;
+    font-size: .9rem;
+  }
+  
+  .provider-status {
+    font-size: .7rem;
+    color: var(--text-dim);
+  }
+  
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: .6rem 1.25rem;
+    border-radius: 8px;
+    font-size: .8rem;
+    box-shadow: 0 10px 40px rgba(0,0,0,.5);
+    transition: transform .3s;
+    z-index: 2000;
+  }
+  
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  
+  /* Loading */
+  .loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    color: var(--text-dim);
+    font-size: .85rem;
+  }
+  
+  .spinner {
+    width: 24px;
+    height: 24px;
+    border: 2px solid rgba(255,255,255,.1);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin-bottom: .75rem;
+  }
+  
+  @keyframes spin { to { transform: rotate(360deg); } }
+  
+  /* Empty */
+  .empty {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-dim);
+    font-size: .85rem;
+  }
+  
+  /* Responsive */
+  @media (max-width: 480px) {
+    body { padding: 1rem; }
+    .dock { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Provider Badge -->
+<div class="provider-badge" onclick="showProviderModal()">
+  <span class="dot"></span>
+  <span id="provider-name">Click to set AI</span>
+</div>
+
+<!-- Main Dock -->
+<div class="dock">
+  <div class="dock-header">
+    <div class="dock-title">
+      <span>🚀</span>
+      <span>ForgePilot</span>
+    </div>
+    <span class="version">v1.2.0</span>
+  </div>
+  
+  <div class="search-section">
+    <div class="search-wrapper">
+      <span class="icon">🔍</span>
+      <input type="text" class="search-input" id="search" placeholder="Search prompts..." oninput="filterPrompts(this.value)">
+    </div>
+  </div>
+  
+  <div class="prompt-list" id="prompt-list">
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <span>Loading prompts...</span>
+    </div>
+  </div>
+  
+  <div class="dock-footer">
+    <div class="shortcuts">
+      <span class="shortcut"><kbd>/</kbd> search</span>
+      <span class="shortcut"><kbd>↵</kbd> inject</span>
+    </div>
+    <span id="prompt-count">0 prompts</span>
+  </div>
+</div>
+
+<!-- Deploy Modal -->
+<div class="modal-overlay" id="deploy-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🚀 Send to AI</span>
+      <button class="modal-close" onclick="closeDeployModal()">✕</button>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">Provider</label>
+      <select class="form-select" id="deploy-provider">
+        <option value="openai">OpenAI (GPT-4o)</option>
+        <option value="anthropic">Anthropic (Claude)</option>
+        <option value="deepseek">DeepSeek</option>
+        <option value="groq">Groq (Llama)</option>
+        <option value="ollama">Ollama (Local)</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">System Prompt</label>
+      <textarea class="form-textarea" id="deploy-system" placeholder="Optional system instructions..."></textarea>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">User Message</label>
+      <textarea class="form-textarea" id="deploy-user"></textarea>
+    </div>
+    
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeDeployModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="sendToAI()">🚀 Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- Provider Selection Modal -->
+<div class="modal-overlay" id="provider-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">⚡ Select AI Provider</span>
+      <button class="modal-close" onclick="closeProviderModal()">✕</button>
+    </div>
+    
+    <div class="provider-list">
+      <div class="provider-option" onclick="selectProvider('openai', 'OpenAI')">
+        <span class="provider-icon">🤖</span>
+        <div>
+          <div class="provider-name">OpenAI</div>
+          <div class="provider-status">GPT-4o, GPT-4o-mini</div>
+        </div>
+      </div>
+      <div class="provider-option" onclick="selectProvider('anthropic', 'Anthropic')">
+        <span class="provider-icon">🧠</span>
+        <div>
+          <div class="provider-name">Anthropic</div>
+          <div class="provider-status">Claude Sonnet 4, Claude 3.5</div>
+        </div>
+      </div>
+      <div class="provider-option" onclick="selectProvider('deepseek', 'DeepSeek')">
+        <span class="provider-icon">🔍</span>
+        <div>
+          <div class="provider-name">DeepSeek</div>
+          <div class="provider-status">deepseek-chat, deepseek-reasoner</div>
+        </div>
+      </div>
+      <div class="provider-option" onclick="selectProvider('groq', 'Groq')">
+        <span class="provider-icon">⚡</span>
+        <div>
+          <div class="provider-name">Groq</div>
+          <div class="provider-status">Llama 3.3 70B, Mixtral</div>
+        </div>
+      </div>
+      <div class="provider-option" onclick="selectProvider('ollama', 'Ollama')">
+        <span class="provider-icon">🦙</span>
+        <div>
+          <div class="provider-name">Ollama (Local)</div>
+          <div class="provider-status">Local models</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// State
+let prompts = [];
+let currentPrompt = null;
+let selectedProvider = localStorage.getItem('fp_provider') || 'openai';
+let selectedProviderName = localStorage.getItem('fp_provider_name') || 'OpenAI';
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  updateProviderBadge();
+  loadPrompts();
+  
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+      e.preventDefault();
+      document.getElementById('search').focus();
+    }
+  });
+});
+
+function updateProviderBadge() {
+  document.getElementById('provider-name').textContent = selectedProviderName;
+}
+
+async function loadPrompts() {
+  try {
+    const r = await fetch('/api/prompts');
+    prompts = await r.json();
+    renderPrompts(prompts);
+  } catch (e) {
+    document.getElementById('prompt-list').innerHTML = '<div class="empty">Failed to load prompts</div>';
+  }
+}
+
+function filterPrompts(query) {
+  query = query.toLowerCase();
+  if (!query) {
+    renderPrompts(prompts);
+    return;
+  }
+  const filtered = prompts.filter(p => 
+    (p.title || '').toLowerCase().includes(query) ||
+    (p.description || '').toLowerCase().includes(query) ||
+    (p.role || '').toLowerCase().includes(query)
+  );
+  renderPrompts(filtered);
+}
+
+function renderPrompts(promptList) {
+  const container = document.getElementById('prompt-list');
+  document.getElementById('prompt-count').textContent = `${promptList.length} prompts`;
+  
+  if (promptList.length === 0) {
+    container.innerHTML = '<div class="empty">No prompts found</div>';
+    return;
+  }
+  
+  // Group by phase
+  const phases = {};
+  promptList.forEach(p => {
+    const phase = p.sdlc_phase || 'General';
+    if (!phases[phase]) phases[phase] = [];
+    phases[phase].push(p);
+  });
+  
+  let html = '';
+  for (const [phase, items] of Object.entries(phases)) {
+    html += `<div class="phase-group">
+      <div class="phase-label">${phase}</div>`;
+    items.forEach(p => {
+      html += `<div class="prompt-card" onclick="openDeployModal('${p.id}')">
+        <span class="prompt-icon">${p.icon || '📋'}</span>
+        <div class="prompt-info">
+          <div class="prompt-title">${escapeHTML(p.title)}</div>
+          <div class="prompt-desc">${escapeHTML(p.description || '')}</div>
+        </div>
+        <div class="prompt-actions">
+          <button class="action-btn copy" onclick="event.stopPropagation();copyPrompt('${p.id}')" title="Copy">📋</button>
+          <button class="action-btn inject" onclick="event.stopPropagation();openDeployModal('${p.id}')" title="Send to AI">🚀</button>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+  
+  container.innerHTML = html;
+}
+
+function openDeployModal(id) {
+  const p = prompts.find(x => x.id === id);
+  if (!p) return;
+  currentPrompt = p;
+  
+  document.getElementById('deploy-system').value = p.template || p.content || '';
+  document.getElementById('deploy-user').value = p.description || p.title || '';
+  document.getElementById('deploy-provider').value = selectedProvider;
+  
+  document.getElementById('deploy-modal').classList.add('show');
+}
+
+function closeDeployModal() {
+  document.getElementById('deploy-modal').classList.remove('show');
+  currentPrompt = null;
+}
+
+function showProviderModal() {
+  document.getElementById('provider-modal').classList.add('show');
+}
+
+function closeProviderModal() {
+  document.getElementById('provider-modal').classList.remove('show');
+}
+
+function selectProvider(id, name) {
+  selectedProvider = id;
+  selectedProviderName = name;
+  localStorage.setItem('fp_provider', id);
+  localStorage.setItem('fp_provider_name', name);
+  updateProviderBadge();
+  closeProviderModal();
+  showToast(`${name} selected`);
+}
+
+async function sendToAI() {
+  const provider = document.getElementById('deploy-provider').value;
+  const system = document.getElementById('deploy-system').value;
+  const user = document.getElementById('deploy-user').value;
+  
+  if (!user) {
+    showToast('User message required');
+    return;
+  }
+  
+  // Get API key from localStorage (if configured via api-keys.js)
+  const apiKeys = JSON.parse(localStorage.getItem('forgepilot_api_keys') || '{}');
+  const key = apiKeys[provider];
+  
+  if (!key && provider !== 'ollama') {
+    showToast('⚠️ No API key. Click top-right to configure.');
+    return;
+  }
+  
+  showToast('⏳ Sending to AI...');
+  
+  // Simulate sending (in production, call actual AI API)
+  setTimeout(() => {
+    closeDeployModal();
+    showToast('✅ Prompt sent! (Demo mode)');
+  }, 1000);
+}
+
+function copyPrompt(id) {
+  const p = prompts.find(x => x.id === id);
+  if (!p) return;
+  const text = p.template || p.content || p.description || '';
+  navigator.clipboard.writeText(text);
+  showToast('📋 Copied to clipboard');
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function escapeHTML(str) {
+  return (str || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => {
+    if (e.target === m) {
+      m.classList.remove('show');
+    }
+  });
+});
+</script>
+</body>
+</html>

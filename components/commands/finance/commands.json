@@ -1,0 +1,44 @@
+{
+  "commands": [
+    {
+      "name": "cost-report",
+      "description": "Generate cost analysis report",
+      "args": [
+        {"name": "period", "description": "Reporting period (daily/weekly/monthly)", "required": false},
+        {"name": "category", "description": "Cost category filter", "required": false}
+      ]
+    },
+    {
+      "name": "profit-analysis",
+      "description": "Analyze profit margins by product line",
+      "args": [
+        {"name": "product", "description": "Specific product to analyze", "required": false},
+        {"name": "date_range", "description": "Date range for analysis", "required": false}
+      ]
+    },
+    {
+      "name": "budget-review",
+      "description": "Review budget vs actual spending",
+      "args": [
+        {"name": "department", "description": "Department to review", "required": false},
+        {"name": "quarter", "description": "Quarter to review", "required": false}
+      ]
+    },
+    {
+      "name": "roi-calculation",
+      "description": "Calculate ROI for investments or projects",
+      "args": [
+        {"name": "investment", "description": "Investment amount", "required": true},
+        {"name": "returns", "description": "Expected returns", "required": true}
+      ]
+    },
+    {
+      "name": "expense-tracking",
+      "description": "Track and categorize expenses",
+      "args": [
+        {"name": "start_date", "description": "Start date", "required": false},
+        {"name": "end_date", "description": "End date", "required": false}
+      ]
+    }
+  ]
+}

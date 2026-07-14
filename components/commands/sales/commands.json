@@ -1,0 +1,44 @@
+{
+  "commands": [
+    {
+      "name": "pipeline-report",
+      "description": "Generate sales pipeline report",
+      "args": [
+        {"name": "stage", "description": "Pipeline stage filter", "required": false},
+        {"name": "period", "description": "Reporting period", "required": false}
+      ]
+    },
+    {
+      "name": "customer-analysis",
+      "description": "Analyze customer data and trends",
+      "args": [
+        {"name": "customer", "description": "Customer ID", "required": false},
+        {"name": "metric", "description": "Metric to analyze", "required": false}
+      ]
+    },
+    {
+      "name": "revenue-forecast",
+      "description": "Forecast revenue based on pipeline",
+      "args": [
+        {"name": "period", "description": "Forecast period", "required": true},
+        {"name": "confidence", "description": "Confidence level", "required": false}
+      ]
+    },
+    {
+      "name": "lead-status",
+      "description": "Check lead status and progression",
+      "args": [
+        {"name": "lead", "description": "Lead ID", "required": false},
+        {"name": "source", "description": "Lead source filter", "required": false}
+      ]
+    },
+    {
+      "name": "win-rate",
+      "description": "Analyze win/loss rates",
+      "args": [
+        {"name": "period", "description": "Analysis period", "required": false},
+        {"name": "segment", "description": "Market segment", "required": false}
+      ]
+    }
+  ]
+}

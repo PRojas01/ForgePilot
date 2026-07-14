@@ -353,6 +353,11 @@ app.all('/api/*', (req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
 
+// ── Dock Mode (alternative minimal interface) ─────────────────────────────
+app.get('/dock', (req, res) => {
+  res.sendFile(path.join(PUBLIC, 'dock.html'));
+});
+
 // ── SPA fallback ────────────────────────────────────────────────────────────
 app.get('*', (req, res) => {
   res.sendFile(path.join(PUBLIC, 'index.html'));

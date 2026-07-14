@@ -21,11 +21,24 @@ const COMPONENTS_DIR = path.join(baseDir, 'components');
 
 // Terms that signal industrial relevance; weight is added per match.
 const RELEVANCE_TERMS = {
+  // Industrial
   'opc ua': 0.3, opcua: 0.3, modbus: 0.3, mqtt: 0.2, 's7': 0.25, snap7: 0.25,
   scada: 0.3, plc: 0.25, iiot: 0.25, 'industrial': 0.2, mes: 0.15,
   'mcp': 0.25, bacnet: 0.25, 'ethernet/ip': 0.25, 'ethernet-ip': 0.25,
   robot: 0.15, sensor: 0.1, automation: 0.15, manufacturing: 0.15,
-  influxdb: 0.15, 'time series': 0.1, historian: 0.2
+  influxdb: 0.15, 'time series': 0.1, historian: 0.2,
+  // Business/Enterprise
+  erp: 0.3, crm: 0.3, sap: 0.25, salesforce: 0.25,
+  marketing: 0.25, 'lead generation': 0.2, analytics: 0.2, bi: 0.2,
+  project: 0.2, agile: 0.2, scrum: 0.2, 'okr': 0.2,
+  hr: 0.25, human: 0.15, resources: 0.15,
+  accounting: 0.25, finance: 0.2, budget: 0.2,
+  legal: 0.25, compliance: 0.25, gdpr: 0.25, privacy: 0.2,
+  customer: 0.2, support: 0.2, service: 0.2, ticketing: 0.2,
+  product: 0.2, roadmap: 0.2, 'user story': 0.2,
+  strategy: 0.2, competitive: 0.2, market: 0.2,
+  inventory: 0.2, logistics: 0.2, supply: 0.2, chain: 0.15,
+  workflow: 0.15, bpmn: 0.2, process: 0.15
 };
 
 const PERMISSIVE_LICENSES = ['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC'];
@@ -114,13 +127,13 @@ function saveRegistry(registry, cwd) {
  * @param {function} opts.fetcher  fetch-compatible function (injectable for tests)
  * @param {string}   opts.cwd      project root holding .forgepilot/
  * @param {number}   opts.minScore candidates below this are dropped (default 0.35)
- * @param {number}   opts.limit    max new candidates persisted per scan (default 15)
+ * @param {number}   opts.limit    max new candidates persisted per scan (default 50)
  */
 async function discover(opts = {}) {
   const fetcher = opts.fetcher || globalThis.fetch;
   const cwd = opts.cwd || process.cwd();
   const minScore = opts.minScore ?? 0.35;
-  const limit = opts.limit ?? 15;
+  const limit = opts.limit ?? 50;
 
   if (typeof fetcher !== 'function') {
     throw new Error('No fetch implementation available (Node 18+ required)');
