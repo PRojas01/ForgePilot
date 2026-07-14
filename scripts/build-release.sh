@@ -223,6 +223,12 @@ exit 0
 __PAYLOAD_BELOW__
 INSTALLER_HEADER
 
+# Fix version strings in header and NSIS (heredocs can't expand variables)
+sed -i "s/VERSION=\"1.0.0\"/VERSION=\"$VERSION\"/" "$BUILD_DIR/installer-header.sh"
+sed -i "s/!define PRODUCT_VERSION \"1.0.0\"/!define PRODUCT_VERSION \"$VERSION\"/" "$BUILD_DIR/forgepilot.nsi"
+sed -i "s/ForgePilot v1\.0\.0 Installer/ForgePilot v$VERSION Installer/g" "$BUILD_DIR/install-windows.bat"
+sed -i "s/ForgePilot v1\.0\.0 Windows Installer/ForgePilot v$VERSION Windows Installer/g" "$BUILD_DIR/install-windows.bat"
+
 # Append payload (files stored without directory prefix)
 cat "$BUILD_DIR/installer-header.sh" > "$BUILD_DIR/$INSTALLER_LINUX"
 tar -czf - -C "$BUILD_DIR/installer-content" . >> "$BUILD_DIR/$INSTALLER_LINUX"
@@ -245,7 +251,7 @@ cp README.md "$BUILD_DIR/installer-payload/"
 cp LICENSE "$BUILD_DIR/installer-payload/"
 
 cat > "$BUILD_DIR/forgepilot.nsi" << 'NSIS_SCRIPT'
-; ForgePilot v1.0.0 Windows Installer (NSIS)
+; ForgePilot Windows Installer (NSIS)
 ; Compile: makensis forgepilot.nsi
 
 !define PRODUCT_NAME "ForgePilot"

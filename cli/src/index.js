@@ -3,10 +3,13 @@
 const fs = require('fs');
 const path = require('path');
 
-const VERSION = '1.1.1';
+const VERSION = '1.2.0';
 const COMPONENTS_DIR = path.join(__dirname, '..', '..', 'components');
 const { createContext } = require('./context');
 const { loadCommands, executeCommand } = require('./commands/runner');
+const prompts = require('./commands/prompts');
+const sourceManager = require('../../components/prompts/source-manager');
+const providerDetector = require('../../components/prompts/provider-detector');
 
 function listCategory(category) {
   const dir = path.join(COMPONENTS_DIR, category);
@@ -39,6 +42,12 @@ Commands:
   discover review            List pending discovery candidates
   discover approve <id>      Scaffold an approved candidate as a component
   discover reject <id>       Discard a candidate
+  prompts list               List available AI prompts
+  prompts show <id>          Show prompt template
+  prompts deploy <id>        Deploy prompt to an AI provider
+  prompts search <query>     Search prompts
+  prompts validate           Validate prompts dock data
+  prompts stats              Show prompts usage statistics
   version                    Show version
   help                       Show this help
 
@@ -434,6 +443,229 @@ function runCLI(args) {
     }
     console.error('Usage: forgepilot discover [review|approve <id>|reject <id>]');
     process.exit(1);
+  }
+
+  if (cmd === 'prompts') {
+    if (!sub) {
+      console.log(`\nForgePilot Prompt Dock \u2014 ${prompts.showStats().total} prompts available`);
+      console.log('\nUsage: forgepilot prompts <command> [options]');
+      console.log('\nCommands:');
+      console.log('  list [--category <cat>] [--provider <p>] [--phase <phase>] [--role <role>]  List prompts');
+      console.log('  show <id>                                                                   Show prompt details');
+      console.log('  deploy <id> --provider <p>                                                   Deploy to AI provider');
+      console.log('  search <query>                                                               Search prompts');
+      console.log('  validate                                                                     Validate dock data');
+      console.log('  stats                                                                        Show statistics');
+      console.log('  source <cmd>                                                                 Manage prompt sources (URL import)');
+      console.log('  detect                                                                       Auto-detect active AI provider');
+      console.log('\nProviders: ' + prompts.PROVIDERS.join(', '));
+      console.log('SDLC Phases: ' + prompts.SDLC_PHASES.join(', '));
+      return;
+    }
+    if (sub === 'list') {
+      const filter = parseKV(rest);
+      const items = prompts.listPrompts(filter);
+      if (items.length === 0) { console.log('No prompts matched the filters.'); return; }
+      console.log(`\nPrompt Dock (${items.length} prompts):\n`);
+      const byPhase = {};
+      items.forEach(p => { byPhase[p.sdlc_phase] = byPhase[p.sdlc_phase] || []; byPhase[p.sdlc_phase].push(p); });
+      for (const [phase, phaseItems] of Object.entries(byPhase)) {
+        console.log(`  [${phase}]`);
+        phaseItems.forEach(p => {
+          const providers = p.providers.includes('any') ? '[all]' : p.providers.join(', ');
+          console.log(`    ${p.id}`);
+          console.log(`      ${p.title} \u2014 ${p.description.slice(0, 80)}`);
+          console.log(`      providers: ${providers}  |  role: ${p.role}  |  ${p.source}`);
+        });
+        console.log('');
+      }
+      return;
+    }
+    if (sub === 'show' && rest.length > 0) {
+      const p = prompts.showPromptDetail(rest[0]);
+      if (!p) { console.error(`Prompt "${rest[0]}" not found.`); process.exit(1); }
+      console.log(`\n${'='.repeat(60)}`);
+      console.log(`  ${p.icon} ${p.title}`);
+      console.log(`${'='.repeat(60)}`);
+      console.log(`  ID: ${p.id}`);
+      console.log(`  Source: ${p.source}`);
+      console.log(`  Phase: ${p.sdlc_phase}  |  Category: ${p.category}`);
+      console.log(`  Role: ${p.role}  |  Providers: ${p.providers.join(', ')}`);
+      console.log(`  Tags: ${p.tags.join(', ')}`);
+      console.log(`  Usage: ${p.usage_count || 0} times`);
+      console.log(`\n  Description: ${p.description}`);
+      console.log(`\n  Template:\n${'\u2500'.repeat(40)}`);
+      console.log(`\n${p.template}`);
+      if (p.variables.length > 0) {
+        console.log(`\n${'\u2500'.repeat(40)}`);
+        console.log('  Variables to fill:');
+        p.variables.forEach(v => console.log(`    {${v}}`));
+      }
+      console.log(`${'\u2500'.repeat(40)}\n`);
+      return;
+    }
+    if (sub === 'deploy' && rest.length > 0) {
+      const opts = parseKV(rest.slice(1));
+      const provider = opts.provider || 'claude';
+      const result = prompts.deployPrompt(rest[0], provider);
+      if (result.error) { console.error(`Error: ${result.error}`); process.exit(1); }
+      console.log(`\nDeployed "${result.title}" to ${provider}:\n`);
+      console.log(result.formatted);
+      console.log(`\n${'\u2500'.repeat(40)}`);
+      console.log('Prompt copied above. Variables to customize:');
+      result.variables.forEach(v => console.log(`  {${v}}`));
+      console.log(`Source: ${result.source}`);
+      return;
+    }
+    if (sub === 'search') {
+      const query = rest.join(' ');
+      if (!query) { console.error('Usage: forgepilot prompts search <query>'); process.exit(1); }
+      const results = prompts.searchPrompts(query);
+      if (results.length === 0) { console.log(`No prompts matching "${query}".`); return; }
+      console.log(`\nSearch results for "${query}" (${results.length} prompts):\n`);
+      results.forEach(p => console.log(`  ${p.icon} ${p.id}: ${p.title} [${p.sdlc_phase}]`));
+      return;
+    }
+    if (sub === 'validate') {
+      const { total, errors } = prompts.validatePrompts();
+      if (errors.length === 0) {
+        console.log(`\n\u2705 Prompt Dock valid: ${total} prompts, 0 errors.`);
+      } else {
+        console.log(`\n\u26a0\ufe0f  Prompt Dock: ${total} prompts, ${errors.length} issues:`);
+        errors.forEach(e => console.log(`  - ${e}`));
+      }
+      return;
+    }
+    if (sub === 'stats') {
+      const stats = prompts.showStats();
+      console.log(`\nPrompt Dock Statistics:\n`);
+      console.log(`  Total: ${stats.total} prompts`);
+      console.log(`\n  By Source:`);
+      Object.entries(stats.bySource).forEach(([k, v]) => console.log(`    ${k}: ${v}`));
+      console.log(`\n  By SDLC Phase:`);
+      Object.entries(stats.byPhase).forEach(([k, v]) => console.log(`    ${k}: ${v}`));
+      console.log(`\n  By Provider:`);
+      Object.entries(stats.byProvider).forEach(([k, v]) => console.log(`    ${k}: ${v}`));
+      console.log(`\n  By Role:`);
+      Object.entries(stats.byRole).forEach(([k, v]) => console.log(`    ${k}: ${v}`));
+      return;
+    }
+    if (sub === 'source') {
+      if (!rest[0] || rest[0] === 'help') {
+        console.log('\nSource Manager — Add and fetch prompts from external URLs');
+        console.log('\nCommands:');
+        console.log('  list                              List registered sources');
+        console.log('  add <name> <url> [type]           Add a new source');
+        console.log('  remove <name>                     Remove a source');
+        console.log('  fetch <name>                      Fetch and import prompts from source');
+        console.log('  explore <url>                     Explore a URL without importing');
+        console.log('  import <url> [name]               Import prompts directly from a URL');
+        console.log('\nTypes: json-endpoint, github-repo-dir, markdown-doc, claude-prompt-library, prompts.chat, aitmpl.com');
+        return;
+      }
+      if (rest[0] === 'list') {
+        const sources = sourceManager.getSources();
+        const promptSources = sourceManager.getPromptSources();
+        console.log(`\nRegistered Sources (${sources.length}):\n`);
+        sources.forEach(s => {
+          const count = (promptSources.find(ps => ps.name === s.name) || {}).count || 0;
+          console.log(`  ${s.enabled ? '\u2705' : '\u274c'} ${s.name}`);
+          console.log(`     URL: ${s.url}`);
+          console.log(`     Type: ${s.type}  |  Prompts: ${count}  |  Last fetched: ${s.lastFetched || 'never'}`);
+        });
+        return;
+      }
+      if (rest[0] === 'add' && rest.length >= 3) {
+        const result = sourceManager.addSource(rest[1], rest[2], rest[3] || 'json-endpoint');
+        if (result.error) { console.error(`Error: ${result.error}`); process.exit(1); }
+        console.log(`\n\u2705 Source "${rest[1]}" added (${result.source.type}).`);
+        return;
+      }
+      if (rest[0] === 'remove' && rest.length >= 2) {
+        const result = sourceManager.removeSource(rest[1]);
+        if (result.error) { console.error(`Error: ${result.error}`); process.exit(1); }
+        console.log(`\n\u2705 Source "${rest[1]}" removed.`);
+        return;
+      }
+      if (rest[0] === 'fetch' && rest.length >= 2) {
+        (async () => {
+          console.log(`\nFetching from "${rest[1]}"...`);
+          const result = await sourceManager.fetchFromSource(rest[1]);
+          if (result.error) { console.error(`Error: ${result.error}`); process.exit(1); }
+          console.log(`\u2705 Done. Extracted: ${result.extracted} prompts | Added: ${result.added} | Updated: ${result.updated} | Total: ${result.total}`);
+        })();
+        return;
+      }
+      if (rest[0] === 'explore' && rest.length >= 2) {
+        (async () => {
+          console.log(`\nExploring ${rest[1]}...`);
+          const result = await sourceManager.exploreURL(rest[1]);
+          if (result.error) { console.error(`Error: ${result.error}`); process.exit(1); }
+          console.log(`Format: ${result.format}`);
+          if (result.items) console.log(`Items found: ${result.items.length}`);
+          if (result.sections) console.log(`Sections: ${result.totalSections} (showing first ${result.sections.length})`);
+          if (result.wordCount) console.log(`Word count: ${result.wordCount}`);
+          if (result.keys) console.log(`Object keys: ${result.keys.join(', ')}`);
+          console.log('\nPreview:');
+          const preview = result.items || result.sections || [];
+          preview.slice(0, 5).forEach((item, i) => {
+            console.log(`  ${i + 1}. ${item.title || item.type || 'Entry'} — ${(item.preview || item.body || '').replace(/\n/g, ' ').slice(0, 80)}`);
+          });
+        })();
+        return;
+      }
+      if (rest[0] === 'import' && rest.length >= 2) {
+        (async () => {
+          console.log(`\nImporting from ${rest[1]}...`);
+          const result = await sourceManager.importFromURL(rest[1], rest[2] || null);
+          if (result.error) { console.error(`Error: ${result.error}`); process.exit(1); }
+          console.log(`\u2705 Imported from "${result.source}". ${result.imported} prompts imported. Total: ${result.total}`);
+        })();
+        return;
+      }
+      console.error(`Unknown source subcommand: ${rest[0]}`);
+      process.exit(1);
+    }
+
+    if (sub === 'detect') {
+      (async () => {
+        const detection = await providerDetector.detectProvider(true);
+        const info = providerDetector.formatDetectionResult(detection);
+        if (info.error) {
+          console.log(`\n${info.error}`);
+          return;
+        }
+        console.log(`\n\u2705 Active AI Provider: ${info.label}`);
+        console.log(`  Provider: ${info.provider} | Confidence: ${Math.round(info.confidence * 100)}%`);
+        console.log(`  Tip: forgepilot prompts deploy <id> --provider ${info.provider}`);
+      })();
+      return;
+    }
+
+    console.error(`Unknown prompts subcommand: ${sub}`);
+    process.exit(1);
+  }
+
+  if (cmd === 'detect') {
+    (async () => {
+      const detection = await providerDetector.detectProvider(true);
+      const info = providerDetector.formatDetectionResult(detection);
+      if (info.error) {
+        console.log(`\n${info.error}`);
+        console.log('Detectable providers: ' + providerDetector.getDetectableProviders().join(', '));
+        return;
+      }
+      console.log(`\n\u2705 AI Provider Detected:`);
+      console.log(`  Best match: ${info.label} (confidence: ${Math.round(info.confidence * 100)}%)`);
+      console.log(`  Provider: ${info.provider}`);
+      console.log(`  Detected via: ${info.via}`);
+      if (info.all.length > 1) {
+        console.log(`\n  All detected:`);
+        info.all.forEach(d => console.log(`    - ${d.label} (${d.provider}, ${Math.round(d.confidence * 100)}%)`));
+      }
+      console.log(`\n  Tip: Use --provider ${info.provider} with deploy commands.`);
+    })();
+    return;
   }
 
   console.error(`Unknown command: ${cmd}`);

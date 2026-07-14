@@ -16,15 +16,43 @@
     <div class="nav-links">
       <a href="/" data-nav>Home</a>
       <a href="/catalog" data-nav>Catalog</a>
+      <a href="/prompts" data-nav>Prompts</a>
+      <a href="/sources" data-nav>Sources</a>
       <a href="/discovery" data-nav>Discovery</a>
       <a href="/comparison" data-nav>Comparison</a>
       <a href="https://github.com/forgepilot/forgepilot" target="_blank">GitHub</a>
+      <span id="provider-badge" style="display:none;margin-left:auto;font-size:.7rem"></span>
     </div>
     <button class="nav-toggle" aria-label="Menu">☰</button>
   </div>
 </nav>
 
 <main id="app"></main>
+
+<div id="prompt-dock" class="prompt-dock">
+  <div class="dock-toggle" id="dock-toggle" title="Toggle Prompt Dock">📋 Prompts</div>
+  <div class="dock-body" id="dock-body">
+    <div class="dock-header">
+      <span class="dock-title"><strong>Prompt Dock</strong> — deploy to any AI provider</span>
+      <span class="dock-close" id="dock-close">✕</span>
+    </div>
+    <div class="dock-search">
+      <input type="text" id="dock-search" placeholder="Search prompts..." />
+      <select id="dock-filter">
+        <option value="">All Phases</option>
+        <option value="Discover">Discover</option>
+        <option value="Design">Design</option>
+        <option value="Build">Build</option>
+        <option value="Ship">Ship</option>
+        <option value="Operate">Operate</option>
+        <option value="General">General</option>
+        <option value="Manage">Manage</option>
+      </select>
+    </div>
+    <div class="dock-grid" id="dock-grid"></div>
+    <div class="dock-detail" id="dock-detail" style="display:none"></div>
+  </div>
+</div>
 
 <footer class="footer">
   <div class="footer-inner">

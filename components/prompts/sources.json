@@ -1,0 +1,26 @@
+[
+  {
+    "name": "claude-prompt-library",
+    "url": "https://github.com/anthropics/anthropic-cookbook/tree/main/prompts",
+    "type": "github-repo-dir",
+    "enabled": true,
+    "max_items": 0,
+    "lastFetched": null
+  },
+  {
+    "name": "prompts.chat",
+    "url": "https://prompts.chat/api/prompts",
+    "type": "json-endpoint",
+    "enabled": true,
+    "max_items": 0,
+    "lastFetched": null
+  },
+  {
+    "name": "aitmpl.com",
+    "url": "https://aitmpl.com/api/templates",
+    "type": "json-endpoint",
+    "enabled": true,
+    "max_items": 0,
+    "lastFetched": null
+  }
+]

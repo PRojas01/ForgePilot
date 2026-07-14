@@ -2,6 +2,9 @@ const express = require('express');
 const path = require('path');
 const { scanComponents, getComponent, searchComponents, getStats, CATEGORIES } = require('./api/registry');
 const runtime = require('./api/runtime');
+const prompts = require('../cli/src/commands/prompts');
+const sources = require('../components/prompts/source-manager');
+const providerDetector = require('../components/prompts/provider-detector');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -155,6 +158,122 @@ app.post('/api/discover/approve/:id', runGuard, execLimit, handle(
 app.post('/api/discover/reject/:id', runGuard, execLimit, handle(
   (req) => { runtime.discovery.rejectCandidate(req.params.id); return { rejected: req.params.id }; }
 ));
+
+// ── Prompts API ──────────────────────────────────────────────────────────────
+
+app.get('/api/prompts/stats', (req, res) => {
+  try {
+    res.json({ ok: true, stats: prompts.showStats() });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/prompts', (req, res) => {
+  try {
+    const { category, provider, search, phase, role } = req.query;
+    const filter = {};
+    if (category) filter.category = category;
+    if (provider) filter.provider = provider;
+    if (search) filter.search = search;
+    if (phase) filter.phase = phase;
+    if (role) filter.role = role;
+    const items = prompts.listPrompts(filter);
+    res.json({ ok: true, total: items.length, prompts: items });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/prompts/:id', (req, res) => {
+  try {
+    const p = prompts.getPrompt(req.params.id);
+    if (!p) return res.status(404).json({ error: 'Prompt not found' });
+    res.json({ ok: true, prompt: p });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/prompts/deploy/:id', runGuard, execLimit, (req, res) => {
+  try {
+    const provider = (req.body && req.body.provider) || 'claude';
+    const result = prompts.deployPrompt(req.params.id, provider);
+    if (result.error) return res.status(400).json({ ok: false, error: result.error });
+    res.json({ ok: true, result });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ── Sources API ──────────────────────────────────────────────────────────────
+
+app.get('/api/sources', (req, res) => {
+  try {
+    const sourceList = sources.getSources();
+    const promptSources = sources.getPromptSources();
+    const enriched = sourceList.map(s => {
+      const stats = promptSources.find(ps => ps.name === s.name) || {};
+      return { ...s, promptCount: stats.count || 0 };
+    });
+    res.json({ ok: true, sources: enriched });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/sources', runGuard, execLimit, (req, res) => {
+  try {
+    const { name, url, type } = req.body || {};
+    if (!name || !url) return res.status(400).json({ error: 'name and url required' });
+    const result = sources.addSource(name, url, type || 'json-endpoint');
+    if (result.error) return res.status(409).json({ error: result.error });
+    res.json({ ok: true, source: result.source });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.delete('/api/sources/:name', runGuard, execLimit, (req, res) => {
+  try {
+    const result = sources.removeSource(req.params.name);
+    if (result.error) return res.status(404).json({ error: result.error });
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/sources/fetch/:name', runGuard, execLimit, async (req, res) => {
+  try {
+    const result = await sources.fetchFromSource(req.params.name);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json({ ok: true, result });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/sources/explore', runGuard, execLimit, async (req, res) => {
+  try {
+    const { url } = req.body || {};
+    if (!url) return res.status(400).json({ error: 'url required' });
+    const result = await sources.exploreURL(url);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json({ ok: true, result });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/sources/import', runGuard, execLimit, async (req, res) => {
+  try {
+    const { url, name } = req.body || {};
+    if (!url) return res.status(400).json({ error: 'url required' });
+    const result = await sources.importFromURL(url, name || null);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json({ ok: true, result });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ── Provider Detection API ──────────────────────────────────────────────────
+
+app.get('/api/provider/detect', async (req, res) => {
+  try {
+    const fresh = req.query.fresh === 'true';
+    const detection = await providerDetector.detectProvider(fresh);
+    const info = providerDetector.formatDetectionResult(detection);
+    res.json({ ok: true, ...info });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/provider/detectable', (req, res) => {
+  try {
+    res.json({ ok: true, providers: providerDetector.getDetectableProviders() });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
 
 // ── API 404 ─────────────────────────────────────────────────────────────────
 app.all('/api/*', (req, res) => {

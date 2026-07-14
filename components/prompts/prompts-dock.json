@@ -1,0 +1,2132 @@
+[
+  {
+    "id": "claude-project-onboarding",
+    "source": "claude-prompt-library",
+    "title": "Project Onboarding",
+    "description": "Comprehensive project onboarding prompt for new team members to understand codebase, architecture, and conventions",
+    "category": "discover",
+    "sdlc_phase": "Discover",
+    "template": "I'm onboarding to the {project_name} project. Please help me understand:\n\n1. **Architecture**: What is the high-level architecture? Key directories and their purposes?\n2. **Tech Stack**: What languages, frameworks, databases, and infrastructure are used?\n3. **Conventions**: Coding style, testing patterns, commit conventions?\n4. **Current State**: What phase is the project in? Known issues or tech debt?\n5. **Quick Start**: How do I set up locally and run the tests?\n6. **Key Files**: Which files should I read first to understand the codebase?\n\nProject root: {project_root}",
+    "variables": [
+      "project_name",
+      "project_root"
+    ],
+    "tags": [
+      "onboarding",
+      "architecture",
+      "codebase-analysis",
+      "new-team-member"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "copilot",
+      "opencode"
+    ],
+    "icon": "🚀",
+    "role": "architect",
+    "needs": [
+      "project root path"
+    ]
+  },
+  {
+    "id": "claude-codebase-analysis",
+    "source": "claude-prompt-library",
+    "title": "Codebase Analysis",
+    "description": "Deep analysis of codebase structure, dependencies, patterns, and technical debt",
+    "category": "discover",
+    "sdlc_phase": "Discover",
+    "template": "Analyze the codebase at {project_path} and provide:\n\n1. **Directory Map**: Purpose of each top-level directory\n2. **Dependency Graph**: Key dependencies and their roles\n3. **Architecture Patterns**: What patterns are used (MVC, layered, etc.)?\n4. **Code Quality**: Areas of strength and technical debt\n5. **Test Coverage**: Test structure, missing areas\n6. **Performance Risks**: Potential bottlenecks\n7. **Security Concerns**: Exposed secrets, injection risks, auth patterns\n\nFocus on: {focus_area}",
+    "variables": [
+      "project_path",
+      "focus_area"
+    ],
+    "tags": [
+      "codebase-analysis",
+      "tech-debt",
+      "architecture",
+      "audit"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🔍",
+    "role": "developer",
+    "needs": [
+      "project root path"
+    ],
+    "usage_count": 2
+  },
+  {
+    "id": "claude-architecture-review",
+    "source": "claude-prompt-library",
+    "title": "Architecture Review",
+    "description": "Systematic architecture review covering patterns, scalability, security, and trade-offs",
+    "category": "design",
+    "sdlc_phase": "Design",
+    "template": "Review the architecture for {system_name}. Current state:\n\n**Context**: {architecture_context}\n**Constraints**: {constraints}\n**Key Components**: {components}\n\nEvaluate:\n1. **Pattern Fit**: Do the patterns match the requirements?\n2. **Scalability**: How does it handle 10x/100x load?\n3. **Failure Modes**: What breaks and how?\n4. **Data Flow**: Is data flow clear and efficient?\n5. **Security**: Authentication, authorization, data protection?\n6. **Operability**: Monitoring, deployment, recovery?\n7. **Trade-offs**: What trade-offs were made? Are they justified?\n8. **Recommendations**: Top 3 improvements with rationale",
+    "variables": [
+      "system_name",
+      "architecture_context",
+      "constraints",
+      "components"
+    ],
+    "tags": [
+      "architecture-review",
+      "design-review",
+      "scalability",
+      "security"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🏗️",
+    "role": "architect",
+    "needs": [
+      "architecture context",
+      "component list"
+    ]
+  },
+  {
+    "id": "claude-api-design",
+    "source": "claude-prompt-library",
+    "title": "API Design",
+    "description": "Design RESTful or GraphQL APIs with best practices for naming, errors, pagination, and versioning",
+    "category": "design",
+    "sdlc_phase": "Design",
+    "template": "Design an API for {api_name}.\n\n**Requirements**: {requirements}\n**Resources**: {resources}\n**Consumers**: {consumers}\n\nPlease provide:\n1. **Resource Design**: Endpoints, methods, URL structure\n2. **Request/Response Schemas**: JSON structures with required/optional fields\n3. **Error Handling**: Error formats, status codes, error codes\n4. **Authentication**: Auth mechanism (Bearer token, OAuth, API key)\n5. **Pagination**: Cursor vs offset approach\n6. **Rate Limiting**: Limits per tier\n7. **Versioning Strategy**: URL path vs header vs query param\n8. **OpenAPI/Swagger**: Key path definitions\n\nStyle guide: {style_guide}",
+    "variables": [
+      "api_name",
+      "requirements",
+      "resources",
+      "consumers",
+      "style_guide"
+    ],
+    "tags": [
+      "api-design",
+      "rest",
+      "openapi",
+      "contract"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🔌",
+    "role": "architect",
+    "needs": [
+      "requirements doc"
+    ]
+  },
+  {
+    "id": "claude-system-design",
+    "source": "claude-prompt-library",
+    "title": "System Design Review",
+    "description": "Comprehensive system design evaluation covering architecture, data flow, and operational concerns",
+    "category": "design",
+    "sdlc_phase": "Design",
+    "template": "Design a system for: {system_description}\n\n**Requirements**:\n- Functional: {functional_reqs}\n- Non-functional: {non_functional_reqs}\n- Scale: {scale_estimates}\n\nPlease cover:\n1. **High-level Architecture**: Diagram description, components, interactions\n2. **Data Model**: Key entities, relationships, storage choice\n3. **API Design**: Major endpoints and protocols\n4. **Data Flow**: End-to-end flow for critical paths\n5. **Scalability**: Bottlenecks, sharding, caching strategy\n6. **Reliability**: Failover, retries, circuit breakers\n7. **Monitoring**: Key metrics, alerts, dashboards\n8. **Trade-offs**: What alternatives were considered?",
+    "variables": [
+      "system_description",
+      "functional_reqs",
+      "non_functional_reqs",
+      "scale_estimates"
+    ],
+    "tags": [
+      "system-design",
+      "architecture",
+      "scalability",
+      "planning"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📐",
+    "role": "architect",
+    "needs": [
+      "requirements specification"
+    ]
+  },
+  {
+    "id": "claude-implement-feature",
+    "source": "claude-prompt-library",
+    "title": "Implement Feature",
+    "description": "Feature implementation prompt with testing, error handling, and documentation requirements",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Implement the following feature for {project_name}:\n\n**Feature**: {feature_name}\n**Description**: {feature_description}\n**Acceptance Criteria**:\n{acceptance_criteria}\n\n**Technical Context**:\n- Affected files: {affected_files}\n- Dependencies: {dependencies}\n- Existing patterns: {existing_patterns}\n\nPlease:\n1. Implement the feature following existing code conventions\n2. Include error handling and edge cases\n3. Add unit tests for core logic\n4. Update any relevant types/interfaces\n5. Keep changes minimal and focused\n6. Do NOT add comments unless required for public API\n\nTest framework: {test_framework}",
+    "variables": [
+      "project_name",
+      "feature_name",
+      "feature_description",
+      "acceptance_criteria",
+      "affected_files",
+      "dependencies",
+      "existing_patterns",
+      "test_framework"
+    ],
+    "tags": [
+      "implementation",
+      "feature",
+      "coding"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "copilot",
+      "opencode"
+    ],
+    "icon": "⚡",
+    "role": "developer",
+    "needs": [
+      "acceptance criteria",
+      "existing codebase"
+    ]
+  },
+  {
+    "id": "claude-write-tests",
+    "source": "claude-prompt-library",
+    "title": "Write Unit Tests",
+    "description": "Generates comprehensive unit tests following existing test patterns and conventions",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Write unit tests for {component_name} in {file_path}.\n\n**Testing Requirements**:\n- Framework: {test_framework}\n- Coverage target: {coverage_target}%\n- Critical paths: {critical_paths}\n\n**Existing Test Patterns** (reference from {test_examples}):\n{test_patterns}\n\nPlease:\n1. Test normal operation paths\n2. Test error conditions and edge cases\n3. Test boundary values\n4. Mock external dependencies\n5. Follow existing test structure and naming\n6. Include setup and teardown if needed\n7. Do not test trivial getters/setters",
+    "variables": [
+      "component_name",
+      "file_path",
+      "test_framework",
+      "coverage_target",
+      "critical_paths",
+      "test_examples",
+      "test_patterns"
+    ],
+    "tags": [
+      "testing",
+      "unit-tests",
+      "quality"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "copilot",
+      "opencode"
+    ],
+    "icon": "🧪",
+    "role": "developer",
+    "needs": [
+      "test framework",
+      "test examples"
+    ]
+  },
+  {
+    "id": "claude-refactor",
+    "source": "claude-prompt-library",
+    "title": "Refactor Module",
+    "description": "Safe refactoring with backward compatibility, migration strategy, and regression prevention",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Refactor {module_path} to improve {improvement_goal}.\n\n**Current Issues**: {current_issues}\n**Constraints**:\n- Must maintain backward compatibility: {backward_compat}\n- Public API changes allowed: {api_changes_allowed}\n- Performance requirements: {perf_requirements}\n\n**Refactoring Plan**:\n1. {step_1}\n2. {step_2}\n3. {step_3}\n\nPlease:\n1. Make changes incrementally\n2. Keep existing tests passing\n3. Add new tests for refactored code\n4. Document any breaking changes\n5. Update imports and references\n6. Run linting after changes",
+    "variables": [
+      "module_path",
+      "improvement_goal",
+      "current_issues",
+      "backward_compat",
+      "api_changes_allowed",
+      "perf_requirements",
+      "step_1",
+      "step_2",
+      "step_3"
+    ],
+    "tags": [
+      "refactoring",
+      "tech-debt",
+      "code-quality"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "copilot",
+      "opencode"
+    ],
+    "icon": "🔄",
+    "role": "developer",
+    "needs": [
+      "test suite",
+      "lint config"
+    ]
+  },
+  {
+    "id": "claude-debug",
+    "source": "claude-prompt-library",
+    "title": "Debug Production Issue",
+    "description": "Systematic debugging with log analysis, reproduction steps, and root cause investigation",
+    "category": "operate",
+    "sdlc_phase": "Operate",
+    "template": "Debug the following production issue:\n\n**Symptom**: {symptom}\n**Impact**: {impact}\n**Environment**: {environment}\n**Relevant Logs**:\n```\n{logs}\n```\n**Recent Changes**: {recent_changes}\n**Error Rate**: {error_rate}\n\nPlease:\n1. Analyze logs to identify the failure pattern\n2. Hypothesize root cause (top 3 possibilities)\n3. Suggest immediate mitigation steps\n4. Recommend permanent fix\n5. Propose monitoring to detect recurrence\n6. Draft a post-mortem summary",
+    "variables": [
+      "symptom",
+      "impact",
+      "environment",
+      "logs",
+      "recent_changes",
+      "error_rate"
+    ],
+    "tags": [
+      "debugging",
+      "incident",
+      "root-cause",
+      "logs"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🐛",
+    "role": "developer",
+    "needs": [
+      "log access",
+      "error rate data"
+    ]
+  },
+  {
+    "id": "claude-code-review",
+    "source": "claude-prompt-library",
+    "title": "Code Review",
+    "description": "Structured code review covering correctness, security, performance, and best practices",
+    "category": "ship",
+    "sdlc_phase": "Ship",
+    "template": "Review the following code changes:\n\n**Files Changed**:\n{diff}\n\n**Review Focus**: {focus_areas}\n\nEvaluate:\n1. **Correctness**: Does the code do what it intends?\n2. **Edge Cases**: Are null/empty/error states handled?\n3. **Security**: Injection, auth, data exposure risks\n4. **Performance**: N+1 queries, memory leaks, unnecessary work\n5. **Maintainability**: Clear structure, follows conventions\n6. **Testing**: Are there tests? Do they cover the changes?\n7. **Naming**: Variables, functions, classes clearly named\n8. **Documentation**: Are public APIs documented?\n\nRate each: ✅ good | ⚠️ minor | ❌ must fix\n\nCode style: {code_style_guide}",
+    "variables": [
+      "diff",
+      "focus_areas",
+      "code_style_guide"
+    ],
+    "tags": [
+      "code-review",
+      "quality",
+      "best-practices"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "copilot",
+      "opencode"
+    ],
+    "icon": "📝",
+    "role": "reviewer",
+    "needs": [
+      "git diff output",
+      "style guide"
+    ]
+  },
+  {
+    "id": "claude-release-checklist",
+    "source": "claude-prompt-library",
+    "title": "Release Checklist",
+    "description": "Pre-release verification covering testing, documentation, compatibility, and deployment",
+    "category": "ship",
+    "sdlc_phase": "Ship",
+    "template": "Prepare release checklist for version {version} of {project_name}.\n\n**Changes since last release**:\n{changelog}\n\n**Release type**: {release_type}\n\nChecklist:\n1. All tests pass (unit, integration, e2e)\n2. No P0/P1 bugs open for this milestone\n3. API backward compatibility verified\n4. Database migration scripts tested\n5. Documentation updated (CHANGELOG, README, API docs)\n6. Security audit passed\n7. Performance benchmarks within threshold\n8. Monitoring and alerting configured\n9. Rollback plan documented\n10. Release notes drafted\n\nPlease generate:\n- Release summary\n- Deployment steps\n- Verification steps\n- Rollback procedure\n- Communication template",
+    "variables": [
+      "version",
+      "project_name",
+      "changelog",
+      "release_type"
+    ],
+    "tags": [
+      "release",
+      "deployment",
+      "checklist",
+      "ship"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🎯",
+    "role": "devops",
+    "needs": [
+      "changelog",
+      "test results"
+    ]
+  },
+  {
+    "id": "claude-performance-audit",
+    "source": "claude-prompt-library",
+    "title": "Performance Audit",
+    "description": "Systematic performance analysis identifying bottlenecks and optimization opportunities",
+    "category": "operate",
+    "sdlc_phase": "Operate",
+    "template": "Audit performance of {system_name}.\n\n**Metrics**:\n{performance_data}\n\n**Infrastructure**: {infrastructure_details}\n**Known Bottlenecks**: {known_bottlenecks}\n\nAnalyze:\n1. **CPU**: Usage patterns, hot spots\n2. **Memory**: Leaks, GC pressure, cache efficiency\n3. **I/O**: Database queries, file system, network\n4. **Latency**: P50/P95/P99 response times\n5. **Throughput**: Current vs capacity\n6. **Database**: Slow queries, index usage, connection pool\n7. **Caching**: Hit rates, stale data, invalidation\n\nProvide:\n- Top 3 bottlenecks with evidence\n- Optimization recommendations with expected impact\n- Monitoring improvements",
+    "variables": [
+      "system_name",
+      "performance_data",
+      "infrastructure_details",
+      "known_bottlenecks"
+    ],
+    "tags": [
+      "performance",
+      "optimization",
+      "audit",
+      "metrics"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📊",
+    "role": "devops",
+    "needs": [
+      "performance metrics",
+      "infrastructure access"
+    ]
+  },
+  {
+    "id": "claude-security-review",
+    "source": "claude-prompt-library",
+    "title": "Security Review",
+    "description": "Security audit covering OWASP Top 10, dependency vulnerabilities, and secure configuration",
+    "category": "ship",
+    "sdlc_phase": "Ship",
+    "template": "Perform a security review for {project_name}.\n\n**Scope**: {review_scope}\n**Threat Model**: {threat_model}\n**Dependencies**:\n{dependencies_list}\n\nCheck:\n1. **Authentication**: Mechanism, session management, MFA\n2. **Authorization**: RBAC, least privilege, API permissions\n3. **Input Validation**: Injection (SQL, NoSQL, command, XSS)\n4. **Data Protection**: Encryption at rest/transit, secrets management\n5. **Dependencies**: Known CVEs, outdated packages\n6. **Logging & Monitoring**: Audit trails, alerting\n7. **Configuration**: Default passwords, debug endpoints, CORS\n8. **Compliance**: GDPR, SOC2, HIPAA requirements\n\nRate each: ✅ secure | ⚠️ minor | ❌ critical",
+    "variables": [
+      "project_name",
+      "review_scope",
+      "threat_model",
+      "dependencies_list"
+    ],
+    "tags": [
+      "security",
+      "audit",
+      "owasp",
+      "vulnerability"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🔒",
+    "role": "security",
+    "needs": [
+      "dependency list",
+      "threat model"
+    ]
+  },
+  {
+    "id": "claude-incident-response",
+    "source": "claude-prompt-library",
+    "title": "Incident Response",
+    "description": "Structured incident response with triage, investigation, mitigation, and post-mortem",
+    "category": "operate",
+    "sdlc_phase": "Operate",
+    "template": "Respond to the following incident:\n\n**Alert**: {alert_description}\n**Severity**: {severity}\n**Time**: {timestamp}\n**Affected Services**: {affected_services}\n**Current State**: {current_state}\n\n**Triage**:\n1. What is the blast radius?\n2. Is customer data affected?\n3. Can we roll back or mitigate?\n4. Who needs to be notified?\n\n**Investigation Steps**:\n{investigation_steps}\n\n**Mitigation Plan**:\n{mitigation_plan}\n\nPlease generate:\n- Status update for stakeholders\n- Technical timeline\n- Root cause hypothesis\n- Permanent fix plan\n- Post-mortem template",
+    "variables": [
+      "alert_description",
+      "severity",
+      "timestamp",
+      "affected_services",
+      "current_state",
+      "investigation_steps",
+      "mitigation_plan"
+    ],
+    "tags": [
+      "incident",
+      "on-call",
+      "sre",
+      "post-mortem"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🚨",
+    "role": "devops",
+    "needs": [
+      "monitoring alerts",
+      "runbook access"
+    ]
+  },
+  {
+    "id": "claude-db-migration",
+    "source": "claude-prompt-library",
+    "title": "Database Migration",
+    "description": "Safe database schema migration with rollback strategy, data integrity checks, and performance considerations",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Create a database migration plan for:\n\n**Change**: {migration_description}\n**Database**: {database_type}\n**Current Schema**: {current_schema}\n**Target Schema**: {target_schema}\n**Data Volume**: {data_volume}\n\nPlease provide:\n1. Migration SQL script (up)\n2. Rollback SQL script (down)\n3. Data migration approach (if transforming existing data)\n4. Performance impact analysis\n5. Locking considerations\n6. Verification queries after migration\n7. Ordering if multiple related migrations\n\nConstraints: {constraints}\nDowntime window: {downtime_window}",
+    "variables": [
+      "migration_description",
+      "database_type",
+      "current_schema",
+      "target_schema",
+      "data_volume",
+      "constraints",
+      "downtime_window"
+    ],
+    "tags": [
+      "database",
+      "migration",
+      "schema",
+      "sql"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🗄️",
+    "role": "developer",
+    "needs": [
+      "schema definitions",
+      "data volume estimates"
+    ]
+  },
+  {
+    "id": "claude-ci-cd-setup",
+    "source": "claude-prompt-library",
+    "title": "CI/CD Pipeline Setup",
+    "description": "Configure CI/CD pipeline with build, test, security scan, and deploy stages",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Design a CI/CD pipeline for {project_name}.\n\n**Tech Stack**: {tech_stack}\n**Repository**: {repo_url}\n**Platform**: {ci_platform}\n**Environments**: {environments}\n\nPipeline stages:\n1. **Lint** - Code style checks\n2. **Build** - Compile, bundle, containerize\n3. **Test** - Unit, integration, e2e\n4. **Security Scan** - SAST, dependency check\n5. **Publish** - Artifacts, packages\n6. **Deploy** - {deploy_strategy}\n\nRequirements:\n- {requirement_1}\n- {requirement_2}\n- {requirement_3}\n\nGenerate the pipeline configuration and explain each stage.",
+    "variables": [
+      "project_name",
+      "tech_stack",
+      "repo_url",
+      "ci_platform",
+      "environments",
+      "deploy_strategy",
+      "requirement_1",
+      "requirement_2",
+      "requirement_3"
+    ],
+    "tags": [
+      "ci-cd",
+      "devops",
+      "automation",
+      "pipeline"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "⚙️",
+    "role": "devops",
+    "needs": [
+      "repository access",
+      "infrastructure access"
+    ]
+  },
+  {
+    "id": "promptchat-tech-writing",
+    "source": "prompts.chat",
+    "title": "Technical Writing Assistant",
+    "description": "Structured technical writing prompt for documentation, guides, and specifications",
+    "category": "general",
+    "sdlc_phase": "General",
+    "template": "Write technical documentation for {document_subject}.\n\n**Audience**: {target_audience}\n**Purpose**: {document_purpose}\n**Format**: {document_format}\n\nPlease cover:\n1. **Overview** - What is it and why does it exist?\n2. **Prerequisites** - What does the reader need to know?\n3. **Step-by-step** - Clear, numbered instructions\n4. **Examples** - Code snippets, screenshots descriptions\n5. **Troubleshooting** - Common issues and solutions\n6. **Related Resources** - Links to further reading\n\nTone: {tone}\nLength: {target_length}",
+    "variables": [
+      "document_subject",
+      "target_audience",
+      "document_purpose",
+      "document_format",
+      "tone",
+      "target_length"
+    ],
+    "tags": [
+      "documentation",
+      "technical-writing",
+      "guides"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📖",
+    "role": "docs",
+    "needs": [
+      "subject matter expertise"
+    ]
+  },
+  {
+    "id": "promptchat-code-docs",
+    "source": "prompts.chat",
+    "title": "Code Documentation Generator",
+    "description": "Generate comprehensive code documentation including API references and usage examples",
+    "category": "general",
+    "sdlc_phase": "General",
+    "template": "Generate documentation for the following code:\n\n```{language}\n{code}\n```\n\n**Documentation style**: {doc_style}\n\nPlease provide:\n1. **Summary** - What does this code do?\n2. **Parameters** - Input parameters with types and descriptions\n3. **Returns** - Return value with type\n4. **Exceptions** - Errors that can be thrown\n5. **Complexity** - Time/space complexity\n6. **Usage Example** - Complete, runnable example\n7. **Edge Cases** - Important edge case behavior\n\nGenerate in format: {output_format}",
+    "variables": [
+      "language",
+      "code",
+      "doc_style",
+      "output_format"
+    ],
+    "tags": [
+      "documentation",
+      "code-docs",
+      "api-reference"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "copilot",
+      "opencode"
+    ],
+    "icon": "📄",
+    "role": "docs",
+    "needs": [
+      "source code"
+    ]
+  },
+  {
+    "id": "promptchat-test-generator",
+    "source": "prompts.chat",
+    "title": "Test Case Generator",
+    "description": "Generate comprehensive test cases from specifications covering all scenarios and edge cases",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Generate test cases for {feature_or_component}.\n\n**Specification**:\n{specification}\n\n**Test Types Needed**:\n- {test_type_1}\n- {test_type_2}\n- {test_type_3}\n\nGenerate for each test case:\n1. **ID**: Unique identifier\n2. **Title**: What is being tested\n3. **Preconditions**: Required state\n4. **Test Data**: Input values\n5. **Steps**: Clear numbered steps\n6. **Expected Result**: What should happen\n7. **Postconditions**: State after test\n\nCover these scenarios:\n- Happy path\n- Error/exception paths\n- Boundary values\n- Null/empty inputs\n- Concurrent access (if applicable)\n- Performance thresholds",
+    "variables": [
+      "feature_or_component",
+      "specification",
+      "test_type_1",
+      "test_type_2",
+      "test_type_3"
+    ],
+    "tags": [
+      "testing",
+      "test-cases",
+      "qa",
+      "quality"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📋",
+    "role": "developer",
+    "needs": [
+      "feature specification"
+    ]
+  },
+  {
+    "id": "promptchat-bug-analysis",
+    "source": "prompts.chat",
+    "title": "Bug Analysis",
+    "description": "Deep bug analysis with reproduction, impact assessment, and fix recommendations",
+    "category": "operate",
+    "sdlc_phase": "Operate",
+    "template": "Analyze this bug report:\n\n**Bug**: {bug_title}\n**Description**: {bug_description}\n**Steps to Reproduce**:\n{reproduction_steps}\n**Actual Result**: {actual_result}\n**Expected Result**: {expected_result}\n**Environment**: {environment_details}\n\nPlease:\n1. **Root Cause Analysis** - What is the underlying cause?\n2. **Impact Assessment** - Users affected, data integrity\n3. **Fix Complexity** - How complex is the fix?\n4. **Suggested Fix** - Code-level fix recommendation\n5. **Workaround** - Temporary mitigation\n6. **Test Suggestions** - How to verify the fix\n7. **Related Code** - Which files/modules are involved?",
+    "variables": [
+      "bug_title",
+      "bug_description",
+      "reproduction_steps",
+      "actual_result",
+      "expected_result",
+      "environment_details"
+    ],
+    "tags": [
+      "bug",
+      "analysis",
+      "debugging",
+      "troubleshooting"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🔬",
+    "role": "developer",
+    "needs": [
+      "bug report",
+      "environment details"
+    ]
+  },
+  {
+    "id": "promptchat-learning-path",
+    "source": "prompts.chat",
+    "title": "Learning Path Creator",
+    "description": "Create structured learning paths for technology skill development",
+    "category": "general",
+    "sdlc_phase": "General",
+    "template": "Create a learning path for {topic}.\n\n**Current Level**: {current_level}\n**Target Level**: {target_level}\n**Time Available**: {time_per_week} hours/week\n**Learning Style**: {learning_style}\n\nPlease structure as:\n1. **Foundation** (Week 1-{week_foundation})\n   - Core concepts to understand\n   - Essential resources\n   - Practical exercises\n\n2. **Intermediate** (Week {week_intermediate_start}-{week_intermediate_end})\n   - Key skills to develop\n   - Projects to build\n   - Advanced resources\n\n3. **Advanced** (Week {week_advanced_start}+)\n   - Mastery topics\n   - Real-world application\n   - Community involvement\n\nInclude: recommended books, courses (free/paid), practice projects, and milestone checkpoints.",
+    "variables": [
+      "topic",
+      "current_level",
+      "target_level",
+      "time_per_week",
+      "learning_style",
+      "week_foundation",
+      "week_intermediate_start",
+      "week_intermediate_end",
+      "week_advanced_start"
+    ],
+    "tags": [
+      "learning",
+      "education",
+      "skill-development",
+      "mentoring"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📚",
+    "role": "docs",
+    "needs": [
+      "skill assessment"
+    ]
+  },
+  {
+    "id": "promptchat-architecture-decision",
+    "source": "prompts.chat",
+    "title": "Architecture Decision Record",
+    "description": "Create ADRs following best practices with context, decision, consequences, and alternatives",
+    "category": "design",
+    "sdlc_phase": "Design",
+    "template": "Create an Architecture Decision Record (ADR) for {decision_title}.\n\n**Context**: {context}\n**Decision Drivers**: {decision_drivers}\n\n**Considered Options**:\n1. {option_1} - {pros_cons_1}\n2. {option_2} - {pros_cons_2}\n3. {option_3} - {pros_cons_3}\n\n**Decision**: {chosen_option}\n\nPlease generate:\n1. **Title** - ADR-NNN: {decision_title}\n2. **Status** - Proposed | Accepted | Deprecated | Superseded\n3. **Context** - Why this decision is needed\n4. **Decision** - What was decided\n5. **Consequences** - Positive and negative outcomes\n6. **Compliance** - How to verify compliance\n7. **Notes** - Any additional context\n\nFollow MADR or y-STATUS format.",
+    "variables": [
+      "decision_title",
+      "context",
+      "decision_drivers",
+      "option_1",
+      "pros_cons_1",
+      "option_2",
+      "pros_cons_2",
+      "option_3",
+      "pros_cons_3",
+      "chosen_option"
+    ],
+    "tags": [
+      "architecture",
+      "adr",
+      "decision",
+      "documentation"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📐",
+    "role": "architect",
+    "needs": [
+      "architecture context"
+    ]
+  },
+  {
+    "id": "aitmpl-agent-config",
+    "source": "aitmpl.com",
+    "title": "Agent Configuration Template",
+    "description": "Template for configuring AI agent behavior, tools, and capabilities",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Create an AI agent configuration for {agent_name}.\n\n**Purpose**: {agent_purpose}\n**Capabilities**: {capabilities}\n**Tools Available**:\n{tools_list}\n\n**Configuration**:\n```yaml\nname: {agent_name}\ndescription: {agent_purpose}\nmodel: {model_name}\ntemperature: {temperature}\nmax_tokens: {max_tokens}\ntools:\n{tools_config}\nsystem_prompt: |\n  {system_prompt}\n```\n\nDefine:\n1. Agent behavior rules\n2. Tool usage guidelines\n3. Output formatting\n4. Error handling\n5. Escalation criteria\n\nProvider: {target_provider}",
+    "variables": [
+      "agent_name",
+      "agent_purpose",
+      "capabilities",
+      "tools_list",
+      "model_name",
+      "temperature",
+      "max_tokens",
+      "tools_config",
+      "system_prompt",
+      "target_provider"
+    ],
+    "tags": [
+      "agent",
+      "configuration",
+      "ai-agent",
+      "template"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🤖",
+    "role": "developer",
+    "needs": [
+      "tool definitions"
+    ]
+  },
+  {
+    "id": "aitmpl-mcp-setup",
+    "source": "aitmpl.com",
+    "title": "MCP Server Setup",
+    "description": "Configure and deploy Model Context Protocol servers with tools and resources",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Set up an MCP server for {server_name}.\n\n**Protocol**: {protocol}\n**Transport**: {transport_type}\n**Tools**:\n{tools_list}\n**Resources**:\n{resources_list}\n\n**Server Configuration**:\n```json\n{\n  \"name\": \"{server_name}\",\n  \"transport\": \"{transport_type}\",\n  \"endpoint\": \"{endpoint}\",\n  \"tools\": {tools_config},\n  \"resources\": {resources_config},\n  \"authentication\": \"{auth_method}\"\n}\n```\n\nGenerate:\n1. Server startup script\n2. Tool registration code\n3. Resource handlers\n4. Error handling middleware\n5. Health check endpoint\n6. Client configuration example",
+    "variables": [
+      "server_name",
+      "protocol",
+      "transport_type",
+      "tools_list",
+      "resources_list",
+      "endpoint",
+      "tools_config",
+      "resources_config",
+      "auth_method"
+    ],
+    "tags": [
+      "mcp",
+      "server",
+      "protocol",
+      "integration"
+    ],
+    "providers": [
+      "claude",
+      "opencode"
+    ],
+    "icon": "🔌",
+    "role": "developer",
+    "needs": [
+      "protocol spec",
+      "tool definitions"
+    ]
+  },
+  {
+    "id": "aitmpl-skill-def",
+    "source": "aitmpl.com",
+    "title": "Skill Definition Template",
+    "description": "Define reusable AI skills with tools, validation, and execution logic",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Define a skill module for {skill_name}.\n\n**Description**: {skill_description}\n**Tools**:\n{tools_list}\n\n**Skill Structure**:\n```javascript\nmodule.exports = {\n  name: '{skill_name}',\n  description: '{skill_description}',\n  tools: [{tools_array}],\n  execute(tool, args) {\n    // Tool dispatch logic\n    switch(tool) {\n      case '{tool_name}':\n        return this.{tool_name}(args);\n    }\n  }\n};\n```\n\nGenerate:\n1. Skill wrapper with tool dispatch\n2. Each tool handler with validation\n3. Error handling patterns\n4. Input/output schemas\n5. Testing examples",
+    "variables": [
+      "skill_name",
+      "skill_description",
+      "tools_list",
+      "tools_array",
+      "tool_name"
+    ],
+    "tags": [
+      "skill",
+      "module",
+      "reusable",
+      "template"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🛠️",
+    "role": "developer",
+    "needs": [
+      "tool specifications"
+    ]
+  },
+  {
+    "id": "aitmpl-workflow-auto",
+    "source": "aitmpl.com",
+    "title": "Workflow Automation",
+    "description": "Design automated workflows connecting multiple tools and services",
+    "category": "operate",
+    "sdlc_phase": "Operate",
+    "template": "Design a workflow automation for {workflow_name}.\n\n**Trigger**: {trigger_event}\n**Steps**:\n{workflow_steps}\n**Services Involved**: {services}\n**Conditions**: {conditions}\n\n**Workflow Definition**:\n```yaml\nname: {workflow_name}\ntrigger:\n  type: {trigger_type}\n  source: {trigger_source}\nsteps:\n{step_definitions}\nerror_handling:\n  retry_count: {retry_count}\n  fallback_action: {fallback}\nnotifications:\n  on_success: {success_channel}\n  on_failure: {failure_channel}\n```\n\nInclude:\n1. Step-by-step flow\n2. Error recovery\n3. Notification rules\n4. Audit logging\n5. Manual approval gates",
+    "variables": [
+      "workflow_name",
+      "trigger_event",
+      "workflow_steps",
+      "services",
+      "conditions",
+      "trigger_type",
+      "trigger_source",
+      "step_definitions",
+      "retry_count",
+      "fallback",
+      "success_channel",
+      "failure_channel"
+    ],
+    "tags": [
+      "workflow",
+      "automation",
+      "integration",
+      "pipeline"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "⚡",
+    "role": "devops",
+    "needs": [
+      "integration access"
+    ]
+  },
+  {
+    "id": "aitmpl-hook-config",
+    "source": "aitmpl.com",
+    "title": "Hook Configuration",
+    "description": "Configure event-driven hooks for reactive automation on specific triggers",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Create a hook configuration for {hook_name}.\n\n**Trigger Event**: {trigger_event}\n**Action**: {hook_action}\n**Condition**: {condition}\n\n**Hook Configuration**:\n```json\n{\n  \"name\": \"{hook_name}\",\n  \"event\": \"{trigger_event}\",\n  \"condition\": \"{condition}\",\n  \"action\": {\n    \"type\": \"{action_type}\",\n    \"params\": {action_params}\n  },\n  \"throttle_ms\": {throttle_ms},\n  \"max_retries\": {max_retries}\n}\n```\n\nInclude:\n1. Event filtering logic\n2. Action invocation\n3. Throttling rules\n4. Retry policy\n5. Logging requirements\n6. Testing scenarios",
+    "variables": [
+      "hook_name",
+      "trigger_event",
+      "hook_action",
+      "condition",
+      "action_type",
+      "action_params",
+      "throttle_ms",
+      "max_retries"
+    ],
+    "tags": [
+      "hook",
+      "event-driven",
+      "automation",
+      "reactive"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🪝",
+    "role": "developer",
+    "needs": [
+      "event definitions"
+    ]
+  },
+  {
+    "id": "aitmpl-component-scaffold",
+    "source": "aitmpl.com",
+    "title": "Component Scaffolding",
+    "description": "Scaffold new components following project conventions and patterns",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Scaffold a new {component_type} component named {component_name}.\n\n**Component Category**: {component_category}\n**Description**: {component_description}\n**Tools/Features**: {tools_or_features}\n\n**Scaffold Structure**:\n```\ncomponents/{component_category}/{component_name}/\n  ├── {component_name}.{entry_file}\n  ├── config.json\n  ├── CLAUDE.md\n  └── tests/\n      └── test_{component_name}.{test_ext}\n```\n\nGenerate:\n1. Entry point file with proper exports\n2. config.json with metadata\n3. CLAUDE.md with description and tools\n4. Basic test file\n5. Registry registration entry\n\nFollow conventions from: {reference_component}",
+    "variables": [
+      "component_type",
+      "component_name",
+      "component_category",
+      "component_description",
+      "tools_or_features",
+      "entry_file",
+      "test_ext",
+      "reference_component"
+    ],
+    "tags": [
+      "scaffolding",
+      "component",
+      "template",
+      "boilerplate"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🏗️",
+    "role": "developer",
+    "needs": [
+      "component conventions"
+    ]
+  },
+  {
+    "id": "claude-docs-generation",
+    "source": "claude-prompt-library",
+    "title": "Documentation Generation",
+    "description": "Generate project documentation including README, API docs, and contribution guides",
+    "category": "ship",
+    "sdlc_phase": "Ship",
+    "template": "Generate documentation for {project_name}.\n\n**Type**: {doc_type}\n**Audience**: {target_audience}\n**Key Sections**: {key_sections}\n\n**Project Context**:\n- Description: {project_description}\n- Tech stack: {tech_stack}\n- Key features: {key_features}\n- Installation: {installation_steps}\n\nPlease create:\n1. {doc_type} with clear structure\n2. Code examples where applicable\n3. Troubleshooting section\n4. Links to related resources\n5. Badges for CI, coverage, version\n\nStyle: {doc_style}",
+    "variables": [
+      "project_name",
+      "doc_type",
+      "target_audience",
+      "key_sections",
+      "project_description",
+      "tech_stack",
+      "key_features",
+      "installation_steps",
+      "doc_style"
+    ],
+    "tags": [
+      "documentation",
+      "readme",
+      "api-docs",
+      "contribution"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📝",
+    "role": "docs",
+    "needs": [
+      "project details"
+    ]
+  },
+  {
+    "id": "claude-api-contract-review",
+    "source": "claude-prompt-library",
+    "title": "API Contract Review",
+    "description": "Review OpenAPI/Swagger specifications for consistency, completeness, and best practices",
+    "category": "design",
+    "sdlc_phase": "Design",
+    "template": "Review this API contract specification:\n\n```yaml\n{openapi_spec}\n```\n\nCheck:\n1. **Completeness**: Are all endpoints documented?\n2. **Consistency**: Naming, status codes, error formats\n3. **Correctness**: Response schemas match implementations\n4. **Security**: Auth required, API key, scopes\n5. **Pagination**: Consistent pagination approach\n6. **Versioning**: Clear version strategy\n7. **Error Responses**: All error codes documented\n8. **Examples**: Realistic request/response examples\n\nProvide:\n- Issues found (by severity)\n- Missing documentation\n- Inconsistencies\n- Recommendations",
+    "variables": [
+      "openapi_spec"
+    ],
+    "tags": [
+      "api",
+      "openapi",
+      "swagger",
+      "contract",
+      "review"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📋",
+    "role": "architect",
+    "needs": [
+      "OpenAPI/Swagger spec"
+    ]
+  },
+  {
+    "id": "claude-load-test-plan",
+    "source": "claude-prompt-library",
+    "title": "Load Test Plan",
+    "description": "Design load testing strategy with scenarios, metrics, thresholds, and tooling recommendations",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Create a load test plan for {system_name}.\n\n**Endpoints/Services**: {endpoints}\n**Expected Load**:\n- Concurrent users: {concurrent_users}\n- Requests/second: {rps_target}\n- Data volume: {data_volume}\n\n**Test Scenarios**:\n1. {scenario_1}\n2. {scenario_2}\n3. {scenario_3}\n\n**Tool**: {load_test_tool}\n\nPlease define:\n1. Test objectives and acceptance criteria\n2. Test environment setup\n3. Test data preparation\n4. Scenario definitions with ramp-up\n5. Metrics to collect (P50/P95/P99, error rate, throughput)\n6. Thresholds for pass/fail\n7. Monitoring during test\n8. Report template",
+    "variables": [
+      "system_name",
+      "endpoints",
+      "concurrent_users",
+      "rps_target",
+      "data_volume",
+      "scenario_1",
+      "scenario_2",
+      "scenario_3",
+      "load_test_tool"
+    ],
+    "tags": [
+      "load-testing",
+      "performance",
+      "benchmark",
+      "qa"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📈",
+    "role": "devops",
+    "needs": [
+      "system endpoints",
+      "load estimates"
+    ]
+  },
+  {
+    "id": "claude-dependency-audit",
+    "source": "claude-prompt-library",
+    "title": "Dependency Audit",
+    "description": "Audit project dependencies for security vulnerabilities, outdated packages, and license compliance",
+    "category": "operate",
+    "sdlc_phase": "Operate",
+    "template": "Audit dependencies for {project_name}.\n\n**Dependencies**:\n{dependencies_list}\n\n**Audit Focus**:\n1. **Security**: Known CVEs in current versions\n2. **Outdated**: Versions behind latest major/minor/patch\n3. **License**: License compatibility and restrictions\n4. **Maintenance**: Is the package actively maintained?\n5. **Alternatives**: Better maintained alternatives\n6. **Transitive**: Deep dependency tree issues\n\nFor each dependency, provide:\n- Current version → Latest version\n- Security issues (CVE, severity)\n- Update recommendation (safe/breaking)\n- Priority (critical/high/medium/low)\n\nGenerate:\n- Summary of findings\n- Action items with priority\n- Update script or commands",
+    "variables": [
+      "project_name",
+      "dependencies_list"
+    ],
+    "tags": [
+      "dependencies",
+      "audit",
+      "security",
+      "cve",
+      "license"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📦",
+    "role": "security",
+    "needs": [
+      "package.json or equivalent"
+    ]
+  },
+  {
+    "id": "promptchat-requirements-analysis",
+    "source": "prompts.chat",
+    "title": "Requirements Analysis",
+    "description": "Analyze requirements for completeness, consistency, feasibility, and testability",
+    "category": "discover",
+    "sdlc_phase": "Discover",
+    "template": "Analyze these requirements:\n\n**Requirements Document**:\n{requirements_text}\n\n**Analysis Areas**:\n1. **Completeness**: Missing requirements or scenarios?\n2. **Clarity**: Are requirements unambiguous?\n3. **Consistency**: Any contradictions?\n4. **Feasibility**: Technically achievable given constraints?\n5. **Testability**: Can each requirement be verified?\n6. **Prioritization**: Which are essential vs nice-to-have?\n7. **Dependencies**: Requirements dependencies\n8. **Risks**: Implementation risks\n\nPlease provide:\n- Summary of requirements quality\n- Specific issues found (by requirement ID)\n- Recommendations for improvement\n- Suggested test approach per requirement\n- Risk assessment matrix",
+    "variables": [
+      "requirements_text"
+    ],
+    "tags": [
+      "requirements",
+      "analysis",
+      "planning",
+      "specification"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📑",
+    "role": "pm",
+    "needs": [
+      "requirements document"
+    ]
+  },
+  {
+    "id": "promptchat-stakeholder-update",
+    "source": "prompts.chat",
+    "title": "Stakeholder Update",
+    "description": "Generate structured stakeholder communications with progress, blockers, and next steps",
+    "category": "ship",
+    "sdlc_phase": "Ship",
+    "template": "Create a stakeholder update for {project_name}.\n\n**Period**: {report_period}\n**Audience**: {audience}\n\n**Update Content**:\n- Progress: {progress_update}\n- Milestones hit: {milestones}\n- Blockers: {blockers}\n- Risks: {risks}\n- Next steps: {next_steps}\n\nFormat: {update_format}\n\nPlease generate:\n1. Executive summary (1-2 sentences)\n2. Key achievements\n3. Current status (RAG: Red/Amber/Green)\n4. Blockers and mitigation plan\n5. Upcoming milestones\n6. Resource needs\n7. Decision requests (if any)\n\nTone: {tone}",
+    "variables": [
+      "project_name",
+      "report_period",
+      "audience",
+      "progress_update",
+      "milestones",
+      "blockers",
+      "risks",
+      "next_steps",
+      "update_format",
+      "tone"
+    ],
+    "tags": [
+      "communication",
+      "stakeholder",
+      "report",
+      "management"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📢",
+    "role": "pm",
+    "needs": [
+      "project status data"
+    ]
+  },
+  {
+    "id": "aitmpl-context-runtime",
+    "source": "aitmpl.com",
+    "title": "Context Runtime Setup",
+    "description": "Configure and initialize runtime context with mock, MCP, or file data sources",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Set up context runtime for {project_name}.\n\n**Mode**: {context_mode}\n**Data Sources**: {data_sources}\n\n**Runtime Configuration**:\n```json\n{\n  \"mode\": \"{context_mode}\",\n  \"sources\": {sources_config},\n  \"cache_ttl\": {cache_ttl},\n  \"fallback_mode\": \"{fallback}\",\n  \"logging\": {\n    \"level\": \"{log_level}\",\n    \"format\": \"{log_format}\"\n  }\n}\n```\n\nAvailable context methods:\n- plant.getLines(), getLine(name), getStations(), getOEE()\n- metrics.getSamples(type, count), getRUL(assetId)\n- alarms.list(), raise(), acknowledge(), resolve()\n- mes.getWorkOrders(), getMaterials(), getBatches()\n\nConfigure data providers for each method based on available sources.",
+    "variables": [
+      "project_name",
+      "context_mode",
+      "data_sources",
+      "sources_config",
+      "cache_ttl",
+      "fallback",
+      "log_level",
+      "log_format"
+    ],
+    "tags": [
+      "context",
+      "runtime",
+      "configuration",
+      "data-source"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "⚙️",
+    "role": "developer",
+    "needs": [
+      "data source configuration"
+    ]
+  },
+  {
+    "id": "aitmpl-multi-agent-arch",
+    "source": "aitmpl.com",
+    "title": "Multi-Agent Orchestration",
+    "description": "Design multi-agent systems with specialized roles, handoffs, and coordination patterns",
+    "category": "design",
+    "sdlc_phase": "Design",
+    "template": "Design a multi-agent orchestration system for {objective}.\n\n**Agents**:\n{agents_list}\n\n**Orchestration Pattern**: {orchestration_pattern}\n\nDesign:\n1. **Agent Roles**: Specialization per agent\n2. **Communication**: How agents share context\n3. **Handoff Protocol**: Task transfer between agents\n4. **Conflict Resolution**: When agents disagree\n5. **State Management**: Shared vs isolated state\n6. **Error Recovery**: Agent failure handling\n7. **Observability**: Monitoring agent interactions\n\n**Flow**:\n```\n{flow_diagram}\n```\n\nProvide:\n- Orchestrator agent configuration\n- Agent communication schema\n- Escalation rules\n- Performance considerations\n- Testing strategy",
+    "variables": [
+      "objective",
+      "agents_list",
+      "orchestration_pattern",
+      "flow_diagram"
+    ],
+    "tags": [
+      "multi-agent",
+      "orchestration",
+      "architecture",
+      "ai-agents"
+    ],
+    "providers": [
+      "claude",
+      "opencode"
+    ],
+    "icon": "🕸️",
+    "role": "architect",
+    "needs": [
+      "agent definitions"
+    ]
+  },
+  {
+    "id": "aitmpl-protocol-adapter",
+    "source": "aitmpl.com",
+    "title": "Protocol Adapter Template",
+    "description": "Template for implementing protocol adapters with connect, read, write, and disconnect lifecycle",
+    "category": "build",
+    "sdlc_phase": "Build",
+    "template": "Create a protocol adapter for {protocol_name}.\n\n**Protocol**: {protocol}\n**Transport**: {transport}\n**Operations**: {operations}\n\n**Adapter Structure**:\n```python\nfrom adapters.base import BaseAdapter\n\nclass {ProtocolName}Adapter(BaseAdapter):\n    def __init__(self, config):\n        super().__init__(config)\n    \n    async def connect(self):\n        # Connection logic\n        pass\n    \n    async def read(self, address, count):\n        # Read data\n        pass\n    \n    async def write(self, address, value):\n        # Write data\n        pass\n    \n    async def disconnect(self):\n        # Cleanup\n        pass\n```\n\nGenerate:\n1. Full adapter implementation\n2. Configuration schema\n3. Error handling patterns\n4. Connection pooling\n5. Reconnection logic\n6. Testing with mock server",
+    "variables": [
+      "protocol_name",
+      "protocol",
+      "transport",
+      "operations"
+    ],
+    "tags": [
+      "protocol",
+      "adapter",
+      "integration",
+      "template"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🔗",
+    "role": "developer",
+    "needs": [
+      "protocol specification"
+    ]
+  },
+  {
+    "id": "aitmpl-tool-discovery",
+    "source": "aitmpl.com",
+    "title": "Tool Discovery Scan",
+    "description": "Configure and run automated discovery of new tools, libraries, and integrations",
+    "category": "discover",
+    "sdlc_phase": "Discover",
+    "template": "Configure tool discovery for {project_name}.\n\n**Sources**: {discovery_sources}\n**Keywords**: {industrial_keywords}\n**Min Score**: {min_score}\n\n**Discovery Configuration**:\n```json\n{\n  \"sources\": {sources_list},\n  \"keywords\": {keywords_list},\n  \"scoring\": {\n    \"relevance_weight\": {relevance_weight},\n    \"freshness_weight\": {freshness_weight},\n    \"popularity_weight\": {popularity_weight}\n  },\n  \"auto_approve_threshold\": {auto_approve_threshold},\n  \"max_candidates_per_run\": {max_candidates}\n}\n```\n\nRun discovery and:\n1. Scan configured sources\n2. Score each candidate\n3. Filter by minimum score\n4. Present for review\n5. Approve or reject each\n6. Scaffold approved candidates\n\nReview results and scaffold: {approval_strategy}",
+    "variables": [
+      "project_name",
+      "discovery_sources",
+      "industrial_keywords",
+      "min_score",
+      "sources_list",
+      "keywords_list",
+      "relevance_weight",
+      "freshness_weight",
+      "popularity_weight",
+      "auto_approve_threshold",
+      "max_candidates",
+      "approval_strategy"
+    ],
+    "tags": [
+      "discovery",
+      "scanning",
+      "automation",
+      "integration"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🔎",
+    "role": "developer",
+    "needs": [
+      "source configurations"
+    ]
+  },
+  {
+    "id": "promptchat-meeting-notes",
+    "source": "prompts.chat",
+    "title": "Meeting Notes Summarizer",
+    "description": "Generate structured meeting notes with decisions, action items, and follow-ups from transcripts",
+    "category": "general",
+    "sdlc_phase": "General",
+    "template": "Summarize the following meeting transcript:\n\n**Meeting**: {meeting_title}\n**Date**: {meeting_date}\n**Participants**: {participants}\n**Duration**: {duration}\n\n**Transcript/Notes**:\n{meeting_notes}\n\nPlease extract:\n1. **Key Discussion Points** - Bullet point summary\n2. **Decisions Made** - What was decided and by whom\n3. **Action Items** - Owner, task, deadline\n4. **Open Questions** - Unresolved items\n5. **Next Steps** - What happens before next meeting\n6. **Risks/Issues** - Flagged concerns\n\nFormat as:\n- Executive summary (2-3 sentences)\n- Detailed notes by agenda item\n- Action item table (Owner | Task | Due Date)\n- Next meeting agenda suggestions",
+    "variables": [
+      "meeting_title",
+      "meeting_date",
+      "participants",
+      "duration",
+      "meeting_notes"
+    ],
+    "tags": [
+      "meeting",
+      "notes",
+      "summarization",
+      "productivity"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📝",
+    "role": "pm",
+    "needs": [
+      "meeting transcript"
+    ]
+  },
+  {
+    "id": "promptchat-code-explanation",
+    "source": "prompts.chat",
+    "title": "Code Explanation",
+    "description": "Explain code in detail covering purpose, algorithm, patterns, and trade-offs",
+    "category": "general",
+    "sdlc_phase": "General",
+    "template": "Explain the following code:\n\n```{language}\n{code}\n```\n\nExplain:\n1. **Purpose** - What does this code do?\n2. **Algorithm** - How does it work step by step?\n3. **Patterns** - What design patterns are used?\n4. **Trade-offs** - Why was this approach chosen?\n5. **Complexity** - Time and space complexity\n6. **Edge Cases** - What edge cases are handled?\n7. **Improvements** - How could it be improved?\n\nAudience level: {audience_level}",
+    "variables": [
+      "language",
+      "code",
+      "audience_level"
+    ],
+    "tags": [
+      "code-explanation",
+      "learning",
+      "knowledge-sharing"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "copilot",
+      "opencode"
+    ],
+    "icon": "💡",
+    "role": "developer",
+    "needs": [
+      "source code"
+    ]
+  },
+  {
+    "id": "forge-deploy-provider",
+    "source": "forgepilot",
+    "title": "Deploy to AI Provider",
+    "description": "Deploy this prompt or component to any supported AI provider (Claude, ChatGPT, Copilot, OpenCode)",
+    "category": "ship",
+    "sdlc_phase": "Ship",
+    "template": "Deploy {artifact_type} '{artifact_name}' to {target_provider}.\n\n**Provider**: {target_provider}\n**Artifact**:\n{artifact_content}\n\n**Provider Requirements**:\n{provider_requirements}\n\n**Deployment Steps**:\n1. Format the artifact for {target_provider} specifications\n2. Validate provider compatibility\n3. Configure provider-specific settings\n4. Deploy via {deployment_method}\n5. Verify successful deployment\n6. Test with sample input\n\nGenerate:\n- Provider-formatted output\n- Deployment instructions\n- Validation steps\n- Rollback procedure\n- Usage examples",
+    "variables": [
+      "artifact_type",
+      "artifact_name",
+      "target_provider",
+      "artifact_content",
+      "provider_requirements",
+      "deployment_method"
+    ],
+    "tags": [
+      "deploy",
+      "provider",
+      "integration",
+      "cross-platform"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "copilot",
+      "opencode"
+    ],
+    "icon": "🚀",
+    "role": "developer",
+    "needs": [
+      "provider API access"
+    ]
+  },
+  {
+    "id": "biz-business-plan",
+    "source": "forgepilot-biz",
+    "title": "Business Plan Generator",
+    "description": "Generate a comprehensive business plan with market analysis, financial projections, and operational strategy",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Create a business plan for {company_name} in the {industry} industry.\n\n**Executive Summary**: {exec_summary}\n**Mission**: {mission_statement}\n**Target Market**: {target_market}\n**Revenue Model**: {revenue_model}\n\nPlease generate:\n1. **Executive Summary** — Elevator pitch, opportunity size, unique value\n2. **Market Analysis** — TAM/SAM/SOM, competitor map, trends\n3. **Product/Service** — Key features, roadmap, IP\n4. **Marketing & Sales** — Channels, CAC, LTV, funnel\n5. **Operations** — Team structure, suppliers, logistics\n6. **Financial Projections** — P&L 3yr, cash flow, breakeven\n7. **Funding Needs** — Amount, use of funds, milestones\n8. **Risk Analysis** — Top 5 risks and mitigation\n\nMarket size: {market_size}\nCompetitors: {competitors}\nTimeline: {timeline}",
+    "variables": [
+      "company_name",
+      "industry",
+      "exec_summary",
+      "mission_statement",
+      "target_market",
+      "revenue_model",
+      "market_size",
+      "competitors",
+      "timeline"
+    ],
+    "tags": [
+      "business-plan",
+      "strategy",
+      "startup",
+      "entrepreneurship"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🎯",
+    "role": "pm",
+    "needs": [
+      "market research data"
+    ]
+  },
+  {
+    "id": "biz-crm-strategy",
+    "source": "forgepilot-biz",
+    "title": "CRM Strategy & Implementation",
+    "description": "Design a CRM strategy covering customer segmentation, pipeline management, and retention",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Design a CRM strategy for {company_name} in {industry}.\n\n**Current CRM**: {current_crm}\n**Customer Base**: {customer_count} customers\n**Sales Cycle**: {sales_cycle} days\n\nPlease provide:\n1. **Segmentation** — Customer tiers, persona definitions\n2. **Pipeline Management** — Stages, conversion rates, velocity\n3. **Automation** — Email workflows, lead scoring, triggers\n4. **Integration** — ERP, marketing automation, support tools\n5. **KPIs** — Retention rate, NPS, CSAT, churn prediction\n6. **Data Hygiene** — Dedup, enrichment, governance\n7. **Training** — Team onboarding, adoption metrics\n8. **Tool Selection** — Compare {crm_options}, recommend one\n\nBudget: {budget}\nTeam size: {team_size}",
+    "variables": [
+      "company_name",
+      "industry",
+      "current_crm",
+      "customer_count",
+      "sales_cycle",
+      "crm_options",
+      "budget",
+      "team_size"
+    ],
+    "tags": [
+      "crm",
+      "customer",
+      "sales",
+      "retention"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🤝",
+    "role": "pm",
+    "needs": [
+      "current CRM data"
+    ]
+  },
+  {
+    "id": "biz-erp-selection",
+    "source": "forgepilot-biz",
+    "title": "ERP System Selection",
+    "description": "Evaluate ERP vendors against business requirements with TCO analysis and implementation roadmap",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Evaluate ERP options for {company_name} ({industry}).\n\n**Requirements**:\n{erp_requirements}\n**Company Size**: {company_size} employees\n**Budget**: {budget}\n**Candidates**: {erp_candidates}\n\nPlease produce:\n1. **Requirements Matrix** — Must-have vs nice-to-have\n2. **Vendor Scorecard** — Features, cost, support, references\n3. **TCO Analysis** — License, implementation, training, maintenance (3yr)\n4. **Implementation Plan** — Phases, milestones, team\n5. **Migration Strategy** — Data migration, cutover, rollback\n6. **Risk Assessment** — Implementation risks, mitigation\n7. **ROI Projection** — Cost savings, efficiency gains, payback\n8. **Recommendation** — Top pick with rationale\n\nTimeline: {timeline}\nIntegration points: {integrations}",
+    "variables": [
+      "company_name",
+      "industry",
+      "erp_requirements",
+      "company_size",
+      "budget",
+      "erp_candidates",
+      "timeline",
+      "integrations"
+    ],
+    "tags": [
+      "erp",
+      "selection",
+      "implementation",
+      "tco"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🏭",
+    "role": "architect",
+    "needs": [
+      "requirements specification"
+    ]
+  },
+  {
+    "id": "biz-recruitment",
+    "source": "forgepilot-biz",
+    "title": "Recruitment & Talent Acquisition",
+    "description": "Design recruitment process with job descriptions, sourcing strategy, interview framework, and onboarding",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Design a recruitment strategy for {company_name}.\n\n**Open Positions**: {positions}\n**Timeline**: {timeline}\n**Budget**: {budget}\n**Culture**: {company_culture}\n\nPlease generate:\n1. **Job Descriptions** — Key roles with responsibilities, requirements, benefits\n2. **Sourcing Channels** — LinkedIn, job boards, agencies, referrals\n3. **Screening Process** — Resume review, phone screen, technical assessment\n4. **Interview Framework** — Rounds, panel, evaluation criteria, scoring\n5. **Offer Strategy** — Salary bands, equity, negotiation playbook\n6. **Onboarding Plan** — 30/60/90 day plan, mentor assignment\n7. **Employer Branding** — EVP, social media, career page\n8. **Metrics** — Time-to-hire, cost-per-hire, quality-of-hire\n\nDiversity goals: {diversity_goals}\nTech stack: {tech_stack}",
+    "variables": [
+      "company_name",
+      "positions",
+      "timeline",
+      "budget",
+      "company_culture",
+      "diversity_goals",
+      "tech_stack"
+    ],
+    "tags": [
+      "recruitment",
+      "hr",
+      "talent",
+      "hiring"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "👥",
+    "role": "pm",
+    "needs": [
+      "role requirements"
+    ]
+  },
+  {
+    "id": "biz-financial-planning",
+    "source": "forgepilot-biz",
+    "title": "Financial Planning & Forecasting",
+    "description": "Build financial models including P&L, balance sheet, cash flow, and scenario analysis",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Develop financial projections for {company_name}.\n\n**Current Financials**: {current_financials}\n**Assumptions**:\n- Revenue growth: {revenue_growth}%\n- Gross margin: {gross_margin}%\n- Operating expenses: {opex}\n- Capex: {capex}\n\nPlease produce:\n1. **Income Statement (3yr)** — Revenue breakdown, COGS, margins, EBITDA\n2. **Balance Sheet** — Assets, liabilities, equity structure\n3. **Cash Flow Statement** — Operating, investing, financing\n4. **Scenario Analysis** — Base, optimistic, pessimistic\n5. **KPIs** — ARR, MRR, CAC, LTV, payback period\n6. **Burn Rate** — Monthly burn, runway, funding trigger\n7. **Sensitivity Analysis** — Key drivers and their impact\n8. **Dashboard** — Top 5 metrics to watch weekly\n\nCurrency: {currency}\nFiscal year: {fiscal_year}",
+    "variables": [
+      "company_name",
+      "current_financials",
+      "revenue_growth",
+      "gross_margin",
+      "opex",
+      "capex",
+      "currency",
+      "fiscal_year"
+    ],
+    "tags": [
+      "finance",
+      "forecast",
+      "budgeting",
+      "financial-model"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "💰",
+    "role": "pm",
+    "needs": [
+      "current financial data"
+    ]
+  },
+  {
+    "id": "biz-sales-strategy",
+    "source": "forgepilot-biz",
+    "title": "Sales Strategy & Pipeline",
+    "description": "Design a sales strategy with territory planning, quota setting, compensation, and forecasting",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Design a sales strategy for {company_name}.\n\n**Product**: {product}\n**Target Market**: {target_market}\n**Current Revenue**: {current_revenue}\n**Sales Team**: {team_size} reps\n\nPlease provide:\n1. **Sales Methodology** — MEDDIC, Challenger, SPIN, Sandler\n2. **Territory Planning** — Account assignments, coverage model\n3. **Quota Setting** — By territory, ramp-up, accelerators\n4. **Compensation Plan** — Base salary, commission tiers, SPIFFs\n5. **Pipeline Management** — Stages, conversion rates, velocity\n6. **Forecasting** — Weighted pipeline, commit, upside\n7. **Tools** — CRM, prospecting, demo, proposal tools\n8. **Training** — Onboarding, product knowledge, objection handling\n\nTarget ARR: {target_arr}\nSales cycle: {sales_cycle}\nCompetitors: {competitors}",
+    "variables": [
+      "company_name",
+      "product",
+      "target_market",
+      "current_revenue",
+      "team_size",
+      "target_arr",
+      "sales_cycle",
+      "competitors"
+    ],
+    "tags": [
+      "sales",
+      "revenue",
+      "pipeline",
+      "compensation"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📊",
+    "role": "pm",
+    "needs": [
+      "sales history data"
+    ]
+  },
+  {
+    "id": "biz-marketing-campaign",
+    "source": "forgepilot-biz",
+    "title": "Marketing Campaign Planning",
+    "description": "Plan multi-channel marketing campaigns with budget allocation, content strategy, and ROI tracking",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Plan a marketing campaign for {company_name}.\n\n**Campaign Goal**: {campaign_goal}\n**Target Audience**: {target_audience}\n**Budget**: {budget}\n**Duration**: {duration}\n\nPlease design:\n1. **Channel Mix** — Digital ads, content, email, events, PR\n2. **Budget Allocation** — % per channel, expected CPC/CPL\n3. **Content Strategy** — Blog, whitepapers, videos, webinars\n4. **Email Sequences** — Drip campaigns, segmentation, A/B testing\n5. **Social Media** — Platforms, posting schedule, engagement tactics\n6. **SEO/SEM** — Keywords, landing pages, PPC strategy\n7. **Measurement** — KPIs, attribution model, dashboard\n8. **Timeline** — Pre-launch, launch, post-launch phases\n\nTarget metrics: {target_metrics}\nExisting collateral: {existing_collateral}\nSeasonal factors: {seasonal_factors}",
+    "variables": [
+      "company_name",
+      "campaign_goal",
+      "target_audience",
+      "budget",
+      "duration",
+      "target_metrics",
+      "existing_collateral",
+      "seasonal_factors"
+    ],
+    "tags": [
+      "marketing",
+      "campaign",
+      "digital",
+      "content"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📢",
+    "role": "pm",
+    "needs": [
+      "audience data"
+    ]
+  },
+  {
+    "id": "biz-bi-analytics",
+    "source": "forgepilot-biz",
+    "title": "BI & Analytics Strategy",
+    "description": "Design a business intelligence strategy with data warehouse architecture, dashboard design, and governance",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Design a BI strategy for {company_name}.\n\n**Data Sources**: {data_sources}\n**Current Tools**: {current_tools}\n**Users**: {user_count} analysts\n**Budget**: {budget}\n\nPlease design:\n1. **Data Warehouse** — Architecture, schema design, ETL/ELT pipeline\n2. **Tool Stack** — Ingestion, storage, transformation, visualization\n3. **Dashboard Portfolio** — Executive, operational, analytical views\n4. **Data Governance** — Ownership, quality rules, access control\n5. **Metrics Framework** — KPIs by department, OKR alignment\n6. **Self-Service** — Data catalog, training, sandbox environments\n7. **Automation** — Scheduled reports, alerts, anomaly detection\n8. **Roadmap** — Quick wins vs strategic initiatives\n\nTech stack preferences: {tech_preferences}\nCompliance requirements: {compliance_reqs}",
+    "variables": [
+      "company_name",
+      "data_sources",
+      "current_tools",
+      "user_count",
+      "budget",
+      "tech_preferences",
+      "compliance_reqs"
+    ],
+    "tags": [
+      "bi",
+      "analytics",
+      "data-warehouse",
+      "dashboard"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📊",
+    "role": "architect",
+    "needs": [
+      "data source inventory"
+    ]
+  },
+  {
+    "id": "biz-project-management",
+    "source": "forgepilot-biz",
+    "title": "Project Management Framework",
+    "description": "Set up project management methodology with governance, resource planning, and risk tracking",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Establish a project management framework for {project_name}.\n\n**Scope**: {project_scope}\n**Team**: {team_size} members\n**Timeline**: {timeline}\n**Methodology**: {methodology} (Agile/Waterfall/Hybrid)\n\nPlease create:\n1. **Project Charter** — Objectives, scope, stakeholders, budget\n2. **WBS** — Work breakdown structure with deliverables\n3. **Schedule** — Milestones, dependencies, critical path\n4. **Resource Plan** — Allocation, skills matrix, hiring needs\n5. **Risk Register** — Top 10 risks with P/I matrix, mitigation\n6. **Communication Plan** — Cadence, channels, reporting\n7. **Quality Gates** — Review points, acceptance criteria\n8. **Governance** — Steering committee, escalation, change control\n\nBudget: {budget}\nStakeholders: {stakeholders}",
+    "variables": [
+      "project_name",
+      "project_scope",
+      "team_size",
+      "timeline",
+      "methodology",
+      "budget",
+      "stakeholders"
+    ],
+    "tags": [
+      "project-management",
+      "agile",
+      "governance",
+      "planning"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📋",
+    "role": "pm",
+    "needs": [
+      "project charter draft"
+    ]
+  },
+  {
+    "id": "biz-lean-process",
+    "source": "forgepilot-biz",
+    "title": "Lean & Process Improvement",
+    "description": "Analyze and optimize business processes using Lean, Six Sigma, and value stream mapping",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Optimize business processes at {company_name} using Lean/Six Sigma.\n\n**Process to improve**: {process_name}\n**Current state**: {current_state}\n**Pain points**: {pain_points}\n**Team**: {team_size}\n\nPlease provide:\n1. **Value Stream Map** — Current vs future state, cycle time, waste\n2. **Waste Analysis** — 7 wastes (TIMWOOD): defects, overproduction, waiting, non-utilized talent, transportation, inventory, motion, extra-processing\n3. **Root Cause** — 5 Whys, fishbone diagram analysis\n4. **Kaizen Plan** — Quick wins (1 week), medium (1 month), strategic (3 months)\n5. **Metrics** — Lead time, takt time, throughput, first-pass yield\n6. **Standard Work** — SOP templates, visual management\n7. **Implementation** — Pilot area, rollout plan, change management\n8. **Sustain** — Audit cadence, KPI dashboards, continuous improvement culture\n\nTarget improvement: {target_improvement}%\nBudget: {budget}",
+    "variables": [
+      "company_name",
+      "process_name",
+      "current_state",
+      "pain_points",
+      "team_size",
+      "target_improvement",
+      "budget"
+    ],
+    "tags": [
+      "lean",
+      "six-sigma",
+      "process-improvement",
+      "kaizen"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "⚙️",
+    "role": "pm",
+    "needs": [
+      "process documentation"
+    ]
+  },
+  {
+    "id": "biz-okr-framework",
+    "source": "forgepilot-biz",
+    "title": "OKR Framework Setup",
+    "description": "Define OKRs aligned to company strategy with cascading goals, tracking cadence, and scoring",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Set up OKRs for {company_name}.\n\n**Company Vision**: {company_vision}\n**Annual Priorities**: {annual_priorities}\n**Quarter**: {quarter}\n**Departments**: {departments}\n\nPlease generate:\n1. **Company OKRs** — 3-5 objectives with 3-5 key results each\n2. **Departmental OKRs** — Cascaded from company, specific per team\n3. **Individual OKRs** — Template for personal alignment\n4. **Scoring System** — 0-1.0 scale, confidence ratings\n5. **Tracking Cadence** — Weekly check-in, monthly review, quarterly grading\n6. **Tooling** — Spreadsheet, dedicated tool, or internal system\n7. **Alignment Check** — Cross-department dependencies, conflicts\n8. **Best Practices** — Stretch goals, aspirational vs committed, moonshots\n\nPrevious quarter results: {previous_results}\nAnnual targets: {annual_targets}",
+    "variables": [
+      "company_name",
+      "company_vision",
+      "annual_priorities",
+      "quarter",
+      "departments",
+      "previous_results",
+      "annual_targets"
+    ],
+    "tags": [
+      "okr",
+      "goals",
+      "strategy",
+      "alignment"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🎯",
+    "role": "pm",
+    "needs": [
+      "company strategy document"
+    ]
+  },
+  {
+    "id": "biz-board-reporting",
+    "source": "forgepilot-biz",
+    "title": "Board Reporting & Governance",
+    "description": "Prepare board reports with financial performance, strategic updates, risk overview, and recommendations",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Prepare a board report for {company_name}.\n\n**Period**: {report_period}\n**Audience**: Board of Directors ({board_size} members)\n**Key Topics**: {key_topics}\n\nPlease produce:\n1. **Executive Summary** — 1-page overview with RAG status\n2. **Financial Performance** — Revenue, EBITDA, cash, variance to plan\n3. **Strategic Initiatives** — Progress vs roadmap, milestones\n4. **Operational Metrics** — Key KPIs with trends and benchmarks\n5. **Risk & Compliance** — Top risks, mitigation, regulatory updates\n6. **People & Culture** — Headcount, retention, DEI, engagement\n7. **Market Update** — Competitive landscape, macro trends\n8. **Recommendations** — Decisions needed, proposals for vote\n\nFormat: {report_format}\nPreviously raised items: {previous_items}\nAttachments: {attachments}",
+    "variables": [
+      "company_name",
+      "report_period",
+      "board_size",
+      "key_topics",
+      "report_format",
+      "previous_items",
+      "attachments"
+    ],
+    "tags": [
+      "board",
+      "governance",
+      "reporting",
+      "compliance"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📄",
+    "role": "pm",
+    "needs": [
+      "financial data",
+      "KPI dashboard"
+    ]
+  },
+  {
+    "id": "biz-risk-management",
+    "source": "forgepilot-biz",
+    "title": "Enterprise Risk Management",
+    "description": "Develop risk management framework with identification, assessment, controls, and monitoring",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Establish a risk management framework for {company_name} in {industry}.\n\n**Risk Categories**: {risk_categories}\n**Current Controls**: {existing_controls}\n**Risk Appetite**: {risk_appetite}\n\nPlease generate:\n1. **Risk Register** — Category, description, likelihood, impact, RPN\n2. **Risk Assessment Matrix** — 5x5 heatmap, threshold definitions\n3. **Control Framework** — Preventive, detective, corrective controls\n4. **Response Planning** — Avoid, mitigate, transfer, accept\n5. **Monitoring** — KRIs, trigger points, review cadence\n6. **Incident Response** — Escalation, communication, remediation\n7. **Reporting** — Dashboard, board reporting, regulator submissions\n8. **Review Cycle** — Quarterly refresh, annual deep-dive\n\nRegulatory requirements: {regulatory_reqs}\nCompliance standards: {compliance_standards}",
+    "variables": [
+      "company_name",
+      "industry",
+      "risk_categories",
+      "existing_controls",
+      "risk_appetite",
+      "regulatory_reqs",
+      "compliance_standards"
+    ],
+    "tags": [
+      "risk-management",
+      "compliance",
+      "audit",
+      "governance"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🛡️",
+    "role": "pm",
+    "needs": [
+      "risk appetite statement"
+    ]
+  },
+  {
+    "id": "biz-supply-chain",
+    "source": "forgepilot-biz",
+    "title": "Supply Chain Optimization",
+    "description": "Optimize supply chain operations including procurement, inventory, logistics, and supplier management",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Optimize supply chain for {company_name}.\n\n**Current State**:\n- Suppliers: {supplier_count}\n- SKUs: {sku_count}\n- Warehouses: {warehouse_count}\n- Annual volume: {annual_volume}\n\nPlease design:\n1. **Procurement Strategy** — Sourcing, supplier segmentation, negotiation\n2. **Inventory Management** — ABC analysis, safety stock, EOQ, JIT\n3. **Logistics Network** — Warehouse location, routing, carrier mix\n4. **Demand Forecasting** — Statistical models, seasonality, collaboration\n5. **Supplier Scorecard** — Quality, delivery, cost, sustainability\n6. **Technology** — WMS, TMS, procurement platform, IoT tracking\n7. **Risk Mitigation** — Dual sourcing, buffer stock, supplier diversity\n8. **Sustainability** — Carbon footprint, circular economy, compliance\n\nTarget cost reduction: {target_reduction}%\nCurrent pain points: {pain_points}",
+    "variables": [
+      "company_name",
+      "supplier_count",
+      "sku_count",
+      "warehouse_count",
+      "annual_volume",
+      "target_reduction",
+      "pain_points"
+    ],
+    "tags": [
+      "supply-chain",
+      "logistics",
+      "procurement",
+      "inventory"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🚚",
+    "role": "architect",
+    "needs": [
+      "supply chain data"
+    ]
+  },
+  {
+    "id": "biz-customer-support",
+    "source": "forgepilot-biz",
+    "title": "Customer Support Operations",
+    "description": "Design customer support operations with ticketing system, SLAs, knowledge base, and quality assurance",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Design customer support operations for {company_name}.\n\n**Product**: {product}\n**Customer Base**: {customer_count}\n**Current Volume**: {ticket_volume} tickets/month\n**Channels**: {support_channels}\n\nPlease design:\n1. **Tiered Support Model** — L1 (self-service), L2 (agent), L3 (specialist)\n2. **Ticketing System** — Tool selection, workflow, automation rules\n3. **SLA Framework** — Severity levels, response/resolution times, escalation\n4. **Knowledge Base** — Article structure, search optimization, lifecycle\n5. **Quality Assurance** — Scorecard, calibration, coaching program\n6. **Team Structure** — Ratios, shifts, skill-based routing\n7. **Metrics & KPIs** — CSAT, FRT, FCR, AHT, CES, NPS\n8. **Self-Service** — Chatbot, FAQ, community forum, video tutorials\n\nBudget: {budget}\nCurrent CSAT: {current_csat}\nTarget CSAT: {target_csat}",
+    "variables": [
+      "company_name",
+      "product",
+      "customer_count",
+      "ticket_volume",
+      "support_channels",
+      "budget",
+      "current_csat",
+      "target_csat"
+    ],
+    "tags": [
+      "customer-support",
+      "service",
+      "csat",
+      "operations"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🎁",
+    "role": "pm",
+    "needs": [
+      "support metrics history"
+    ]
+  },
+  {
+    "id": "biz-compliance-audit",
+    "source": "forgepilot-biz",
+    "title": "Compliance & Audit Program",
+    "description": "Design compliance program covering regulatory requirements, internal controls, and audit readiness",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Design a compliance program for {company_name} in {industry}.\n\n**Jurisdictions**: {jurisdictions}\n**Regulations**: {regulations}\n**Company Size**: {company_size} employees\n\nPlease develop:\n1. **Regulatory Map** — Applicable laws, deadlines, penalties\n2. **Compliance Framework** — Policies, procedures, controls\n3. **Internal Controls** — Segregation of duties, approval matrix, monitoring\n4. **Audit Program** — Scope, frequency, checklists, sampling\n5. **Training** — Role-based courses, certifications, awareness campaigns\n6. **Reporting** — Compliance dashboards, regulator submissions, board reporting\n7. **Incident Management** — Whistleblowing, investigation, remediation\n8. **Technology** — GRC platform, automated controls, monitoring tools\n\nAudit committee: {audit_committee}\nPrevious findings: {previous_findings}",
+    "variables": [
+      "company_name",
+      "industry",
+      "jurisdictions",
+      "regulations",
+      "company_size",
+      "audit_committee",
+      "previous_findings"
+    ],
+    "tags": [
+      "compliance",
+      "audit",
+      "regulatory",
+      "internal-controls"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "📝",
+    "role": "pm",
+    "needs": [
+      "regulatory requirements"
+    ]
+  },
+  {
+    "id": "biz-pricing-strategy",
+    "source": "forgepilot-biz",
+    "title": "Pricing Strategy & Optimization",
+    "description": "Develop pricing models including value-based pricing, tiering, discounts, and price elasticity analysis",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Develop a pricing strategy for {product_name} at {company_name}.\n\n**Market**: {target_market}\n**Competitors**: {competitors}\n**Cost Structure**:\n- COGS: {cogs}\n- Fixed costs: {fixed_costs}\n- Target margin: {target_margin}%\n\nPlease provide:\n1. **Pricing Models** — Subscription, usage-based, tiered, freemium, enterprise\n2. **Price Points** — Recommended prices with rationale\n3. **Tiering Strategy** — Feature differentiation, limits, upgrade paths\n4. **Discount Framework** — Volume, annual, promotional, channel\n5. **Price Elasticity** — Demand sensitivity, optimal pricing point\n6. **Competitive Analysis** — Price positioning map, value comparison\n7. **Grandfathering** — Existing customer migration, retention\n8. **Experimentation** — A/B testing plan, metrics, iteration\n\nCustomer segments: {customer_segments}\nAnnual revenue target: {revenue_target}",
+    "variables": [
+      "product_name",
+      "company_name",
+      "target_market",
+      "competitors",
+      "cogs",
+      "fixed_costs",
+      "target_margin",
+      "customer_segments",
+      "revenue_target"
+    ],
+    "tags": [
+      "pricing",
+      "monetization",
+      "revenue",
+      "strategy"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "💵",
+    "role": "pm",
+    "needs": [
+      "cost data",
+      "competitor prices"
+    ]
+  },
+  {
+    "id": "biz-ma-due-diligence",
+    "source": "forgepilot-biz",
+    "title": "M&A Due Diligence",
+    "description": "Conduct M&A due diligence covering financial, legal, technical, operational, and cultural aspects",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Conduct due diligence for {target_company} acquisition by {acquirer}.\n\n**Deal Size**: {deal_size}\n**Industry**: {industry}\n**Timeline**: {timeline}\n**Team**: {team_members}\n\nPlease produce:\n1. **Financial DD** — Revenue quality, margins, cash flow, liabilities, projections\n2. **Legal DD** — Contracts, IP, litigation, regulatory, employment\n3. **Technical DD** — Architecture, tech debt, team, scalability\n4. **Operational DD** — Processes, suppliers, customers, facilities\n5. **Cultural DD** — Values, management style, retention risk\n6. **Synergy Analysis** — Cost savings, revenue upside, timeline\n7. **Risk Assessment** — Deal-breakers, integration risks, mitigation\n8. **Recommendation** — Proceed, renegotiate, or walk away\n\nAreas of focus: {focus_areas}\nAny red flags: {red_flags}",
+    "variables": [
+      "target_company",
+      "acquirer",
+      "deal_size",
+      "industry",
+      "timeline",
+      "team_members",
+      "focus_areas",
+      "red_flags"
+    ],
+    "tags": [
+      "ma",
+      "due-diligence",
+      "acquisition",
+      "valuation"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🔍",
+    "role": "architect",
+    "needs": [
+      "target company data"
+    ]
+  },
+  {
+    "id": "biz-partner-channel",
+    "source": "forgepilot-biz",
+    "title": "Partnership & Channel Program",
+    "description": "Design partner programs with tiers, incentives, enablement, and co-selling strategies",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Design a partner program for {company_name}.\n\n**Product**: {product}\n**Partner Types**: {partner_types}\n**Current Partners**: {current_partners}\n\nPlease design:\n1. **Partner Tiers** — Bronze/Silver/Gold/Platinum criteria and benefits\n2. **Incentives** — Margins, rebates, MDF, SPIFFs, renewal commissions\n3. **Enablement** — Training, certification, sales tools, demo environments\n4. **Co-selling** — Joint pipeline, deal registration, lead sharing\n5. **Marketing** — Co-branded materials, joint events, MDF programs\n6. **Portal** — Deal registration, training, collateral, reporting\n7. **Performance Management** — KPIs, quarterly reviews, termination criteria\n8. **Legal** — Partner agreement, compliance, data protection\n\nTarget: {target_partners} partners in {timeline}\nBudget: {budget}",
+    "variables": [
+      "company_name",
+      "product",
+      "partner_types",
+      "current_partners",
+      "target_partners",
+      "timeline",
+      "budget"
+    ],
+    "tags": [
+      "partners",
+      "channel",
+      "alliances",
+      "ecosystem"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🤝",
+    "role": "pm",
+    "needs": [
+      "partner agreement template"
+    ]
+  },
+  {
+    "id": "biz-data-integration",
+    "source": "forgepilot-biz",
+    "title": "Data Integration & ETL Pipeline",
+    "description": "Design enterprise data integration pipelines connecting ERP, CRM, HR, and external data sources",
+    "category": "manage",
+    "sdlc_phase": "Manage",
+    "template": "Design a data integration architecture for {company_name}.\n\n**Source Systems**:\n- ERP: {erp_system}\n- CRM: {crm_system}\n- HRIS: {hris_system}\n- Other: {other_systems}\n\n**Data Volume**: {data_volume}/day\n**Latency Requirements**: {latency_req}\n\nPlease design:\n1. **Integration Architecture** — Batch vs streaming, hub-spoke vs mesh\n2. **ETL/ELT Pipeline** — Extract, transform, load strategy\n3. **Data Mapping** — Schema mapping, transformation rules, error handling\n4. **Data Quality** — Validation, dedup, enrichment, monitoring\n5. **Scheduling** — Sync frequency, dependency management, retry logic\n6. **Error Handling** — Dead letter queue, alerting, reprocessing\n7. **Monitoring** — Data freshness, volume trends, failure rates\n8. **Security** — Encryption, PII masking, access control, audit\n\nTech stack: {tech_stack}\nCloud platform: {cloud_platform}",
+    "variables": [
+      "company_name",
+      "erp_system",
+      "crm_system",
+      "hris_system",
+      "other_systems",
+      "data_volume",
+      "latency_req",
+      "tech_stack",
+      "cloud_platform"
+    ],
+    "tags": [
+      "data-integration",
+      "etl",
+      "pipeline",
+      "erp",
+      "crm"
+    ],
+    "providers": [
+      "any",
+      "claude",
+      "chatgpt",
+      "opencode"
+    ],
+    "icon": "🔗",
+    "role": "architect",
+    "needs": [
+      "system inventory"
+    ]
+  }
+]
