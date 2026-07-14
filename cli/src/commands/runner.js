@@ -1,5 +1,8 @@
 const logger = require('../utils/logger');
 
+// Handle pkg binary
+const baseDir = global.__forgepilot_pkg_base || require('path').join(__dirname, '..', '..', '..');
+
 function sanitizeArg(name, val) {
   if (val === undefined || val === null) return null;
   return String(val).replace(/[<>'"`;]/g, '');
@@ -8,7 +11,7 @@ function sanitizeArg(name, val) {
 function loadCommands(category, name) {
   const { readFileSync, existsSync } = require('fs');
   const path = require('path');
-  const cmdPath = path.join(__dirname, '..', '..', '..', 'components', 'commands', name, 'commands.json');
+  const cmdPath = path.join(baseDir, 'components', 'commands', name, 'commands.json');
   if (!existsSync(cmdPath)) { logger.warn(`[Runner] No commands.json at ${cmdPath}`); return []; }
   try { const data = JSON.parse(readFileSync(cmdPath, 'utf-8')); return data; }
   catch (e) { logger.error(`[Runner] Failed to parse commands.json: ${e.message}`); return []; }

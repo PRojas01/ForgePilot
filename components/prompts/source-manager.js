@@ -3,8 +3,10 @@ const path = require('path');
 const https = require('https');
 const http = require('http');
 
-const SOURCES_FILE = path.join(__dirname, 'sources.json');
-const PROMPTS_FILE = path.join(__dirname, 'prompts-dock.json');
+// Handle pkg binary
+const baseDir = global.__forgepilot_pkg_base || __dirname;
+const SOURCES_FILE = path.join(baseDir, 'sources.json');
+const PROMPTS_FILE = path.join(baseDir, 'prompts-dock.json');
 
 const DEFAULT_SOURCES = [
   { name: 'claude-prompt-library', url: 'https://github.com/anthropics/anthropic-cookbook/tree/main/prompts', type: 'github-repo-dir', enabled: true, max_items: 0, lastFetched: null },

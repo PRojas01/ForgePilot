@@ -15,7 +15,9 @@ const fs = require('fs');
 const path = require('path');
 const { SOURCES, fetchSource } = require('./sources');
 
-const COMPONENTS_DIR = path.join(__dirname, '..', '..', '..', 'components');
+// Handle pkg binary
+const baseDir = global.__forgepilot_pkg_base || path.join(__dirname, '..', '..', '..');
+const COMPONENTS_DIR = path.join(baseDir, 'components');
 
 // Terms that signal industrial relevance; weight is added per match.
 const RELEVANCE_TERMS = {

@@ -1,7 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const PROMPTS_FILE = path.join(__dirname, '..', '..', '..', 'components', 'prompts', 'prompts-dock.json');
+// Handle pkg binary
+const baseDir = global.__forgepilot_pkg_base || path.join(__dirname, '..', '..', '..');
+const PROMPTS_FILE = path.join(baseDir, 'components', 'prompts', 'prompts-dock.json');
 const PROVIDERS = ['any', 'claude', 'chatgpt', 'copilot', 'opencode'];
 const SDLC_PHASES = ['Discover', 'Design', 'Build', 'Ship', 'Operate', 'General', 'Manage'];
 const CATEGORIES = ['discover', 'design', 'build', 'ship', 'operate', 'general', 'manage'];

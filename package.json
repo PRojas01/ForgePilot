@@ -1,10 +1,31 @@
 {
   "name": "forgepilot",
   "version": "1.2.0",
-  "description": "AI-Powered Industrial Process Automation Framework \u2014 Open-source CLI and component marketplace for PLCs, SCADA, and IIoT",
+  "description": "AI-Powered Industrial Process Automation Framework — Open-source CLI and component marketplace for PLCs, SCADA, and IIoT",
   "main": "cli/src/index.js",
   "bin": {
     "forgepilot": "cli/bin/forgepilot"
+  },
+  "pkg": {
+    "targets": [
+      "node18-linux-x64",
+      "node18-linux-arm64",
+      "node18-macos-x64",
+      "node18-macos-arm64",
+      "node18-win-x64"
+    ],
+    "outputPath": "dist",
+    "assets": [
+      "components/**/*",
+      "templates/**/*",
+      "library/**/*",
+      "docs/**/*",
+      "cli/src/**/*.json"
+    ],
+    "scripts": [
+      "cli/src/**/*.js"
+    ],
+    "compression": "gzip"
   },
   "directories": {
     "doc": "docs",
@@ -17,7 +38,12 @@
     "test:all": "node tests/run.js && node tests/web/api.test.js",
     "lint": "node cli/src/utils/lint.js",
     "prepublishOnly": "npm run lint && npm run test:all",
-    "postinstall": "node -e \"try{require('fs').existsSync('.forgepilot')||console.log('Run \\\"forgepilot init\\\" to get started.')}catch(e){}\""
+    "postinstall": "node -e \"try{require('fs').existsSync('.forgepilot')||console.log('Run \\\"forgepilot init\\\" to get started.')}catch(e){}\"",
+    "build": "node scripts/build-binaries.js",
+    "build:linux": "node scripts/build-binaries.js --platform linux",
+    "build:mac": "node scripts/build-binaries.js --platform mac",
+    "build:win": "node scripts/build-binaries.js --platform win",
+    "build:all": "node scripts/build-binaries.js --all"
   },
   "keywords": [
     "industrial-automation",

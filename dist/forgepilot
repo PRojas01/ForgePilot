@@ -1,0 +1,4 @@
+#!/bin/bash
+# ForgePilot Portable Launcher
+DIR="$(cd "$(dirname "$0")" && pwd)"
+exec "$DIR/forgepilot-linux-x64" "$@"

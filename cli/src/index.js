@@ -4,7 +4,11 @@ const fs = require('fs');
 const path = require('path');
 
 const VERSION = '1.2.0';
-const COMPONENTS_DIR = path.join(__dirname, '..', '..', 'components');
+
+// Handle pkg binary: assets are in /snapshot/ForgePilot/
+// global.__forgepilot_pkg_base is set by the pkg entry point
+const baseDir = global.__forgepilot_pkg_base || path.join(__dirname, '..', '..');
+const COMPONENTS_DIR = path.join(baseDir, 'components');
 const { createContext } = require('./context');
 const { loadCommands, executeCommand } = require('./commands/runner');
 const prompts = require('./commands/prompts');

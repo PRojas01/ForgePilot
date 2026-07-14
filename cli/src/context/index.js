@@ -80,7 +80,9 @@ function createMCPContext(config = {}) {
 }
 
 function createFileContext(config = {}) {
-  const settingsDir = path.join(__dirname, '..', '..', 'components', 'settings');
+  // Handle pkg binary
+  const baseDir = global.__forgepilot_pkg_base || path.join(__dirname, '..', '..');
+  const settingsDir = path.join(baseDir, 'components', 'settings');
   const plant = createPlantContext('file', config);
   const metrics = createMetricsContext('file', config);
   const alarms = createAlarmContext('file', config);
