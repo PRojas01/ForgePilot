@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const { exec } = require('child_process');
 const { scanComponents, getComponent, searchComponents, getStats, CATEGORIES } = require('./api/registry');
 const runtime = require('./api/runtime');
 const prompts = require('../cli/src/commands/prompts');
@@ -273,6 +274,31 @@ app.get('/api/provider/detectable', (req, res) => {
   try {
     res.json({ ok: true, providers: providerDetector.getDetectableProviders() });
   } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ── Install Check API ─────────────────────────────────────────────────────
+
+app.get('/api/install/check', (req, res) => {
+  const checks = { node: false, npm: false, forgepilot: false, nodeVersion: '' };
+  let pending = 3;
+
+  exec('node --version', { timeout: 5000 }, (err, stdout) => {
+    if (!err && stdout) {
+      checks.node = true;
+      checks.nodeVersion = stdout.trim().replace(/^v/, '');
+    }
+    if (--pending === 0) res.json(checks);
+  });
+
+  exec('npm --version', { timeout: 5000 }, (err, stdout) => {
+    if (!err && stdout) checks.npm = true;
+    if (--pending === 0) res.json(checks);
+  });
+
+  exec('forgepilot --version', { timeout: 5000 }, (err, stdout) => {
+    if (!err && stdout) checks.forgepilot = true;
+    if (--pending === 0) res.json(checks);
+  });
 });
 
 // ── API 404 ─────────────────────────────────────────────────────────────────
