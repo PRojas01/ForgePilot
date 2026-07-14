@@ -670,10 +670,8 @@ function showDockDetail(id) {
     </div>
     <div class="dock-template">${escapeHTML(p.template)}</div>
     <div class="dock-actions">
-      ${detectedProvider && p.providers.includes(detectedProvider) || p.providers.includes('any')
-        ? `<button class="btn btn-primary" onclick="deployFromDock('${p.id}','${detectedProvider}')">${getProviderEmoji(detectedProvider)} Deploy to ${detectedLabel}</button>`
-        : `<button class="btn btn-primary" onclick="deployFromDock('${p.id}','claude')">\uD83D\uDE80 Deploy to Claude</button>`}
-      <button class="btn btn-outline" onclick="copyToClipboard(this)">\uD83D\uDCCB Copy Template</button>
+      <button class="btn btn-primary" onclick="openAIDeploy('${p.id}')">🚀 Send to AI</button>
+      <button class="btn btn-outline" onclick="copyToClipboard(this)">📋 Copy Template</button>
     </div>`;
   if (!detectedProvider) {
     detail.innerHTML += `<div style="margin-top:.5rem;font-size:.72rem;color:#64748b">Tip: run "forgepilot detect" or enable provider detection in sources.</div>`;
@@ -693,11 +691,20 @@ async function deployFromDock(id, provider) {
     const r = await fetch(`${API}/prompts/deploy/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider }) });
     const data = await r.json();
     if (data.ok) {
-      showToast(`\u2705 "${data.result.title}" formatted for ${data.result.provider}. Copied to console.`);
+      showToast(`✅ "${data.result.title}" formatted for ${data.result.provider}. Copied to console.`);
       console.log(data.result.formatted);
     } else {
       showToast(`Error: ${data.error}`);
     }
+  } catch (e) { showToast(`Error: ${e.message}`); }
+}
+
+function openAIDeploy(id) {
+  const p = allPrompts.find(x => x.id === id);
+  if (p && window.ForgeDeploy) {
+    window.ForgeDeploy.show(p);
+  }
+}
   } catch (e) { showToast(`Error: ${e.message}`); }
 }
 
