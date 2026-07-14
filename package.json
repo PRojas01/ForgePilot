@@ -43,6 +43,7 @@
     "build:linux": "node scripts/build-bun.js --platform linux",
     "build:mac": "node scripts/build-bun.js --platform mac",
     "build:win": "node scripts/build-bun.js --platform win",
+    "build:win-installer": "node installer/windows/build-installer.js",
     "build:all": "node scripts/build-bun.js --all"
   },
   "keywords": [
