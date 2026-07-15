@@ -6,797 +6,720 @@
 <title>ForgePilot — Quick Access</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  
   :root {
-    --bg: #0f172a;
-    --surface: #1e293b;
-    --border: rgba(255,255,255,.08);
-    --text: #e2e8f0;
-    --text-dim: #94a3b8;
-    --primary: #f59e0b;
-    --success: #22c55e;
+    --bg: #0f172a; --surface: #1e293b; --surface2: #283548;
+    --border: rgba(255,255,255,.08); --text: #e2e8f0;
+    --text-dim: #94a3b8; --primary: #f59e0b; --primary-dim: #d97706;
+    --success: #22c55e; --error: #ef4444;
   }
-  
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     background: transparent;
     color: var(--text);
-    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2rem;
+    padding: 1rem;
+    overflow: hidden;
   }
-  
-  /* Dock Container */
   .dock {
-    width: 420px;
-    max-height: 80vh;
+    width: 90px;
+    max-height: 90vh;
     background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 20px;
     box-shadow: 0 25px 80px rgba(0,0,0,.6);
-    overflow: hidden;
     display: flex;
     flex-direction: column;
-  }
-  
-  /* Header */
-  .dock-header {
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--border);
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-  }
-  
-  .dock-title {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    font-weight: 700;
-    font-size: .95rem;
-  }
-  
-  .dock-title span:first-child { font-size: 1.2rem; }
-  
-  .version {
-    font-size: .65rem;
-    color: var(--text-dim);
-    background: rgba(255,255,255,.05);
-    padding: .2rem .5rem;
-    border-radius: 4px;
-  }
-  
-  /* Provider Badge */
-  .provider-badge {
-    position: fixed;
-    top: 1.5rem;
-    right: 1.5rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: .5rem 1rem;
-    border-radius: 20px;
-    font-size: .75rem;
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    cursor: pointer;
-    transition: all .2s;
-  }
-  
-  .provider-badge:hover {
-    border-color: var(--primary);
-    box-shadow: 0 0 20px rgba(245,158,11,.2);
-  }
-  
-  .provider-badge .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--success);
-  }
-  
-  /* Search */
-  .search-section {
-    padding: .75rem 1.25rem;
-    border-bottom: 1px solid var(--border);
-  }
-  
-  .search-wrapper {
+    padding: .75rem .5rem;
+    gap: .25rem;
     position: relative;
+    transition: width .2s ease;
   }
-  
-  .search-wrapper .icon {
+  .dock.expanded { width: 320px; }
+
+  /* Category icons */
+  .cat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all .15s;
+    position: relative;
+    border: 1px solid transparent;
+    gap: 2px;
+  }
+  .cat-icon:hover { background: var(--surface); border-color: var(--border); transform: scale(1.08); }
+  .cat-icon.active { background: var(--surface); border-color: var(--primary); }
+  .cat-icon .emoji { font-size: 1.4rem; line-height: 1; }
+  .cat-icon .label { font-size: .5rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: .03em; text-align: center; }
+  .cat-icon .count {
     position: absolute;
-    left: .75rem;
+    top: 4px;
+    right: 4px;
+    background: var(--primary);
+    color: #000;
+    font-size: .5rem;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 1px 4px;
+    min-width: 14px;
+    text-align: center;
+  }
+
+  /* Divider */
+  .divider { width: 36px; height: 1px; background: var(--border); margin: .3rem 0; }
+
+  /* Tooltip badge */
+  .cat-icon .tooltip {
+    position: absolute;
+    left: 60px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: .85rem;
-    opacity: .5;
-  }
-  
-  .search-input {
-    width: 100%;
-    padding: .6rem .75rem .6rem 2.25rem;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    color: var(--text);
-    font-size: .85rem;
-    outline: none;
-    transition: border-color .2s;
-  }
-  
-  .search-input:focus {
-    border-color: var(--primary);
-  }
-  
-  .search-input::placeholder { color: var(--text-dim); }
-  
-  /* Prompt List */
-  .prompt-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: .75rem;
-  }
-  
-  .prompt-list::-webkit-scrollbar { width: 4px; }
-  .prompt-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 2px; }
-  
-  /* Phase Groups */
-  .phase-group {
-    margin-bottom: 1rem;
-  }
-  
-  .phase-label {
-    font-size: .65rem;
-    text-transform: uppercase;
-    letter-spacing: .08em;
-    color: var(--text-dim);
-    padding: .35rem .5rem;
-    font-weight: 600;
-  }
-  
-  /* Prompt Card */
-  .prompt-card {
-    background: rgba(255,255,255,.02);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: .75rem;
-    margin-bottom: .4rem;
-    cursor: pointer;
-    transition: all .2s;
-    display: flex;
-    align-items: flex-start;
-    gap: .6rem;
-  }
-  
-  .prompt-card:hover {
-    background: rgba(245,158,11,.08);
-    border-color: rgba(245,158,11,.3);
-    transform: translateX(2px);
-  }
-  
-  .prompt-icon {
-    font-size: 1.1rem;
-    line-height: 1;
-    margin-top: 2px;
-  }
-  
-  .prompt-info {
-    flex: 1;
-    min-width: 0;
-  }
-  
-  .prompt-title {
-    font-weight: 600;
-    font-size: .85rem;
-    margin-bottom: .25rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  
-  .prompt-desc {
-    font-size: .72rem;
-    color: var(--text-dim);
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  
-  .prompt-actions {
-    display: flex;
-    gap: .25rem;
-    opacity: 0;
-    transition: opacity .2s;
-  }
-  
-  .prompt-card:hover .prompt-actions {
-    opacity: 1;
-  }
-  
-  .action-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    border: none;
-    cursor: pointer;
-    font-size: .75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all .2s;
-  }
-  
-  .action-btn.inject {
-    background: var(--primary);
-    color: #000;
-  }
-  
-  .action-btn.copy {
-    background: rgba(255,255,255,.08);
-    color: var(--text-dim);
-  }
-  
-  .action-btn:hover {
-    transform: scale(1.1);
-  }
-  
-  /* Footer */
-  .dock-footer {
-    padding: .75rem 1.25rem;
-    border-top: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    border-radius: 8px;
+    padding: .3rem .6rem;
     font-size: .7rem;
-    color: var(--text-dim);
-  }
-  
-  .shortcuts {
-    display: flex;
-    gap: 1rem;
-  }
-  
-  .shortcut {
-    display: flex;
-    align-items: center;
-    gap: .3rem;
-  }
-  
-  kbd {
-    background: rgba(255,255,255,.08);
-    padding: .15rem .4rem;
-    border-radius: 4px;
-    font-family: monospace;
-    font-size: .65rem;
-  }
-  
-  /* Deploy Modal */
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.8);
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
+    white-space: nowrap;
+    pointer-events: none;
     opacity: 0;
-    visibility: hidden;
-    transition: all .3s;
+    transition: opacity .15s;
+    z-index: 100;
+    color: var(--text);
   }
-  
-  .modal-overlay.show {
-    opacity: 1;
-    visibility: visible;
-  }
-  
-  .modal {
-    width: 90%;
-    max-width: 500px;
+  .cat-icon:hover .tooltip { opacity: 1; }
+
+  /* Expanded panel (slides out from dock) */
+  .panel {
+    position: absolute;
+    left: 80px;
+    top: 0;
+    bottom: 0;
+    width: 240px;
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 1.5rem;
-    transform: scale(.95);
-    transition: transform .3s;
-  }
-  
-  .modal-overlay.show .modal {
-    transform: scale(1);
-  }
-  
-  .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1.25rem;
-  }
-  
-  .modal-title {
-    font-weight: 700;
-    font-size: 1rem;
-  }
-  
-  .modal-close {
-    background: none;
-    border: none;
-    color: var(--text-dim);
-    cursor: pointer;
-    font-size: 1.2rem;
-  }
-  
-  .form-group {
-    margin-bottom: 1rem;
-  }
-  
-  .form-label {
-    display: block;
-    font-size: .75rem;
-    color: var(--text-dim);
-    margin-bottom: .35rem;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-  }
-  
-  .form-select, .form-textarea {
-    width: 100%;
-    padding: .6rem .75rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text);
-    font-size: .85rem;
-    font-family: monospace;
-  }
-  
-  .form-textarea {
-    resize: vertical;
-    min-height: 120px;
-  }
-  
-  .modal-actions {
-    display: flex;
-    gap: .5rem;
-    margin-top: 1.25rem;
-  }
-  
-  .btn {
-    flex: 1;
-    padding: .7rem;
-    border-radius: 8px;
-    border: none;
-    font-weight: 600;
-    font-size: .85rem;
-    cursor: pointer;
-    transition: all .2s;
-  }
-  
-  .btn-primary {
-    background: var(--primary);
-    color: #000;
-  }
-  
-  .btn-outline {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-dim);
-  }
-  
-  .btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0,0,0,.3);
-  }
-  
-  /* Provider Modal */
-  .provider-list {
-    display: grid;
-    gap: .5rem;
-  }
-  
-  .provider-option {
-    padding: .75rem;
-    background: rgba(255,255,255,.02);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    transition: all .2s;
-  }
-  
-  .provider-option:hover {
-    border-color: var(--primary);
-    background: rgba(245,158,11,.05);
-  }
-  
-  .provider-option.selected {
-    border-color: var(--primary);
-    background: rgba(245,158,11,.1);
-  }
-  
-  .provider-icon { font-size: 1.5rem; }
-  
-  .provider-name {
-    font-weight: 600;
-    font-size: .9rem;
-  }
-  
-  .provider-status {
-    font-size: .7rem;
-    color: var(--text-dim);
-  }
-  
-  /* Toast */
-  .toast {
-    position: fixed;
-    bottom: 2rem;
-    left: 50%;
-    transform: translateX(-50%) translateY(100px);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: .6rem 1.25rem;
-    border-radius: 8px;
-    font-size: .8rem;
-    box-shadow: 0 10px 40px rgba(0,0,0,.5);
-    transition: transform .3s;
-    z-index: 2000;
-  }
-  
-  .toast.show { transform: translateX(-50%) translateY(0); }
-  
-  /* Loading */
-  .loading {
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-8px);
+    transition: all .2s ease;
+    z-index: 50;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .panel.visible { opacity: 1; pointer-events: auto; transform: translateX(0); }
+
+  .panel-header {
+    padding: .75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .panel-title { font-size: .8rem; font-weight: 700; display: flex; align-items: center; gap: .4rem; }
+  .panel-count { font-size: .65rem; color: var(--primary); font-weight: 600; }
+  .close-btn { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: .8rem; padding: .2rem; border-radius: 4px; }
+  .close-btn:hover { background: var(--surface); color: var(--text); }
+
+  .panel-search { padding: .5rem .75rem; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .panel-search input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: .35rem .5rem;
+    color: var(--text);
+    font-size: .72rem;
+    outline: none;
+  }
+  .panel-search input:focus { border-color: var(--primary); }
+
+  .panel-list { flex: 1; overflow-y: auto; }
+  .panel-list::-webkit-scrollbar { width: 3px; }
+  .panel-list::-webkit-scrollbar-thumb { background: var(--surface2); }
+
+  .tool-item {
+    padding: .5rem .75rem;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all .1s;
+  }
+  .tool-item:hover { background: var(--surface); border-left-color: var(--primary); }
+  .tool-name { font-size: .75rem; font-weight: 600; margin-bottom: .1rem; }
+  .tool-desc { font-size: .65rem; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tool-source { font-size: .6rem; color: var(--primary); margin-top: .1rem; }
+
+  /* Chat mini-panel */
+  .chat-panel {
+    position: absolute;
+    left: 80px;
+    top: 0;
+    bottom: 0;
+    width: 280px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-8px);
+    transition: all .2s ease;
+    z-index: 50;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    overflow: hidden;
+  }
+  .chat-panel.visible { opacity: 1; pointer-events: auto; transform: translateX(0); }
+
+  .chat-header { padding: .75rem 1rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .chat-header-title { font-size: .8rem; font-weight: 700; }
+  .chat-provider { font-size: .65rem; color: var(--text-dim); }
+
+  .chat-messages { flex: 1; overflow-y: auto; padding: .75rem; display: flex; flex-direction: column; gap: .5rem; }
+  .chat-messages::-webkit-scrollbar { width: 3px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--surface2); }
+  .msg { font-size: .72rem; line-height: 1.4; padding: .4rem .6rem; border-radius: 8px; white-space: pre-wrap; }
+  .msg.user { background: rgba(245,158,11,.15); border: 1px solid rgba(245,158,11,.2); align-self: flex-end; }
+  .msg.assistant { background: var(--surface2); align-self: flex-start; }
+  .msg.error { background: rgba(239,68,68,.1); color: #fca5a5; font-size: .68rem; }
+
+  .chat-input-row { padding: .5rem .75rem; border-top: 1px solid var(--border); display: flex; gap: .4rem; }
+  .chat-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: .4rem .5rem;
+    color: var(--text);
+    font-size: .72rem;
+    outline: none;
+    font-family: inherit;
+    resize: none;
+    min-height: 34px;
+    max-height: 70px;
+  }
+  .chat-input:focus { border-color: var(--primary); }
+  .btn-send {
+    background: var(--primary);
+    border: none;
+    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    display: flex;
     align-items: center;
     justify-content: center;
-    padding: 3rem;
-    color: var(--text-dim);
-    font-size: .85rem;
+    flex-shrink: 0;
+    font-size: .7rem;
   }
-  
-  .spinner {
-    width: 24px;
-    height: 24px;
-    border: 2px solid rgba(255,255,255,.1);
-    border-top-color: var(--primary);
-    border-radius: 50%;
-    animation: spin .8s linear infinite;
-    margin-bottom: .75rem;
+  .btn-send:hover { background: var(--primary-dim); }
+  .btn-send:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* URL input row at bottom of dock */
+  .url-bar {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    margin-top: .25rem;
   }
-  
-  @keyframes spin { to { transform: rotate(360deg); } }
-  
-  /* Empty */
-  .empty {
+  .url-input-row { display: flex; gap: .2rem; }
+  .url-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .35rem .5rem;
+    color: var(--text);
+    font-size: .65rem;
+    outline: none;
+    min-width: 0;
+  }
+  .url-input:focus { border-color: var(--primary); }
+  .url-input::placeholder { color: var(--text-dim); font-size: .6rem; }
+  .btn-add {
+    background: var(--primary);
+    border: none;
+    border-radius: 8px;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-size: .65rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background .15s;
+  }
+  .btn-add:hover { background: var(--primary-dim); }
+  .btn-add:disabled { opacity: .5; cursor: not-allowed; }
+
+  .url-status { font-size: .55rem; color: var(--text-dim); min-height: .8rem; padding: 0 .1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .url-status.error { color: var(--error); }
+  .url-status.success { color: var(--success); }
+
+  /* Status bar */
+  .dock-status {
+    width: 100%;
     text-align: center;
-    padding: 2rem;
+    font-size: .55rem;
     color: var(--text-dim);
-    font-size: .85rem;
+    padding-top: .2rem;
+    border-top: 1px solid var(--border);
+    margin-top: .2rem;
   }
-  
-  /* Responsive */
-  @media (max-width: 480px) {
-    body { padding: 1rem; }
-    .dock { width: 100%; }
+
+  /* Provider bar */
+  .provider-bar {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
   }
+  .provider-btn {
+    width: 100%;
+    font-size: .6rem;
+    padding: .25rem .4rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all .15s;
+    text-align: left;
+  }
+  .provider-btn:hover { border-color: var(--primary); color: var(--text); }
+  .provider-btn.active { background: var(--primary); color: #000; border-color: var(--primary); font-weight: 700; }
+
+  /* API Key modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; z-index: 200; }
+  .modal { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; width: 300px; }
+  .modal h3 { font-size: .85rem; margin-bottom: .2rem; }
+  .modal p { font-size: .68rem; color: var(--text-dim); margin-bottom: .75rem; line-height: 1.4; }
+  .modal input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: .4rem .6rem; color: var(--text); font-size: .75rem; outline: none; margin-bottom: .5rem; }
+  .modal input:focus { border-color: var(--primary); }
+  .modal-actions { display: flex; gap: .4rem; justify-content: flex-end; margin-top: .75rem; }
+  .btn { background: var(--primary); border: none; border-radius: 6px; padding: .4rem .8rem; color: #000; font-size: .72rem; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: var(--primary-dim); }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-dim); }
+  .btn-ghost:hover { background: var(--surface); color: var(--text); }
+
+  .spinner { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin .6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
 
-<!-- Provider Badge -->
-<div class="provider-badge" onclick="showProviderModal()">
-  <span class="dot"></span>
-  <span id="provider-name">Click to set AI</span>
+<div class="dock" id="dock">
+  <!-- Header -->
+  <div class="cat-icon" onclick="openApiKeyModal()" title="Config">
+    <span class="emoji">🔑</span>
+    <span class="label">Keys</span>
+  </div>
+
+  <!-- Category icons -->
+  <div id="categories"></div>
+
+  <!-- URL input -->
+  <div class="url-bar">
+    <div class="url-input-row">
+      <input class="url-input" id="urlInput" placeholder="GitHub URL or npm..." onkeydown="if(event.key==='Enter')exploreUrl()" title="Add source URL">
+      <button class="btn-add" id="addBtn" onclick="exploreUrl()" title="Explore">+</button>
+    </div>
+    <div class="url-status" id="urlStatus"></div>
+  </div>
+
+  <!-- Status -->
+  <div class="dock-status" id="dockStatus">0 tools</div>
 </div>
 
-<!-- Main Dock -->
-<div class="dock">
-  <div class="dock-header">
-    <div class="dock-title">
-      <span>🚀</span>
-      <span>ForgePilot</span>
+<!-- Expanded panel -->
+<div class="panel" id="panel">
+  <div class="panel-header">
+    <div class="panel-title">
+      <span id="panelIcon"></span>
+      <span id="panelTitle"></span>
+      <span class="panel-count" id="panelCount"></span>
     </div>
-    <span class="version">v1.2.0</span>
+    <button class="close-btn" onclick="closePanel()">✕</button>
   </div>
-  
-  <div class="search-section">
-    <div class="search-wrapper">
-      <span class="icon">🔍</span>
-      <input type="text" class="search-input" id="search" placeholder="Search prompts..." oninput="filterPrompts(this.value)">
-    </div>
+  <div class="panel-search">
+    <input id="panelSearch" placeholder="Filter..." oninput="filterPanel()">
   </div>
-  
-  <div class="prompt-list" id="prompt-list">
-    <div class="loading" id="loading">
-      <div class="spinner"></div>
-      <span>Loading prompts...</span>
+  <div class="panel-list" id="panelList"></div>
+</div>
+
+<!-- Chat panel -->
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-header">
+    <div>
+      <div class="chat-header-title">💬 AI Chat</div>
+      <div class="chat-provider" id="chatProvider"></div>
     </div>
+    <button class="close-btn" onclick="closeChat()">✕</button>
   </div>
-  
-  <div class="dock-footer">
-    <div class="shortcuts">
-      <span class="shortcut"><kbd>/</kbd> search</span>
-      <span class="shortcut"><kbd>↵</kbd> inject</span>
-    </div>
-    <span id="prompt-count">0 prompts</span>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-input-row">
+    <textarea class="chat-input" id="chatInput" placeholder="Ask..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+    <button class="btn-send" id="sendBtn" onclick="sendChat()">▶</button>
   </div>
 </div>
 
-<!-- Deploy Modal -->
-<div class="modal-overlay" id="deploy-modal">
+<!-- API Key Modal -->
+<div class="modal-overlay hidden" id="apiKeyModal" onclick="if(event.target===this)closeApiKeyModal()">
   <div class="modal">
-    <div class="modal-header">
-      <span class="modal-title">🚀 Send to AI</span>
-      <button class="modal-close" onclick="closeDeployModal()">✕</button>
-    </div>
-    
-    <div class="form-group">
-      <label class="form-label">Provider</label>
-      <select class="form-select" id="deploy-provider">
-        <option value="openai">OpenAI (GPT-4o)</option>
-        <option value="anthropic">Anthropic (Claude)</option>
-        <option value="deepseek">DeepSeek</option>
-        <option value="groq">Groq (Llama)</option>
-        <option value="ollama">Ollama (Local)</option>
-      </select>
-    </div>
-    
-    <div class="form-group">
-      <label class="form-label">System Prompt</label>
-      <textarea class="form-textarea" id="deploy-system" placeholder="Optional system instructions..."></textarea>
-    </div>
-    
-    <div class="form-group">
-      <label class="form-label">User Message</label>
-      <textarea class="form-textarea" id="deploy-user"></textarea>
-    </div>
-    
+    <h3>🔑 API Configuration</h3>
+    <p>Stored locally in your browser only.</p>
+    <input type="password" id="apiKeyInput" placeholder="sk-... or sk-ant-...">
+    <input type="text" id="ollamaUrlInput" placeholder="http://localhost:11434" value="http://localhost:11434">
     <div class="modal-actions">
-      <button class="btn btn-outline" onclick="closeDeployModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="sendToAI()">🚀 Send</button>
+      <button class="btn btn-ghost" onclick="closeApiKeyModal()">Cancel</button>
+      <button class="btn" onclick="saveApiKey()">Save</button>
     </div>
   </div>
 </div>
-
-<!-- Provider Selection Modal -->
-<div class="modal-overlay" id="provider-modal">
-  <div class="modal">
-    <div class="modal-header">
-      <span class="modal-title">⚡ Select AI Provider</span>
-      <button class="modal-close" onclick="closeProviderModal()">✕</button>
-    </div>
-    
-    <div class="provider-list">
-      <div class="provider-option" onclick="selectProvider('openai', 'OpenAI')">
-        <span class="provider-icon">🤖</span>
-        <div>
-          <div class="provider-name">OpenAI</div>
-          <div class="provider-status">GPT-4o, GPT-4o-mini</div>
-        </div>
-      </div>
-      <div class="provider-option" onclick="selectProvider('anthropic', 'Anthropic')">
-        <span class="provider-icon">🧠</span>
-        <div>
-          <div class="provider-name">Anthropic</div>
-          <div class="provider-status">Claude Sonnet 4, Claude 3.5</div>
-        </div>
-      </div>
-      <div class="provider-option" onclick="selectProvider('deepseek', 'DeepSeek')">
-        <span class="provider-icon">🔍</span>
-        <div>
-          <div class="provider-name">DeepSeek</div>
-          <div class="provider-status">deepseek-chat, deepseek-reasoner</div>
-        </div>
-      </div>
-      <div class="provider-option" onclick="selectProvider('groq', 'Groq')">
-        <span class="provider-icon">⚡</span>
-        <div>
-          <div class="provider-name">Groq</div>
-          <div class="provider-status">Llama 3.3 70B, Mixtral</div>
-        </div>
-      </div>
-      <div class="provider-option" onclick="selectProvider('ollama', 'Ollama')">
-        <span class="provider-icon">🦙</span>
-        <div>
-          <div class="provider-name">Ollama (Local)</div>
-          <div class="provider-status">Local models</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Toast -->
-<div class="toast" id="toast"></div>
 
 <script>
-// State
-let prompts = [];
-let currentPrompt = null;
-let selectedProvider = localStorage.getItem('fp_provider') || 'openai';
-let selectedProviderName = localStorage.getItem('fp_provider_name') || 'OpenAI';
+const API = '/api';
+const CATS = [
+  { id: 'agents',   label: 'Agents',   emoji: '🤖', icon: '🤖' },
+  { id: 'skills',   label: 'Skills',   emoji: '⚡', icon: '⚡' },
+  { id: 'commands', label: 'Commands', emoji: '🔧', icon: '🔧' },
+  { id: 'mcps',     label: 'MCPs',     emoji: '🔌', icon: '🔌' },
+  { id: 'hooks',    label: 'Hooks',    emoji: '🪝', icon: '🪝' },
+  { id: 'loops',    label: 'Loops',    emoji: '🔁', icon: '🔁' },
+  { id: 'settings', label: 'Settings', emoji: '⚙️', icon: '⚙️' },
+];
 
-// Initialize
-document.addEventListener('DOMContentLoaded', () => {
-  updateProviderBadge();
-  loadPrompts();
-  
-  // Keyboard shortcuts
-  document.addEventListener('keydown', e => {
-    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
-      e.preventDefault();
-      document.getElementById('search').focus();
-    }
-  });
-});
+const PROVIDERS = [
+  { id: 'ollama',    label: 'Ollama (local)', defaultUrl: 'http://localhost:11434', needsKey: false },
+  { id: 'openai',    label: 'OpenAI GPT', needsKey: true },
+  { id: 'anthropic', label: 'Claude', needsKey: true },
+  { id: 'groq',      label: 'Groq', needsKey: true },
+];
 
-function updateProviderBadge() {
-  document.getElementById('provider-name').textContent = selectedProviderName;
+let state = {
+  provider: localStorage.getItem('fp_provider') || 'ollama',
+  apiKeys: JSON.parse(localStorage.getItem('fp_api_keys') || '{}'),
+  components: [],
+  selectedCat: null,
+  chatHistory: [],
+  sources: [],
+};
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+async function init() {
+  renderCategories();
+  await loadComponents();
+  setProviderButtons();
+  document.getElementById('chatProvider').textContent = state.provider;
 }
 
-async function loadPrompts() {
+// ── Render categories ────────────────────────────────────────────────────────
+function renderCategories() {
+  const container = document.getElementById('categories');
+  const catIcons = CATS.map(c => `
+    <div class="cat-icon" data-cat="${c.id}" onclick="openPanel('${c.id}')">
+      <span class="emoji">${c.emoji}</span>
+      <span class="label">${c.label}</span>
+      <span class="count" id="cnt-${c.id}">0</span>
+      <span class="tooltip">${c.label} — click to browse</span>
+    </div>
+  `).join('<div class="divider"></div>');
+
+  // Add chat button
+  const chatIcon = `
+    <div class="cat-icon" data-cat="chat" onclick="openChat()">
+      <span class="emoji">💬</span>
+      <span class="label">Chat</span>
+      <span class="tooltip">AI Chat — ask anything</span>
+    </div>
+  `;
+
+  container.innerHTML = catIcons + '<div class="divider"></div>' + chatIcon;
+}
+
+function updateCounts() {
+  const counts = {};
+  for (const c of CATS) counts[c.id] = 0;
+  for (const comp of state.components) {
+    const cat = comp.category || 'other';
+    if (counts[cat] !== undefined) counts[cat]++;
+  }
+  for (const [cat, count] of Object.entries(counts)) {
+    const el = document.getElementById('cnt-' + cat);
+    if (el) {
+      el.textContent = count || '';
+      el.style.display = count ? 'inline' : 'none';
+    }
+  }
+  document.getElementById('dockStatus').textContent = state.components.length + ' tools';
+}
+
+// ── Panel ─────────────────────────────────────────────────────────────────────
+function openPanel(catId) {
+  state.selectedCat = catId;
+  const cat = CATS.find(c => c.id === catId);
+  if (!cat) return;
+
+  // Update active icon
+  document.querySelectorAll('.cat-icon').forEach(el => el.classList.remove('active'));
+  document.querySelector(`[data-cat="${catId}"]`)?.classList.add('active');
+
+  // Render panel content
+  document.getElementById('panelIcon').textContent = cat.emoji;
+  document.getElementById('panelTitle').textContent = cat.label;
+  const items = state.components.filter(c => c.category === catId);
+  document.getElementById('panelCount').textContent = items.length + ' tools';
+
+  renderPanelList(items);
+  document.getElementById('panelSearch').value = '';
+  document.getElementById('panel').classList.add('visible');
+  document.getElementById('chatPanel').classList.remove('visible');
+}
+
+function renderPanelList(items) {
+  const container = document.getElementById('panelList');
+  if (items.length === 0) {
+    container.innerHTML = `<div style="padding:1.5rem;text-align:center;color:var(--text-dim);font-size:.72rem">
+      No tools in this category yet.<br>Add a source URL above to discover tools.
+    </div>`;
+    return;
+  }
+  container.innerHTML = items.map(c => `
+    <div class="tool-item" onclick="useTool('${c.id}')">
+      <div class="tool-name">${escHtml(c.title || c.name)}</div>
+      <div class="tool-desc">${escHtml(c.description || '')}</div>
+      ${c.source ? `<div class="tool-source">${escHtml(c.source)}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function filterPanel() {
+  const q = document.getElementById('panelSearch').value.toLowerCase();
+  const cat = CATS.find(c => c.id === state.selectedCat);
+  if (!cat) return;
+  const all = state.components.filter(c => c.category === state.selectedCat);
+  const filtered = q ? all.filter(c =>
+    (c.name || '').toLowerCase().includes(q) ||
+    (c.title || '').toLowerCase().includes(q) ||
+    (c.description || '').toLowerCase().includes(q)
+  ) : all;
+  renderPanelList(filtered);
+}
+
+function closePanel() {
+  document.getElementById('panel').classList.remove('visible');
+  document.querySelectorAll('.cat-icon').forEach(el => el.classList.remove('active'));
+  state.selectedCat = null;
+}
+
+// ── Tools ─────────────────────────────────────────────────────────────────────
+async function useTool(id) {
+  const tool = state.components.find(c => c.id === id);
+  if (!tool) return;
+  // Use in chat
+  openChat();
+  const msg = `Use the ${tool.category.slice(0,-1)} "${tool.title || tool.name}": ${tool.description || ''}\n\n${tool.instructions || ''}`;
+  addMsg('user', msg);
+  state.chatHistory.push({ role: 'user', content: msg });
+}
+
+// ── Chat ─────────────────────────────────────────────────────────────────────
+function openChat() {
+  document.getElementById('chatPanel').classList.add('visible');
+  document.getElementById('panel').classList.remove('visible');
+  document.querySelectorAll('.cat-icon').forEach(el => el.classList.remove('active'));
+  document.querySelector('[data-cat="chat"]')?.classList.add('active');
+  document.getElementById('chatInput').focus();
+}
+
+function closeChat() {
+  document.getElementById('chatPanel').classList.remove('visible');
+  document.querySelector('[data-cat="chat"]')?.classList.remove('active');
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  addMsg('user', msg);
+  state.chatHistory.push({ role: 'user', content: msg });
+  input.value = '';
+  const sendBtn = document.getElementById('sendBtn');
+  sendBtn.disabled = true;
   try {
-    const r = await fetch('/api/prompts');
-    prompts = await r.json();
-    renderPrompts(prompts);
+    const response = await callAI(state.chatHistory);
+    addMsg('assistant', response);
+    state.chatHistory.push({ role: 'assistant', content: response });
   } catch (e) {
-    document.getElementById('prompt-list').innerHTML = '<div class="empty">Failed to load prompts</div>';
+    addMsg('error', 'Error: ' + e.message);
+  } finally {
+    sendBtn.disabled = false;
   }
 }
 
-function filterPrompts(query) {
-  query = query.toLowerCase();
-  if (!query) {
-    renderPrompts(prompts);
-    return;
-  }
-  const filtered = prompts.filter(p => 
-    (p.title || '').toLowerCase().includes(query) ||
-    (p.description || '').toLowerCase().includes(query) ||
-    (p.role || '').toLowerCase().includes(query)
-  );
-  renderPrompts(filtered);
+function addMsg(role, content) {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.textContent = content;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
 }
 
-function renderPrompts(promptList) {
-  const container = document.getElementById('prompt-list');
-  document.getElementById('prompt-count').textContent = `${promptList.length} prompts`;
-  
-  if (promptList.length === 0) {
-    container.innerHTML = '<div class="empty">No prompts found</div>';
-    return;
-  }
-  
-  // Group by phase
-  const phases = {};
-  promptList.forEach(p => {
-    const phase = p.sdlc_phase || 'General';
-    if (!phases[phase]) phases[phase] = [];
-    phases[phase].push(p);
+// ── AI ────────────────────────────────────────────────────────────────────────
+async function callAI(messages) {
+  const prov = state.provider;
+  if (prov === 'ollama') return await callOllama(messages);
+  if (prov === 'openai') return await callOpenAI(messages);
+  if (prov === 'anthropic') return await callAnthropic(messages);
+  if (prov === 'groq') return await callGroq(messages);
+  throw new Error('Unknown provider: ' + prov);
+}
+
+async function callOllama(messages) {
+  const url = localStorage.getItem('fp_ollama_url') || 'http://localhost:11434';
+  const model = localStorage.getItem('fp_ollama_model') || 'llama3.2';
+  const res = await fetch(url + '/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, messages: messages.map(m => ({ role: m.role, content: m.content })), stream: false }),
   });
-  
-  let html = '';
-  for (const [phase, items] of Object.entries(phases)) {
-    html += `<div class="phase-group">
-      <div class="phase-label">${phase}</div>`;
-    items.forEach(p => {
-      html += `<div class="prompt-card" onclick="openDeployModal('${p.id}')">
-        <span class="prompt-icon">${p.icon || '📋'}</span>
-        <div class="prompt-info">
-          <div class="prompt-title">${escapeHTML(p.title)}</div>
-          <div class="prompt-desc">${escapeHTML(p.description || '')}</div>
-        </div>
-        <div class="prompt-actions">
-          <button class="action-btn copy" onclick="event.stopPropagation();copyPrompt('${p.id}')" title="Copy">📋</button>
-          <button class="action-btn inject" onclick="event.stopPropagation();openDeployModal('${p.id}')" title="Send to AI">🚀</button>
-        </div>
-      </div>`;
+  if (!res.ok) throw new Error('Ollama ' + res.status);
+  const data = await res.json();
+  return data.message?.content || '';
+}
+
+async function callOpenAI(messages) {
+  const key = state.apiKeys.openai;
+  if (!key) throw new Error('OpenAI key not set. Click 🔑');
+  const model = localStorage.getItem('fp_openai_model') || 'gpt-4o-mini';
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+    body: JSON.stringify({ model, messages: messages.map(m => ({ role: m.role, content: m.content })) }),
+  });
+  if (!res.ok) { const e = await res.json().catch(()=>({})); throw new Error('OpenAI: ' + (e.error?.message || res.statusText)); }
+  return res.json().then(d => d.choices?.[0]?.message?.content || '');
+}
+
+async function callAnthropic(messages) {
+  const key = state.apiKeys.anthropic;
+  if (!key) throw new Error('Claude key not set. Click 🔑');
+  const model = localStorage.getItem('fp_anthropic_model') || 'claude-3-5-haiku';
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({ model, max_tokens: 1024, messages: messages.map(m => ({ role: m.role, content: m.content })) }),
+  });
+  if (!res.ok) { const e = await res.json().catch(()=>({})); throw new Error('Claude: ' + (e.error?.message || res.statusText)); }
+  return res.json().then(d => d.content?.[0]?.text || '');
+}
+
+async function callGroq(messages) {
+  const key = state.apiKeys.groq;
+  if (!key) throw new Error('Groq key not set. Click 🔑');
+  const model = localStorage.getItem('fp_groq_model') || 'llama-3.3-70b-versatile';
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+    body: JSON.stringify({ model, messages: messages.map(m => ({ role: m.role, content: m.content })) }),
+  });
+  if (!res.ok) { const e = await res.json().catch(()=>({})); throw new Error('Groq: ' + (e.error?.message || res.statusText)); }
+  return res.json().then(d => d.choices?.[0]?.message?.content || '');
+}
+
+// ── Registry ──────────────────────────────────────────────────────────────────
+async function loadComponents() {
+  try {
+    const res = await fetch(API + '/registry');
+    const data = await res.json();
+    state.components = data.components || [];
+    updateCounts();
+  } catch (e) { console.error(e); }
+}
+
+// ── URL Explorer ─────────────────────────────────────────────────────────────
+async function exploreUrl() {
+  const input = document.getElementById('urlInput');
+  const btn = document.getElementById('addBtn');
+  const status = document.getElementById('urlStatus');
+  let url = input.value.trim();
+  if (!url) return;
+
+  if (!url.startsWith('http')) url = 'https://www.npmjs.com/package/' + url;
+
+  status.innerHTML = '<span class="spinner"></span> exploring...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(API + '/explorer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
     });
-    html += '</div>';
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    const total = data.explored?.total || 0;
+    status.textContent = '+' + total + ' tools from ' + (data.explored?.source || 'URL');
+    status.className = 'url-status success';
+    await loadComponents();
+    if (state.selectedCat) openPanel(state.selectedCat);
+    input.value = '';
+  } catch (e) {
+    status.textContent = e.message;
+    status.className = 'url-status error';
+  } finally {
+    btn.disabled = false;
   }
-  
-  container.innerHTML = html;
 }
 
-function openDeployModal(id) {
-  const p = prompts.find(x => x.id === id);
-  if (!p) return;
-  currentPrompt = p;
-  
-  document.getElementById('deploy-system').value = p.template || p.content || '';
-  document.getElementById('deploy-user').value = p.description || p.title || '';
-  document.getElementById('deploy-provider').value = selectedProvider;
-  
-  document.getElementById('deploy-modal').classList.add('show');
+// ── Provider ──────────────────────────────────────────────────────────────────
+function setProviderButtons() {
+  const bar = document.getElementById('categories');
+  // Provider buttons go in the bottom URL bar area
 }
 
-function closeDeployModal() {
-  document.getElementById('deploy-modal').classList.remove('show');
-  currentPrompt = null;
+function openApiKeyModal() {
+  document.getElementById('apiKeyModal').classList.remove('hidden');
+  const prov = state.provider;
+  document.getElementById('apiKeyInput').value = state.apiKeys[prov] || '';
+  document.getElementById('ollamaUrlInput').style.display = prov === 'ollama' ? 'block' : 'none';
+  if (prov === 'ollama') document.getElementById('ollamaUrlInput').value = localStorage.getItem('fp_ollama_url') || 'http://localhost:11434';
 }
 
-function showProviderModal() {
-  document.getElementById('provider-modal').classList.add('show');
-}
+function closeApiKeyModal() { document.getElementById('apiKeyModal').classList.add('hidden'); }
 
-function closeProviderModal() {
-  document.getElementById('provider-modal').classList.remove('show');
-}
-
-function selectProvider(id, name) {
-  selectedProvider = id;
-  selectedProviderName = name;
-  localStorage.setItem('fp_provider', id);
-  localStorage.setItem('fp_provider_name', name);
-  updateProviderBadge();
-  closeProviderModal();
-  showToast(`${name} selected`);
-}
-
-async function sendToAI() {
-  const provider = document.getElementById('deploy-provider').value;
-  const system = document.getElementById('deploy-system').value;
-  const user = document.getElementById('deploy-user').value;
-  
-  if (!user) {
-    showToast('User message required');
-    return;
+function saveApiKey() {
+  const prov = state.provider;
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const ollamaUrl = document.getElementById('ollamaUrlInput').value.trim();
+  if (key) {
+    state.apiKeys[prov] = key;
+    localStorage.setItem('fp_api_keys', JSON.stringify(state.apiKeys));
   }
-  
-  // Get API key from localStorage (if configured via api-keys.js)
-  const apiKeys = JSON.parse(localStorage.getItem('forgepilot_api_keys') || '{}');
-  const key = apiKeys[provider];
-  
-  if (!key && provider !== 'ollama') {
-    showToast('⚠️ No API key. Click top-right to configure.');
-    return;
-  }
-  
-  showToast('⏳ Sending to AI...');
-  
-  // Simulate sending (in production, call actual AI API)
-  setTimeout(() => {
-    closeDeployModal();
-    showToast('✅ Prompt sent! (Demo mode)');
-  }, 1000);
+  if (prov === 'ollama' && ollamaUrl) localStorage.setItem('fp_ollama_url', ollamaUrl);
+  closeApiKeyModal();
+  setStatus('Saved ' + prov);
 }
 
-function copyPrompt(id) {
-  const p = prompts.find(x => x.id === id);
-  if (!p) return;
-  const text = p.template || p.content || p.description || '';
-  navigator.clipboard.writeText(text);
-  showToast('📋 Copied to clipboard');
-}
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function setStatus(t) { document.getElementById('urlStatus').textContent = t; }
+function escHtml(s) { if (!s) return ''; return s.replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"'); }
 
-function showToast(msg) {
-  const toast = document.getElementById('toast');
-  toast.textContent = msg;
-  toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 3000);
-}
-
-function escapeHTML(str) {
-  return (str || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
-}
-
-// Close modals on backdrop click
-document.querySelectorAll('.modal-overlay').forEach(m => {
-  m.addEventListener('click', e => {
-    if (e.target === m) {
-      m.classList.remove('show');
-    }
-  });
-});
+// ── Boot ──────────────────────────────────────────────────────────────────────
+init();
 </script>
 </body>
 </html>

@@ -1,55 +1,118 @@
-# ForgePilot - Industrial Process Automation
+# ForgePilot — AI Tool Discovery & Injection
 
-## Project Context
-ForgePilot is a CLI framework and component marketplace for AI-powered industrial process automation. It provides agents, skills, commands, MCP integrations, hooks, settings, and loops tailored for manufacturing, process control, and industrial IoT.
+## Concepto
 
-**License:** MIT | **Stack:** Node.js 20+ / Python 3.10+ | **Status:** v1.1.1
+**ForgePilot** es una barra/dock nativo que permite a usuarios no técnicos descubrir herramientas de IA desde cualquier URL y ejecutarlas en cualquier proveedor de AI (Ollama local, OpenAI, Claude, Groq) — sin conocimiento técnico.
 
-## Key Directories
-- `cli/` - CLI tool source (Node.js)
-- `components/agents/` - Multi-agent teams for industrial tasks
-- `components/skills/` - Domain-specific capabilities
-- `components/commands/` - Slash command definitions
-- `components/mcps/` - MCP server configurations for industrial protocols
-- `components/hooks/` - Automation event triggers
-- `components/settings/` - Plant and protocol settings
-- `components/loops/` - Autonomous workflow loops
-- `components/actions/` - Outbound integrations (email, MES, notifications)
-- `library/` - Python protocol adapters (Modbus, OPC UA, MQTT, S7, InfluxDB)
-- `web/` - Web catalog (Express + SPA)
-- `templates/` - Code templates (Python, Java, Rust, JavaScript)
-- `docs/` - Project documentation
-- `scripts/` - Installer scripts
+**Promesa**: "Un usuario coloca un link de GitHub o npm, y el sistema explora, descubre y despliega herramientas de IA automáticamente."
 
-## Naming Conventions
-- Agents: kebab-case (e.g., `industrial-automation`)
-- Skills: kebab-case (e.g., `plc-programming`)
-- Commands: prefixed by domain (e.g., `production/`, `maintenance/`)
-- MCPs: protocol name (e.g., `opcua`, `modbus`)
-- Hooks: event-based name (e.g., `production-tracking`)
+## Arquitectura
 
-## Architecture
-The CLI uses a plugin-based architecture. Each component category is loaded dynamically from the `components/` directory. MCP servers run as subprocesses (Node.js spawns Python). Hooks are event-driven callbacks triggered by the CLI lifecycle.
-
-## DevControl
-This project is governed by DevControl v2.1.0. Read `docs/08-agent-rules.md` before making changes. Protected paths and blocked commands are defined in `.devcontrol/policy.json`.
-
-## Commands
-```bash
-forgepilot init [name]              # Initialize project
-forgepilot list <category>           # List available components
-forgepilot install <cat> <name>      # Install a component
-forgepilot uninstall <cat> <name>    # Remove installed component
-forgepilot start <loop-name>         # Start a loop
-forgepilot apply <settings-name>     # Apply settings profile
-forgepilot discover                  # Scan external registries for new tools
-forgepilot discover review           # List pending discovery candidates
-forgepilot discover approve <id>     # Scaffold approved candidate as component
-forgepilot --version                 # Show version
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Tauri Desktop App (Rust + WebView)                        │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  Dock UI (90px barra vertical)                       │   │
+│  │  ┌───┐ ┌───┐ ┌───┐ ┌───┐ ┌───┐ ┌───┐ ┌───┐ ┌───┐  │   │
+│  │  │🤖 │ │⚡ │ │🔧 │ │🔌 │ │🪝 │ │🔁 │ │⚙️ │ │💬 │  │   │
+│  │  │Age│ │Ski│ │Cmd│ │MCP│ │Hoo│ │Loo│ │Set│ │Cha│  │   │
+│  │  └───┘ └───┘ └───┘ └───┘ └───┘ └───┘ └───┘ └───┘  │   │
+│  │  Click icono → Panel lateral con lista herramientas │   │
+│  │  URL bar en la parte inferior para agregar fuentes   │   │
+│  └─────────────────────────────────────────────────────┘   │
+│          │                                                 │
+│          │  spawn() child process                         │
+│          ▼                                                 │
+│  ┌──────────────────┐                                      │
+│  │  Node.js server  │  Express API (:3000)                 │
+│  │  web/server.js   │  ├─ /api/registry/*                  │
+│  │                  │  ├─ /api/explorer                    │
+│  │                  │  ├─ /api/sync                        │
+│  │                  │  └─ /api/registry/stats             │
+│  └──────────────────┘                                      │
+└─────────────────────────────────────────────────────────────┘
+         │
+         ▼
+┌─────────────────────────────────────────┐
+│  Component Registry (.forgepilot/)     │
+│  ├─ registry.json (componentes persistidos) │
+│  └─ discovery/candidates/               │
+└─────────────────────────────────────────┘
 ```
 
-## Tests
+## Sistema de discovery
+
+### Fuentes por defecto (12)
+
+| Nombre | URL | Tipo |
+|--------|-----|------|
+| aitmpl.com | github:davila7/claude-code-templates | GitHub |
+| anthropic-skills | github:anthropics/skills | GitHub |
+| anthropic-claude-code | github:anthropics/claude-code | GitHub |
+| mcp-servers-npm | npm-search:mcp-server | NPM |
+| mcp-servers-official | github:modelcontextprotocol/servers | GitHub |
+| k-dense-scientific | github:K-Dense-AI/claude-scientific-skills | GitHub |
+| superpowers | github:obra/superpowers | GitHub |
+| wshobson-agents | github:wshobson/agents | GitHub |
+| alirezarezvani-skills | github:alirezarezvani/claude-skills | GitHub |
+| awesome-claude-commands | github:hesreallyhim/awesome-claude-code | GitHub |
+| nerdychefs-skills | github:nerdychefsai/skill | GitHub |
+
+### URL Explorer
+
+El explorer (`components/explorer/index.js`) detecta el tipo de fuente automáticamente:
+- **GitHub**: explora `.claude-plugin/<category>/*` extrae CLAUDE.md, config.json, README.md
+- **npm**: busca en registry.npmjs.org, detecta keywords MCP/agent
+- **URL genérica**: extrae links a repositorios conocidos
+
+### Component Registry
+
+Store persistente en `~/.forgepilot/registry.json`. Una vez agregado un componente, queda disponible permanentemente.
+
+## UI Dock
+
+Barra vertical de **90px de ancho** con:
+- **Iconos de categoría**: 🤖 Agents, ⚡ Skills, 🔧 Commands, 🔌 MCPs, 🪝 Hooks, 🔁 Loops, ⚙️ Settings, 💬 Chat
+- **Click en icono** → Panel lateral derecho con lista filtrable de herramientas
+- **URL bar** en la parte inferior para escribir URLs de GitHub/npm
+- **Provider selector** en la parte inferior: Ollama (local), OpenAI, Claude, Groq
+- **Chat panel** desplegable con conversación con AI
+
+## Comandos
+
 ```bash
-npm test        # 49+ tests
-npm run lint    # Validate component structure
+# CLI
+forgepilot web --port 3000    # Iniciar servidor web
+forgepilot list agents         # Listar agentes
+forgepilot explore <url>       # Explorar URL
+forgepilot sync                # Sincronizar fuentes
+
+# API
+POST /api/explorer             # Explorar URL → componentes
+GET  /api/registry             # Listar componentes
+POST /api/sync                 # Sincronizar fuentes
+GET  /api/sync/status           # Estado de fuentes
+```
+
+## Tech stack
+
+- **Tauri v2** (Rust + WebKitGTK) — native desktop app
+- **Node.js + Express** — web server (spawned as child process)
+- **dock.html** — custom UI (no framework, vanilla JS)
+- **discovery** — npm/GitHub/PyPI scanning + scoring
+- **registry** — JSON-based persistent store
+
+## Build
+
+```bash
+# Deps
+npm install
+
+# Build Tauri
+cd src-tauri && npx tauri build
+
+# Output
+src-tauri/target/release/bundle/deb/ForgePilot_1.2.0_amd64.deb
+src-tauri/target/release/bundle/rpm/ForgePilot-1.2.0-1.x86_64.rpm
+src-tauri/target/release/forgepilot  # standalone binary
 ```

@@ -111,6 +111,21 @@ function runCLI(args) {
     return;
   }
 
+  if (cmd === 'web') {
+    const port = parseInt(sub) || parseInt(rest[0]) || 3000;
+    const { spawn } = require('child_process');
+    const serverPath = path.join(__dirname, '..', '..', 'web', 'server.js');
+    const nodeBin = process.execPath;
+    console.log(`Starting ForgePilot web server on port ${port}...`);
+    const child = spawn(nodeBin, [serverPath], {
+      cwd: path.join(__dirname, '..', '..'),
+      stdio: 'inherit',
+      env: { ...process.env, PORT: String(port) }
+    });
+    child.on('exit', (code) => process.exit(code));
+    return;
+  }
+
   if (cmd === 'list') {
     const categoryMap = { agents:'agents', skills:'skills', commands:'commands', mcps:'mcps', hooks:'hooks', settings:'settings', loops:'loops', actions:'actions' };
     const category = categoryMap[sub];

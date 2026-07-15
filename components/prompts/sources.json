@@ -1,74 +1,129 @@
-[
+{
+  "promptSources": [
     {
-        "name": "claude-prompt-library",
-        "url": "https://github.com/anthropics/anthropic-cookbook/tree/main/prompts",
-        "type": "github-repo-dir",
-        "enabled": true,
-        "max_items": 0,
-        "lastFetched": null
+      "name": "claude-prompt-library",
+      "url": "https://github.com/anthropics/anthropic-cookbook/tree/main/prompts",
+      "type": "github-repo-dir",
+      "enabled": true,
+      "max_items": 0,
+      "lastFetched": null
     },
     {
-        "name": "prompts.chat",
-        "url": "https://prompts.chat/api/prompts",
-        "type": "json-endpoint",
-        "enabled": true,
-        "max_items": 0,
-        "lastFetched": null
+      "name": "prompts.chat",
+      "url": "https://prompts.chat/api/prompts",
+      "type": "json-endpoint",
+      "enabled": true,
+      "max_items": 0,
+      "lastFetched": null
     },
     {
-        "name": "aitmpl.com",
-        "url": "https://aitmpl.com/api/templates",
-        "type": "json-endpoint",
-        "enabled": true,
-        "max_items": 0,
-        "lastFetched": null
-    },
-    {
-        "name": "forgepilot-business",
-        "url": "business-prompts",
-        "type": "internal",
-        "enabled": true,
-        "max_items": 0,
-        "lastFetched": null
-    },
-    {
-        "name": "hubspot-marketing",
-        "url": "https://developers.hubspot.com/docs/api/marketing",
-        "type": "api-docs",
-        "enabled": true,
-        "max_items": 0,
-        "lastFetched": null
-    },
-    {
-        "name": "salesforce-crm",
-        "url": "https://developer.salesforce.com/docs/component-library/bundle/lightning-platform/documentation",
-        "type": "api-docs",
-        "enabled": true,
-        "max_items": 0,
-        "lastFetched": null
-    },
-    {
-        "name": "microsoft-business-central",
-        "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/api-reference/v1.0",
-        "type": "api-docs",
-        "enabled": true,
-        "max_items": 0,
-        "lastFetched": null
-    },
-    {
-        "name": "stripe-payments",
-        "url": "https://docs.stripe.com/api",
-        "type": "api-docs",
-        "enabled": true,
-        "max_items": 0,
-        "lastFetched": null
-    },
-    {
-        "name": "zendesk-support",
-        "url": "https://developer.zendesk.com/api/reference/ticketing/",
-        "type": "api-docs",
-        "enabled": true,
-        "max_items": 0,
-        "lastFetched": null
+      "name": "forgepilot-business",
+      "url": "business-prompts",
+      "type": "internal",
+      "enabled": true,
+      "max_items": 0,
+      "lastFetched": null
     }
-]
+  ],
+  "toolSources": [
+    {
+      "name": "aitmpl.com",
+      "url": "https://github.com/davila7/claude-code-templates",
+      "type": "github",
+      "enabled": true,
+      "syncIntervalHours": 24,
+      "lastSync": null,
+      "description": "600+ agents, skills, commands, MCPs, hooks, settings from Claude Code Templates"
+    },
+    {
+      "name": "anthropic-skills",
+      "url": "https://github.com/anthropics/skills",
+      "type": "github",
+      "enabled": true,
+      "syncIntervalHours": 168,
+      "lastSync": null,
+      "description": "Official Anthropic skills for Claude Code"
+    },
+    {
+      "name": "anthropic-claude-code",
+      "url": "https://github.com/anthropics/claude-code",
+      "type": "github",
+      "enabled": true,
+      "syncIntervalHours": 168,
+      "lastSync": null,
+      "description": "Official Claude Code development guides and agents"
+    },
+    {
+      "name": "mcp-servers-npm",
+      "url": "npm-search:mcp-server",
+      "type": "npm",
+      "enabled": true,
+      "syncIntervalHours": 48,
+      "lastSync": null,
+      "description": "NPM packages tagged as MCP server"
+    },
+    {
+      "name": "mcp-servers-official",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "type": "github",
+      "enabled": true,
+      "syncIntervalHours": 168,
+      "lastSync": null,
+      "description": "Official MCP server registry from modelcontextprotocol"
+    },
+    {
+      "name": "k-dense-scientific",
+      "url": "https://github.com/K-Dense-AI/claude-scientific-skills",
+      "type": "github",
+      "enabled": true,
+      "syncIntervalHours": 168,
+      "lastSync": null,
+      "description": "139 scientific skills for biology, chemistry, medicine"
+    },
+    {
+      "name": "superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "type": "github",
+      "enabled": true,
+      "syncIntervalHours": 168,
+      "lastSync": null,
+      "description": "14 workflow skills by Jesse Obra"
+    },
+    {
+      "name": "wshobson-agents",
+      "url": "https://github.com/wshobson/agents",
+      "type": "github",
+      "enabled": true,
+      "syncIntervalHours": 168,
+      "lastSync": null,
+      "description": "48 AI agents for development tasks"
+    },
+    {
+      "name": "alirezarezvani-skills",
+      "url": "https://github.com/alirezarezvani/claude-skills",
+      "type": "github",
+      "enabled": true,
+      "syncIntervalHours": 168,
+      "lastSync": null,
+      "description": "36 professional role skills"
+    },
+    {
+      "name": "awesome-claude-commands",
+      "url": "https://github.com/hesreallyhim/awesome-claude-code",
+      "type": "github",
+      "enabled": true,
+      "syncIntervalHours": 168,
+      "lastSync": null,
+      "description": "21 community commands for Claude Code"
+    },
+    {
+      "name": "nerdychefs-skills",
+      "url": "https://github.com/nerdychefsai/skill",
+      "type": "github",
+      "enabled": true,
+      "syncIntervalHours": 168,
+      "lastSync": null,
+      "description": "Enterprise skills from NerdyChefsAI"
+    }
+  ]
+}

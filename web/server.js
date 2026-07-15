@@ -6,6 +6,9 @@ const runtime = require('./api/runtime');
 const prompts = require('../cli/src/commands/prompts');
 const sources = require('../components/prompts/source-manager');
 const providerDetector = require('../components/prompts/provider-detector');
+const explorer = require('../components/explorer');
+const registry = require('../components/registry');
+const syncService = require('../components/sync');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -301,6 +304,109 @@ app.get('/api/install/check', (req, res) => {
   });
 });
 
+// ── Registry API — componentes descubiertos permanentemente ───────────────────
+
+app.get('/api/registry', (req, res) => {
+  try {
+    const { category, source, search } = req.query;
+    if (search) return res.json({ ok: true, results: registry.search(search), total: registry.getStats().total });
+    const items = registry.getAll(category, source);
+    res.json({ ok: true, components: items, total: items.length, stats: registry.getStats() });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/registry/sources', (req, res) => {
+  try { res.json({ ok: true, sources: registry.getSources() }); }
+  catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/registry/stats', (req, res) => {
+  try { res.json({ ok: true, stats: registry.getStats() }); }
+  catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/registry/:id', (req, res) => {
+  try {
+    const comp = registry.getComponent(req.params.id);
+    if (!comp) return res.status(404).json({ error: 'Not found' });
+    res.json({ ok: true, component: comp });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.delete('/api/registry/:id', runGuard, execLimit, (req, res) => {
+  try {
+    const result = registry.removeComponent(req.params.id);
+    if (result.error) return res.status(404).json(result);
+    res.json({ ok: true, removed: result.removed });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.delete('/api/registry/source/:name', runGuard, execLimit, (req, res) => {
+  try {
+    const result = registry.clearSource(req.params.name);
+    res.json({ ok: true, ...result });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ── Explorer API — explora URL y extrae componentes ───────────────────────────
+
+app.post('/api/explorer', runGuard, execLimit, async (req, res) => {
+  try {
+    const { url } = req.body || {};
+    if (!url) return res.status(400).json({ error: 'url required' });
+    const result = await explorer.exploreURL(url);
+    if (result.error) return res.status(400).json({ ok: false, error: result.error });
+    const syncResult = registry.syncFromExplorer(result);
+    res.json({ ok: true, explored: result, synced: syncResult });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/explorer/preview', async (req, res) => {
+  try {
+    const { url } = req.query || {};
+    if (!url) return res.status(400).json({ error: 'url required' });
+    const type = explorer.detectSourceType(url);
+    res.json({ ok: true, url, type });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ── Sync API — sincroniza fuentes al arrancar y bajo demanda ──────────────────
+
+app.get('/api/sync/status', (req, res) => {
+  try {
+    const toolSources = syncService.getToolSources();
+    res.json({ ok: true, sources: toolSources, registryStats: registry.getStats() });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/sync', runGuard, execLimit, async (req, res) => {
+  try {
+    const result = await syncService.syncAll((name, syncResult) => {
+      console.log(`[Sync] ${name}: ${syncResult.added || 0} added, ${syncResult.updated || 0} updated`);
+    });
+    if (result.error) return res.status(409).json({ ok: false, error: result.error });
+    res.json({ ok: true, ...result, registryStats: registry.getStats() });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/sources-tool', runGuard, execLimit, async (req, res) => {
+  try {
+    const { name, url, type, description } = req.body || {};
+    if (!name || !url) return res.status(400).json({ error: 'name and url required' });
+    const result = await syncService.addToolSource(name, url, type || 'github', description);
+    if (result.error) return res.status(409).json({ ok: false, error: result.error });
+    res.json({ ok: true, ...result, registryStats: registry.getStats() });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.delete('/api/sources-tool/:name', runGuard, execLimit, (req, res) => {
+  try {
+    const result = syncService.removeToolSource(req.params.name);
+    if (result.error) return res.status(404).json(result);
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 // ── Chrome Extension Support ─────────────────────────────────────────────────
 // CORS for Chrome extension origins
 app.use((req, res, next) => {
@@ -369,4 +475,11 @@ app.listen(PORT, () => {
   console.log(`\n  ForgePilot Web v1.2.0`);
   console.log(`  http://localhost:${PORT}`);
   console.log(`  ${stats.totalComponents} components | ${stats.totalTools} tools\n`);
+
+  // Sync tool sources on startup (async, non-blocking)
+  syncService.syncOnStartup((name, result) => {
+    console.log(`[Startup] Synced ${name}: ${result.added || 0} added, ${result.updated || 0} updated`);
+  }).catch(err => {
+    console.log('[Startup] Sync skipped:', err.message);
+  });
 });

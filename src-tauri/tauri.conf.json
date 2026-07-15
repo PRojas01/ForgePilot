@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ForgePilot",
+  "version": "1.2.0",
+  "identifier": "com.forgepilot.desktop",
+  "build": {},
+  "app": {
+    "windows": [
+      {
+        "title": "ForgePilot",
+        "label": "main",
+        "width": 480,
+        "height": 700,
+        "minWidth": 400,
+        "minHeight": 500,
+        "resizable": true,
+        "center": true,
+        "decorations": true,
+        "visible": true,
+        "focus": true,
+        "url": "http://localhost:3000/dock.html"
+      }
+    ],
+    "trayIcon": {
+      "iconPath": "icons/icon.png",
+      "iconAsTemplate": false,
+      "id": "main-tray"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "DeveloperTool",
+    "shortDescription": "AI Tool Discovery & Injection",
+    "longDescription": "ForgePilot discovers AI tools from any URL and injects them into any AI provider. Works as a native desktop app with system tray, background sync, and direct AI chat.",
+    "windows": {
+      "digestAlgorithm": "sha256"
+    },
+    "linux": {
+      "deb": {
+        "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0"]
+      }
+    }
+  }
+}
