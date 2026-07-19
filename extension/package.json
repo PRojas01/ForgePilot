@@ -1,0 +1,118 @@
+{
+  "name": "forgepilot",
+  "displayName": "ForgePilot — Industrial AI Components",
+  "description": "Discover, install and run ForgePilot industrial automation components (agents, skills, MCPs, hooks, loops) from inside VS Code, Cursor or Windsurf.",
+  "version": "1.2.0",
+  "publisher": "forgepilot",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PRojas01/ForgePilot"
+  },
+  "bugs": {
+    "url": "https://github.com/PRojas01/ForgePilot/issues"
+  },
+  "homepage": "https://github.com/PRojas01/ForgePilot#readme",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "industrial-automation",
+    "mcp",
+    "ai-agents",
+    "plc",
+    "scada",
+    "iiot"
+  ],
+  "icon": "icons/forgepilot.png",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "forgepilot-sidebar",
+          "title": "ForgePilot",
+          "icon": "$(zap)"
+        }
+      ]
+    },
+    "views": {
+      "forgepilot-sidebar": [
+        {
+          "type": "webview",
+          "id": "forgepilot.panel",
+          "name": "ForgePilot Dashboard"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "forgepilot.refresh",
+        "title": "ForgePilot: Refresh Components",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "forgepilot.listAgents",
+        "title": "ForgePilot: List Agents"
+      },
+      {
+        "command": "forgepilot.listSkills",
+        "title": "ForgePilot: List Skills"
+      },
+      {
+        "command": "forgepilot.listMCPs",
+        "title": "ForgePilot: List MCP Servers"
+      },
+      {
+        "command": "forgepilot.listCommands",
+        "title": "ForgePilot: List Commands"
+      },
+      {
+        "command": "forgepilot.listHooks",
+        "title": "ForgePilot: List Hooks"
+      },
+      {
+        "command": "forgepilot.listLoops",
+        "title": "ForgePilot: List Loops"
+      },
+      {
+        "command": "forgepilot.init",
+        "title": "ForgePilot: Initialize Project"
+      },
+      {
+        "command": "forgepilot.discover",
+        "title": "ForgePilot: Discover External Components"
+      },
+      {
+        "command": "forgepilot.runAgent",
+        "title": "ForgePilot: Run Agent"
+      }
+    ],
+    "configuration": {
+      "title": "ForgePilot",
+      "properties": {
+        "forgepilot.projectPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the ForgePilot project root. Auto-detected from workspace if empty."
+        },
+        "forgepilot.runToken": {
+          "type": "string",
+          "default": "",
+          "description": "Bearer token for protected ForgePilot API endpoints (optional, sent via Authorization header)."
+        },
+        "forgepilot.apiPort": {
+          "type": "number",
+          "default": 3200,
+          "description": "Port for the local ForgePilot web API server."
+        }
+      }
+    }
+  }
+}

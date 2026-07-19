@@ -1,0 +1,7 @@
+[mcp_servers.forgepilot]
+command = "node"
+args = ["${CLAUDE_PROJECT_DIR:-.}/components/mcps/forge-mcp/server.js"]
+
+[mcp_servers.forgepilot.env]
+FORGE_BASE_URL = "${FORGE_BASE_URL:-https://forge.foundrynet.io}"
+FORGEPILOT_MCP_PORT = "${FORGEPILOT_MCP_PORT:-8090}"

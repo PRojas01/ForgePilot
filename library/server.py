@@ -1,15 +1,25 @@
 import asyncio
 import json
+import os
 from typing import Any, Callable, Dict, List, Optional
 from dataclasses import dataclass, field
 from functools import wraps
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from library.logger import get_logger
 
 logger = get_logger("forgepilot.server")
+
+_MCP_TOKEN = os.environ.get("FORGEPILOT_MCP_TOKEN", "")
+if not _MCP_TOKEN:
+    raise RuntimeError(
+        "FORGEPILOT_MCP_TOKEN is not set. "
+        "MCP server refuses to start without authentication. "
+        "Set the environment variable to a strong, random token."
+    )
 
 
 class ToolDefinition(BaseModel):
@@ -33,7 +43,7 @@ class ToolCallResponse(BaseModel):
 class MCPServer:
     name: str
     version: str = "1.0.0"
-    host: str = "0.0.0.0"
+    host: str = "127.0.0.1"
     port: int = 8080
     _tools: Dict[str, Callable] = field(default_factory=dict)
     _tool_definitions: Dict[str, ToolDefinition] = field(default_factory=dict)
@@ -47,7 +57,27 @@ class MCPServer:
             version=self.version,
             description="ForgePilot MCP Server for Industrial Equipment",
         )
+        self._setup_auth_middleware()
         self._setup_routes()
+
+    def _setup_auth_middleware(self):
+        token = _MCP_TOKEN
+        server_name = self.name
+
+        @self._app.middleware("http")
+        async def _mcp_auth_log(request: Request, call_next):
+            client_ip = request.client.host if request.client else "unknown"
+            logger.info("MCP %s %s %s from %s", server_name, request.method, request.url.path, client_ip)
+
+            if request.url.path == "/health":
+                return await call_next(request)
+
+            auth = request.headers.get("authorization", "")
+            if auth != f"Bearer {token}":
+                logger.warning("MCP %s: unauthorized access attempt from %s", server_name, client_ip)
+                return JSONResponse(status_code=401, content={"error": "Unauthorized. Set FORGEPILOT_MCP_TOKEN and send Bearer token."})
+
+            return await call_next(request)
 
     def _setup_routes(self):
         @self._app.get("/")

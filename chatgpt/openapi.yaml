@@ -1,0 +1,968 @@
+openapi: 3.1.0
+info:
+  title: ForgePilot Web API
+  version: 1.2.0
+  description: API HTTP real expuesta por web/server.js para catalogo, prompts, discovery, registry, sync, inyeccion e instalacion local de componentes ForgePilot.
+servers:
+  - url: http://localhost:3200
+    description: Servidor local iniciado con PORT=3200 node web/server.js
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Usar FORGEPILOT_RUN_TOKEN cuando este configurado. En produccion, las rutas de ejecucion requieren FORGEPILOT_ENABLE_RUN=1.
+  schemas:
+    AnyObject:
+      type: object
+      additionalProperties: true
+    ArgsBody:
+      type: object
+      properties:
+        args:
+          type: object
+          additionalProperties: true
+      additionalProperties: true
+    UrlBody:
+      type: object
+      properties:
+        url:
+          type: string
+        name:
+          type: string
+      additionalProperties: true
+    SourceBody:
+      type: object
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+      additionalProperties: true
+    ComponentBody:
+      type: object
+      properties:
+        componentId:
+          type: string
+        provider:
+          type: string
+        model:
+          type: string
+        targetDir:
+          type: string
+        command:
+          type: string
+        component:
+          type: object
+          additionalProperties: true
+      additionalProperties: true
+    PromptDeployBody:
+      type: object
+      properties:
+        provider:
+          type: string
+          default: claude
+      additionalProperties: true
+    ExtensionInjectBody:
+      type: object
+      properties:
+        promptId:
+          type: string
+        provider:
+          type: string
+        success:
+          type: boolean
+      additionalProperties: true
+  responses:
+    JsonOk:
+      description: Respuesta JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/AnyObject"
+    JsonError:
+      description: Error JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/AnyObject"
+  parameters:
+    Category:
+      name: category
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [agents, skills, commands, mcps, hooks, settings, loops, actions]
+    Name:
+      name: name
+      in: path
+      required: true
+      schema:
+        type: string
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: Estado del servidor.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+  /api/stats:
+    get:
+      operationId: getStats
+      summary: Estadisticas del catalogo local.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/components:
+    get:
+      operationId: listComponents
+      summary: Lista componentes, filtra por categoria o busca texto.
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [agents, skills, commands, mcps, hooks, settings, loops, actions]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/components/{category}/{name}:
+    get:
+      operationId: getComponent
+      summary: Obtiene un componente por categoria y nombre.
+      parameters:
+        - $ref: "#/components/parameters/Category"
+        - $ref: "#/components/parameters/Name"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/install/{category}/{name}:
+    get:
+      operationId: getInstallCommand
+      summary: Devuelve comandos de instalacion CLI para un componente.
+      parameters:
+        - $ref: "#/components/parameters/Category"
+        - $ref: "#/components/parameters/Name"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "404":
+          $ref: "#/components/responses/JsonError"
+  /api/install/check:
+    get:
+      operationId: checkInstall
+      summary: Comprueba node, npm y forgepilot.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+  /api/run/agents/{name}:
+    post:
+      operationId: runAgent
+      summary: Ejecuta un agente por nombre.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Name"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArgsBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "401":
+          $ref: "#/components/responses/JsonError"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/run/skills/{name}/{tool}:
+    post:
+      operationId: runSkill
+      summary: Ejecuta una herramienta de skill.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Name"
+        - name: tool
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArgsBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "401":
+          $ref: "#/components/responses/JsonError"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/run/commands/{group}/{name}:
+    post:
+      operationId: runCommand
+      summary: Ejecuta un comando de un grupo.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: group
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/Name"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArgsBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "401":
+          $ref: "#/components/responses/JsonError"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/run/loops/{name}:
+    post:
+      operationId: runLoop
+      summary: Ejecuta un ciclo de loop.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Name"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "401":
+          $ref: "#/components/responses/JsonError"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/run/actions/{name}/{fn}:
+    post:
+      operationId: runAction
+      summary: Ejecuta una funcion de action.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Name"
+        - name: fn
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArgsBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "401":
+          $ref: "#/components/responses/JsonError"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/apply/{name}:
+    post:
+      operationId: applySettings
+      summary: Aplica un perfil de settings.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Name"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "401":
+          $ref: "#/components/responses/JsonError"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/discover:
+    post:
+      operationId: discoverTools
+      summary: Escanea registros externos y cola candidatos.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "401":
+          $ref: "#/components/responses/JsonError"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/discover/candidates:
+    get:
+      operationId: listDiscoveryCandidates
+      summary: Lista candidatos pendientes.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/discover/approve/{id}:
+    post:
+      operationId: approveDiscoveryCandidate
+      summary: Aprueba un candidato y genera scaffold.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "401":
+          $ref: "#/components/responses/JsonError"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/discover/reject/{id}:
+    post:
+      operationId: rejectDiscoveryCandidate
+      summary: Rechaza un candidato.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "401":
+          $ref: "#/components/responses/JsonError"
+        "403":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/discover/approve-and-install/{id}:
+    post:
+      operationId: approveAndInstallDiscoveryCandidate
+      summary: Aprueba e instala automaticamente candidatos de bajo riesgo.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "409":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/prompts/stats:
+    get:
+      operationId: getPromptStats
+      summary: Estadisticas del prompt dock.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/prompts:
+    get:
+      operationId: listPrompts
+      summary: Lista prompts con filtros.
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: provider
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: phase
+          in: query
+          schema:
+            type: string
+        - name: role
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/prompts/{id}:
+    get:
+      operationId: getPrompt
+      summary: Obtiene un prompt por id.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/prompts/deploy/{id}:
+    post:
+      operationId: deployPrompt
+      summary: Formatea un prompt para proveedor.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromptDeployBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "400":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/sources:
+    get:
+      operationId: listSources
+      summary: Lista fuentes de prompts.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+    post:
+      operationId: addSource
+      summary: Agrega una fuente de prompts.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SourceBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "400":
+          $ref: "#/components/responses/JsonError"
+        "409":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/sources/{name}:
+    delete:
+      operationId: deleteSource
+      summary: Elimina una fuente de prompts.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Name"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/sources/fetch/{name}:
+    post:
+      operationId: fetchSource
+      summary: Descarga/importa prompts desde una fuente.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Name"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "400":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/sources/explore:
+    post:
+      operationId: exploreSource
+      summary: Explora una URL de prompts sin importarla.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UrlBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "400":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/sources/import:
+    post:
+      operationId: importSource
+      summary: Importa prompts directamente desde URL.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UrlBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "400":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/provider/detect:
+    get:
+      operationId: detectProvider
+      summary: Detecta proveedor AI activo.
+      parameters:
+        - name: fresh
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/provider/detectable:
+    get:
+      operationId: listDetectableProviders
+      summary: Lista proveedores detectables.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/provider/ollama-status:
+    get:
+      operationId: getOllamaStatus
+      summary: Comprueba estado de Ollama local.
+      parameters:
+        - name: url
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+  /api/provider/ollama-pull:
+    post:
+      operationId: startOllamaPull
+      summary: Inicia descarga de modelo Ollama.
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SourceBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+  /api/provider/ollama-pull-status/{jobId}:
+    get:
+      operationId: getOllamaPullStatus
+      summary: Consulta estado de descarga Ollama.
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "404":
+          $ref: "#/components/responses/JsonError"
+  /api/registry:
+    get:
+      operationId: listRegistry
+      summary: Lista registro persistente de componentes descubiertos.
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: source
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/registry/sources:
+    get:
+      operationId: listRegistrySources
+      summary: Lista fuentes del registro.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/registry/stats:
+    get:
+      operationId: getRegistryStats
+      summary: Estadisticas del registro persistente.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/registry/{id}:
+    get:
+      operationId: getRegistryComponent
+      summary: Obtiene un componente del registro por id.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+    delete:
+      operationId: deleteRegistryComponent
+      summary: Elimina un componente del registro persistente.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/registry/source/{name}:
+    delete:
+      operationId: clearRegistrySource
+      summary: Limpia componentes de una fuente del registro.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Name"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/explorer:
+    post:
+      operationId: exploreUrl
+      summary: Explora una URL y sincroniza componentes detectados.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UrlBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "400":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/explorer/preview:
+    get:
+      operationId: previewExplorerUrl
+      summary: Detecta tipo de fuente para una URL.
+      parameters:
+        - name: url
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "400":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/sync/status:
+    get:
+      operationId: getSyncStatus
+      summary: Estado de fuentes y sincronizacion.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/sync:
+    post:
+      operationId: syncAll
+      summary: Sincroniza todas las fuentes de herramientas.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "409":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/sources-tool:
+    post:
+      operationId: addToolSource
+      summary: Agrega una fuente de herramientas.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SourceBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "400":
+          $ref: "#/components/responses/JsonError"
+        "409":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/sources-tool/{name}:
+    delete:
+      operationId: deleteToolSource
+      summary: Elimina una fuente de herramientas.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Name"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/inject:
+    post:
+      operationId: injectComponent
+      summary: Inyecta componente en un proveedor AI.
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComponentBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/inject/auto:
+    post:
+      operationId: autoInjectComponent
+      summary: Inyecta componente con proveedor automatico.
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComponentBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/install/auto:
+    post:
+      operationId: autoInstallComponent
+      summary: Instala componente automaticamente.
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComponentBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/install/terminal:
+    post:
+      operationId: openInstallTerminal
+      summary: Abre terminal visible con comando de instalacion.
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComponentBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "400":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/installed:
+    get:
+      operationId: listInstalledComponents
+      summary: Lista componentes instalados localmente.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+  /api/session/create:
+    post:
+      operationId: createSession
+      summary: Crea una sesion de bridge.
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComponentBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "404":
+          $ref: "#/components/responses/JsonError"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/sessions:
+    get:
+      operationId: listSessions
+      summary: Lista sesiones de bridge.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+  /api/session/{id}/close:
+    post:
+      operationId: closeSession
+      summary: Cierra una sesion de bridge.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "404":
+          $ref: "#/components/responses/JsonError"
+  /api/scan:
+    post:
+      operationId: scanDiscovery
+      summary: Alias de discovery manual.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/scan/status:
+    get:
+      operationId: getScanStatus
+      summary: Estado del scheduler de discovery.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+  /api/extension/info:
+    get:
+      operationId: getExtensionInfo
+      summary: Informacion de extension Chrome local.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+  /api/extension/prompts:
+    get:
+      operationId: listExtensionPrompts
+      summary: Prompts formateados para extension.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+        "500":
+          $ref: "#/components/responses/JsonError"
+  /api/extension/config:
+    get:
+      operationId: getExtensionConfig
+      summary: Configuracion de extension.
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
+  /api/extension/inject:
+    post:
+      operationId: recordExtensionInject
+      summary: Registra evento de inyeccion desde extension.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExtensionInjectBody"
+      responses:
+        "200":
+          $ref: "#/components/responses/JsonOk"
