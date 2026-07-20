@@ -6,6 +6,7 @@ sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[3]
 
 from library.adapters import ModbusAdapter
 from library.server import MCPServer
+from human_approval import verify_human_approval_token
 
 _WRITE_ENABLED = os.environ.get("FORGEPILOT_WRITE_ENABLED", "0") == "1"
 _HOST_ALLOWLIST = [h.strip() for h in os.environ.get("FORGEPILOT_HOST_ALLOWLIST", "").split(",") if h.strip()]
@@ -24,9 +25,12 @@ def _check_host(host, port=None):
     return {"error": f"Host '{host}' not in FORGEPILOT_HOST_ALLOWLIST."}
 
 
-def _check_write():
+def _check_write(human_approval_token=None):
     if not _WRITE_ENABLED:
         return {"error": "Write operations disabled. Set FORGEPILOT_WRITE_ENABLED=1 to enable."}
+    approval = verify_human_approval_token(human_approval_token)
+    if not approval["ok"]:
+        return {"error": approval["reason"]}
     return None
 
 
@@ -58,9 +62,10 @@ async def modbus_read(address: int, count: int = 1):
 
 
 @server.tool("modbus_write")
-async def modbus_write(address: int, value: int):
-    """Write a holding register. Args: address (int), value (int, 0-65535)."""
-    err = _check_write()
+async def modbus_write(address: int, value: int, human_approval_token: str = None):
+    """Write a holding register. Args: address (int), value (int, 0-65535),
+    human_approval_token (str, required — see FORGEPILOT_HUMAN_APPROVAL_TOKEN)."""
+    err = _check_write(human_approval_token)
     if err: return err
     if _SIMULATION:
         return {"address": address, "value": value, "written": True, "simulation": True}
