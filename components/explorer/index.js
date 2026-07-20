@@ -11,55 +11,126 @@
 
 'use strict';
 
-const { https } = require('https');
-const { http } = require('http');
+const https = require('https');
+const http = require('http');
 const { URL } = require('url');
+const dns = require('dns');
 
 const MAX_FETCH_SIZE = 5 * 1024 * 1024;
+const MAX_REDIRECTS = 5;
 const GITHUB_API = 'https://api.github.com';
 
-function isPrivateIP(hostname) {
-  const parts = hostname.split('.');
-  if (parts.length !== 4) return false;
-  const nums = parts.map(Number);
-  if (nums.some(n => isNaN(n) || n < 0 || n > 255)) return false;
-  return nums[0] === 10 || (nums[0] === 172 && nums[1] >= 16 && nums[1] <= 31) || (nums[0] === 192 && nums[1] === 168) || nums[0] === 127 || nums[0] === 0 || hostname === 'localhost' || hostname === '0.0.0.0' || /^169\.254\./.test(hostname) || /^::1$/.test(hostname) || /^fc00:/i.test(hostname) || /^fe80:/i.test(hostname) || /^fd/i.test(hostname);
+function isPrivateIP(ip) {
+  if (!ip) return true;
+
+  ip = ip.trim().toLowerCase();
+
+  const ipv4 = ip.includes('.') && !ip.includes(':')
+    ? ip
+    : (ip.startsWith('::ffff:') ? ip.slice(7) : null);
+
+  if (ipv4) {
+    const parts = ipv4.split('.');
+    if (parts.length === 4) {
+      const nums = parts.map(Number);
+      if (!nums.some(n => isNaN(n) || n < 0 || n > 255)) {
+        if (nums[0] === 10) return true;
+        if (nums[0] === 172 && nums[1] >= 16 && nums[1] <= 31) return true;
+        if (nums[0] === 192 && nums[1] === 168) return true;
+        if (nums[0] === 127) return true;
+        if (nums[0] === 0) return true;
+        if (nums[0] === 169 && nums[1] === 254) return true;
+      }
+    }
+  }
+
+  if (ip === 'localhost' || ip === '0.0.0.0' || ip === '::' || ip === '::1') return true;
+  if (/^fc00:/i.test(ip)) return true;
+  if (/^fe80:/i.test(ip)) return true;
+  if (/^fd[0-9a-f]{2}/i.test(ip)) return true;
+  if (/^::ffff:/i.test(ip)) {
+    const embedded = ip.slice(7);
+    if (isPrivateIP(embedded)) return true;
+  }
+
+  return false;
 }
 
-function validateURL(url) {
+function _resolveAllDNS(hostname) {
+  return new Promise((resolve) => {
+    const addrs = [];
+    let pending = 0;
+    const done = () => { if (pending === 0) resolve(addrs.length > 0 ? addrs : null); };
+
+    pending++;
+    dns.resolve4(hostname, (err, addresses) => {
+      if (!err && Array.isArray(addresses)) addrs.push(...addresses.map(a => a.address || a));
+      pending--;
+      done();
+    });
+
+    pending++;
+    dns.resolve6(hostname, (err, addresses) => {
+      if (!err && Array.isArray(addresses)) addrs.push(...addresses.map(a => a.address || a));
+      pending--;
+      done();
+    });
+  });
+}
+
+async function validateURL(url) {
   const parsed = new URL(url);
   const hostname = parsed.hostname.toLowerCase();
   if (isPrivateIP(hostname)) throw new Error('Private IPs not allowed');
+  const resolved = await _resolveAllDNS(hostname);
+  if (!resolved || resolved.length === 0) throw new Error('DNS resolution failed');
+  // Anti-mixed-DNS: rechazar si CUALQUIER IP resuelta es privada.
+  let safeIP = null;
+  for (const addr of resolved) {
+    if (isPrivateIP(addr)) throw new Error('DNS resolves to private IP');
+    if (!safeIP) safeIP = addr;
+  }
+  if (!safeIP) throw new Error('DNS resolves to private IP');
   const blockedPorts = [22, 23, 25, 53, 135, 137, 138, 139, 445, 1433, 1521, 3306, 5432, 6379, 8080, 8443];
   if (blockedPorts.includes(Number(parsed.port))) throw new Error('Port blocked for security');
-  return parsed;
+  return { parsed, safeIP };
 }
 
 function fetch(url, options = {}) {
+  const depth = options._depth || 0;
   return new Promise((resolve, reject) => {
-    const parsed = validateURL(url);
-    const mod = parsed.protocol === 'https:' ? https : http;
-    const headers = { 'User-Agent': 'ForgePilot/1.0', 'Accept': 'application/json, text/plain, */*', ...options.headers };
-    const req = mod.get(url, { headers, timeout: 15000 }, res => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        fetch(res.headers.location, options).then(resolve).catch(reject);
-        return;
-      }
-      if (res.statusCode < 200 || res.statusCode >= 300) {
-        reject(new Error('HTTP ' + res.statusCode));
-        return;
-      }
-      let data = '';
-      let size = 0;
-      res.on('data', chunk => {
-        size += chunk.length;
-        if (size > MAX_FETCH_SIZE) { req.destroy(); reject(new Error('Response too large')); return; }
-        data += chunk;
+    if (depth > MAX_REDIRECTS) { reject(new Error('Too many redirects')); return; }
+    validateURL(url).then(({ parsed, safeIP }) => {
+      const isHTTPS = parsed.protocol === 'https:';
+      const mod = isHTTPS ? https : http;
+      const headers = { 'User-Agent': 'ForgePilot/1.0', 'Accept': 'application/json, text/plain, */*', 'Host': parsed.host, ...options.headers };
+      const connHost = safeIP;
+      const connPort = isHTTPS ? (parsed.port || 443) : (parsed.port || 80);
+      const connOpts = { host: connHost, port: connPort, hostname: connHost, headers, timeout: 15000 };
+      if (isHTTPS) connOpts.servername = parsed.hostname;
+      const req = mod.get(connOpts, res => {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+          let redirectUrl = res.headers.location;
+          if (redirectUrl.startsWith('/')) redirectUrl = `${parsed.protocol}//${parsed.host}${redirectUrl}`;
+          fetch(redirectUrl, { ...options, _depth: depth + 1 }).then(resolve).catch(reject);
+          return;
+        }
+        if (res.statusCode < 200 || res.statusCode >= 300) {
+          reject(new Error('HTTP ' + res.statusCode));
+          return;
+        }
+        let data = '';
+        let size = 0;
+        res.on('data', chunk => {
+          size += chunk.length;
+          if (size > MAX_FETCH_SIZE) { req.destroy(); reject(new Error('Response too large')); return; }
+          data += chunk;
+        });
+        res.on('end', () => resolve(data));
       });
-      res.on('end', () => resolve(data));
-    });
-    req.on('error', reject);
-    req.on('timeout', () => { req.destroy(); reject(new Error('timeout')); });
+      req.on('error', reject);
+      req.on('timeout', () => { req.destroy(); reject(new Error('timeout')); });
+    }).catch(reject);
   });
 }
 

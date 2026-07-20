@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "forgepilot": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${CLAUDE_PROJECT_DIR:-.}/components/mcps/forge-mcp/server.js"
+      ],
+      "env": {
+        "FORGE_BASE_URL": "${FORGE_BASE_URL:-https://forge.foundrynet.io}",
+        "FOUNDRYNET_API_KEY": "${FOUNDRYNET_API_KEY:-}",
+        "PORT": "${FORGEPILOT_MCP_PORT:-8090}"
+      }
+    }
+  }
+}

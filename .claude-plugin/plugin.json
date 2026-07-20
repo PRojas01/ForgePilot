@@ -1,0 +1,21 @@
+{
+  "name": "forgepilot",
+  "version": "1.2.0",
+  "description": "ForgePilot multi-surface package for industrial automation components, CLI, web API, MCP tools and Claude skills.",
+  "mcpServers": {
+    "forgepilot": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "./components/mcps/forge-mcp/server.js"
+      ],
+      "env": {
+        "FORGE_BASE_URL": "${FORGE_BASE_URL:-https://forge.foundrynet.io}",
+        "FOUNDRYNET_API_KEY": "${FOUNDRYNET_API_KEY:-}",
+        "PORT": "${FORGEPILOT_MCP_PORT:-8090}"
+      }
+    }
+  },
+  "commands": "./components/commands",
+  "skills": "./.claude/skills"
+}

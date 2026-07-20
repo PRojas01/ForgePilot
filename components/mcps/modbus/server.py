@@ -1,17 +1,42 @@
 """Modbus MCP Server — real implementation using pymodbus (from industrial-mcp)."""
 
+import os
 import sys
 sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[3] / "library"))
 
 from library.adapters import ModbusAdapter
 from library.server import MCPServer
 
+_WRITE_ENABLED = os.environ.get("FORGEPILOT_WRITE_ENABLED", "0") == "1"
+_HOST_ALLOWLIST = [h.strip() for h in os.environ.get("FORGEPILOT_HOST_ALLOWLIST", "").split(",") if h.strip()]
+_SIMULATION = os.environ.get("FORGEPILOT_SIMULATION", "1") == "1"
+
 server = MCPServer(name="forgepilot-modbus", port=8082)
+
+
+def _check_host(host, port=None):
+    if not _HOST_ALLOWLIST:
+        return {"error": "No FORGEPILOT_HOST_ALLOWLIST configured. Connection blocked."}
+    for entry in _HOST_ALLOWLIST:
+        parts = entry.split(":")
+        if host == parts[0] and (len(parts) < 2 or str(port) == parts[1]):
+            return None
+    return {"error": f"Host '{host}' not in FORGEPILOT_HOST_ALLOWLIST."}
+
+
+def _check_write():
+    if not _WRITE_ENABLED:
+        return {"error": "Write operations disabled. Set FORGEPILOT_WRITE_ENABLED=1 to enable."}
+    return None
 
 
 @server.tool("modbus_connect")
 async def modbus_connect(host: str = "localhost", port: int = 502, unit_id: int = 1, mode: str = "tcp"):
     """Connect to a Modbus device. Args: host, port, unit_id, mode (tcp|rtu)."""
+    err = _check_host(host, port)
+    if err: return err
+    if _SIMULATION:
+        return {"connected": True, "host": host, "port": port, "mode": mode, "simulation": True}
     adapter = ModbusAdapter(host=host, port=port, unit_id=unit_id, mode=mode)
     ok = await adapter.connect()
     if ok:
@@ -35,6 +60,10 @@ async def modbus_read(address: int, count: int = 1):
 @server.tool("modbus_write")
 async def modbus_write(address: int, value: int):
     """Write a holding register. Args: address (int), value (int, 0-65535)."""
+    err = _check_write()
+    if err: return err
+    if _SIMULATION:
+        return {"address": address, "value": value, "written": True, "simulation": True}
     for d in server._devices:
         if isinstance(d, ModbusAdapter):
             ok = await d.write_register(address, value)

@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const { exec } = require('child_process');
 const { scanComponents, getComponent, searchComponents, getStats, CATEGORIES } = require('./api/registry');
 const runtime = require('./api/runtime');
@@ -9,10 +10,12 @@ const providerDetector = require('../components/prompts/provider-detector');
 const explorer = require('../components/explorer');
 const registry = require('../components/registry');
 const syncService = require('../components/sync');
+const discoveryScheduler = require('../components/sync/scheduler');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
+const EXTENSION_DIR = path.join(__dirname, 'extension');
 
 // ── Simple in-memory rate limiter ────────────────────────────────────────────
 const rateLimit = {};
@@ -44,7 +47,15 @@ function securityHeaders(req, res, next) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-XSS-Protection', '1; mode=block');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'");
+  // connect-src must be explicit: it falls back to default-src ('self')
+  // otherwise, which silently blocks every fetch() the dock makes to the
+  // AI providers (chat + compose) — Ollama runs on an arbitrary local
+  // port the user configures, so localhost/127.0.0.1 are allowed on any
+  // port rather than pinning one.
+  res.setHeader('Content-Security-Policy',
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+    "connect-src 'self' http://localhost:* http://127.0.0.1:* " +
+    "https://api.openai.com https://api.anthropic.com https://api.groq.com");
   res.setHeader('Referrer-Policy', 'same-origin');
   next();
 }
@@ -58,7 +69,10 @@ function runGuard(req, res, next) {
   if (!RUN_ENABLED) {
     return res.status(403).json({ ok: false, error: 'Execution API disabled. Set FORGEPILOT_ENABLE_RUN=1 to enable.' });
   }
-  if (RUN_TOKEN && req.get('authorization') !== `Bearer ${RUN_TOKEN}`) {
+  if (!RUN_TOKEN) {
+    return res.status(403).json({ ok: false, error: 'FORGEPILOT_RUN_TOKEN not configured. Mutations require a token.' });
+  }
+  if (req.get('authorization') !== `Bearer ${RUN_TOKEN}`) {
     return res.status(401).json({ ok: false, error: 'Missing or invalid token' });
   }
   next();
@@ -279,6 +293,30 @@ app.get('/api/provider/detectable', (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+// ── Ollama first-run setup ──────────────────────────────────────────────────
+// So the app has a working provider out of the box: check for local
+// Ollama models on first load, and if Ollama is reachable but empty,
+// offer to pull a small default. Never runs unattended past the initial
+// pull the user sees progress for — no other install/exec path here.
+const ollamaSetup = require('../components/sync/ollama-setup');
+
+app.get('/api/provider/ollama-status', async (req, res) => {
+  const status = await ollamaSetup.checkStatus(req.query.url);
+  res.json({ ok: true, ...status, defaultModel: ollamaSetup.DEFAULT_MODEL });
+});
+
+app.post('/api/provider/ollama-pull', runGuard, execLimit, (req, res) => {
+  const { model, url } = req.body || {};
+  const job = ollamaSetup.startPull(model, url);
+  res.json({ ok: job.status !== 'error', job });
+});
+
+app.get('/api/provider/ollama-pull-status/:jobId', (req, res) => {
+  const job = ollamaSetup.getJob(req.params.jobId);
+  if (!job) return res.status(404).json({ ok: false, error: 'Job not found' });
+  res.json({ ok: true, job });
+});
+
 // ── Install Check API ─────────────────────────────────────────────────────
 
 app.get('/api/install/check', (req, res) => {
@@ -407,17 +445,145 @@ app.delete('/api/sources-tool/:name', runGuard, execLimit, (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+// ── Injection API — one-click deploy to any AI provider ───────────────────────
+
+const { inject } = require('../components/injector');
+const { installComponent, listInstalled } = require('../components/installer');
+const bridge = require('../components/bridge');
+const { SOURCES: DISCOVERY_SOURCES } = require('../cli/src/discovery/sources');
+
+app.post('/api/inject', runGuard, execLimit, handle(async (req) => {
+  const { componentId, provider, model } = req.body || {};
+  let comp;
+  if (componentId) {
+    const all = registry.getAll();
+    comp = all.find(c => c.id === componentId || c.name === componentId);
+  } else if (req.body.component) {
+    comp = req.body.component;
+  }
+  if (!comp) throw Object.assign(new Error('Component not found'), { status: 404 });
+  return inject(comp, { provider, model });
+}));
+
+app.post('/api/inject/auto', runGuard, execLimit, handle(async (req) => {
+  const { componentId } = req.body || {};
+  const all = registry.getAll();
+  const comp = all.find(c => c.id === componentId || c.name === componentId);
+  if (!comp) throw Object.assign(new Error('Component not found'), { status: 404 });
+  return inject(comp, { provider: 'auto' });
+}));
+
+app.post('/api/install/auto', runGuard, execLimit, handle(async (req) => {
+  const { componentId, targetDir } = req.body || {};
+  const all = registry.getAll();
+  const comp = all.find(c => c.id === componentId || c.name === componentId);
+  if (!comp) throw Object.assign(new Error('Component not found'), { status: 404 });
+  return installComponent(comp, targetDir);
+}));
+
+// Opens a real, visible terminal on the machine running this server with
+// the component's install command pre-typed — the user sees and runs it
+// themselves, unlike /api/install/auto's silent execFileSync. Cross-platform
+// (Linux/macOS/Windows); see components/installer/terminal.js.
+const terminal = require('../components/installer/terminal');
+
+app.post('/api/install/terminal', runGuard, execLimit, handle(async (req) => {
+  const { componentId, command } = req.body || {};
+  let cmd = command;
+  if (!cmd && componentId) {
+    const all = registry.getAll();
+    const comp = all.find(c => c.id === componentId || c.name === componentId);
+    if (!comp) throw Object.assign(new Error('Component not found'), { status: 404 });
+    cmd = comp.installCmd || `npm install ${comp.name}`;
+  }
+  if (!cmd) throw Object.assign(new Error('No install command available for this component'), { status: 400 });
+  return terminal.openTerminalWithCommand(cmd);
+}));
+
+app.get('/api/installed', (req, res) => {
+  res.json({ ok: true, installed: listInstalled() });
+});
+
+app.post('/api/session/create', runGuard, execLimit, handle(async (req) => {
+  const { componentId, provider, model } = req.body || {};
+  const all = registry.getAll();
+  const comp = all.find(c => c.id === componentId || c.name === componentId);
+  if (!comp) throw Object.assign(new Error('Component not found'), { status: 404 });
+  const injected = await inject(comp, { provider, model });
+  const session = bridge.createSession(comp, injected.provider, { model });
+  return { session, injection: injected };
+}));
+
+app.get('/api/sessions', (req, res) => {
+  res.json({ ok: true, sessions: bridge.listSessions() });
+});
+
+app.post('/api/session/:id/close', runGuard, (req, res) => {
+  const closed = bridge.closeSession(req.params.id);
+  if (!closed) return res.status(404).json({ error: 'Session not found' });
+  res.json({ ok: true, session: closed });
+});
+
+// /api/scan is now an alias for a manual discovery tick — kept for backward
+// compatibility with the dock/CLI. Candidates always land in the same
+// review queue as /api/discover (never auto-installed).
+app.post('/api/scan', runGuard, execLimit, handle(async () => {
+  return runtime.discovery.discover();
+}));
+
+app.get('/api/scan/status', (req, res) => {
+  res.json({ ok: true, sources: DISCOVERY_SOURCES.map(s => ({ id: s.id, label: s.label })), scheduler: discoveryScheduler.getStatus() });
+});
+
+app.post('/api/discover/approve-and-install/:id', runGuard, execLimit, handle(async (req) => {
+  const candidates = runtime.discovery.listCandidates();
+  const candidate = candidates.find(c => c.id === req.params.id);
+  if (!candidate) throw Object.assign(new Error('Candidate not found'), { status: 404 });
+
+  const licenseOk = ['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC'].includes(candidate.license);
+  const lowRisk = ['mcps', 'skills', 'prompts'].includes(candidate.suggestedCategory);
+  if (!licenseOk || !lowRisk) {
+    throw Object.assign(new Error(
+      'This candidate needs manual review (unverified license or executable-agent category) — use approve + install separately.'
+    ), { status: 409 });
+  }
+
+  const approval = runtime.discovery.approveCandidate(req.params.id);
+  const componentJsonPath = path.join(approval.dir, 'component.json');
+  const componentMeta = JSON.parse(fs.readFileSync(componentJsonPath, 'utf-8'));
+  const installResult = await installComponent({
+    name: componentMeta.name,
+    category: componentMeta.category,
+    source: componentMeta.origin?.source,
+    url: componentMeta.origin?.url,
+    installCmd: componentMeta.origin?.package ? `npm install ${componentMeta.origin.package}` : undefined,
+  });
+  return { approval, install: installResult };
+}));
+
 // ── Chrome Extension Support ─────────────────────────────────────────────────
-// CORS for Chrome extension origins
+// CORS for Chrome extension origins — allowlisted by extension ID, not by
+// wildcard scheme/port, to avoid any locally-installed extension or dev
+// server reaching mutating endpoints. Set FORGEPILOT_EXTENSION_IDS
+// (comma-separated) once the extension is packaged (see Fase 4); the
+// unpacked dev ID can be added there too during development.
+const ALLOWED_EXTENSION_IDS = (process.env.FORGEPILOT_EXTENSION_IDS || '')
+  .split(',').map(s => s.trim()).filter(Boolean);
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && (origin.startsWith('chrome-extension://') || (origin.startsWith('http://localhost') && !origin.includes(':3000')))) {
+  const isAllowedExtension = origin && origin.startsWith('chrome-extension://') &&
+    ALLOWED_EXTENSION_IDS.includes(origin.replace('chrome-extension://', ''));
+  if (isAllowedExtension) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   }
   if (req.method === 'OPTIONS') return res.sendStatus(200);
   next();
+});
+
+app.get('/api/extension/info', (req, res) => {
+  res.json({ ok: true, path: EXTENSION_DIR, browserSupport: 'chrome' });
 });
 
 app.get('/api/extension/prompts', (req, res) => {
@@ -471,7 +637,9 @@ app.get('*', (req, res) => {
 
 // ── Start ───────────────────────────────────────────────────────────────────
 const stats = getStats();
-app.listen(PORT, () => {
+const server = app.listen(PORT);
+
+server.on('listening', () => {
   console.log(`\n  ForgePilot Web v1.2.0`);
   console.log(`  http://localhost:${PORT}`);
   console.log(`  ${stats.totalComponents} components | ${stats.totalTools} tools\n`);
@@ -482,4 +650,14 @@ app.listen(PORT, () => {
   }).catch(err => {
     console.log('[Startup] Sync skipped:', err.message);
   });
+
+  // Periodic discovery scan — queues new candidates for approval, never
+  // auto-installs. Interval configurable for testing (FORGEPILOT_DISCOVERY_INTERVAL_H).
+  const discoveryIntervalH = Number(process.env.FORGEPILOT_DISCOVERY_INTERVAL_H) || 6;
+  discoveryScheduler.startScheduler({ intervalHours: discoveryIntervalH });
+});
+
+server.on('error', (err) => {
+  console.error(`[Startup] Could not listen on port ${PORT}: ${err.message}`);
+  process.exitCode = 1;
 });
