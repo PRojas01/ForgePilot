@@ -58,7 +58,7 @@ module.exports = {
       okrs: [
         { objective: 'Expand market presence', key_results: [{ kr: 'Enter 3 new verticals', progress: 66 }, { kr: 'Achieve 20% revenue growth', progress: 50 }] },
         { objective: 'Product innovation', key_results: [{ kr: 'Launch 5 new features', progress: 80 }, { kr: 'Reduce time-to-market by 30%', progress: 40 }] },
-        { objective: 'Operational excellence', key results: [{ kr: 'Improve OEE to 85%', progress: 72 }, { kr: 'Reduce churn to <5%', progress: 90 }] }
+        { objective: 'Operational excellence', key_results: [{ kr: 'Improve OEE to 85%', progress: 72 }, { kr: 'Reduce churn to <5%', progress: 90 }] }
       ],
       strategic_initiatives: [
         { initiative: 'APAC Market Entry', priority: 'high', timeline: 'Q3-Q4 2026', investment: 2500000 },
